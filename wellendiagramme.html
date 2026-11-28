@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wellendiagramme – Momentaufnahme und Zeitverlauf</title>
+<!--
+  Simulation für Q1 Physik GK (Sergei): Wellendiagramme lesen.
+  Reiter 1: Wellenkette, daneben die Momentaufnahme (gleiche Form), Teilchen antippen → bis zu 3 Zeitverläufe
+  Reiter 2: Ausbreitungsgeschwindigkeit aus zwei Momentaufnahmen (Fotos)
+  Reiter 3: Wellenlänge (Momentaufnahme) und Schwingungsdauer/Frequenz (Zeitverlauf)
+  Reiter 4: Diagramm-Training mit Zufallsdiagrammen
+  Modell: y(x,t) = A·sin(2π·f·(t − x/c)), Erreger bei x = 0 startet bei t = 0 nach oben.
+  Eine Datei, offline, keine externen Einbindungen. Baukasten aus der Skill-Vorlage.
+-->
+<style>
+  :root {
+    --hg: #ffffff; --flaeche: #f4f6f9; --rand: #d5dbe3; --text: #1b2430; --text2: #5a6675;
+    --akzent: #1f5c99;
+    --kurve1: #1f5c99; --kurve2: #c62828; --kurve3: #2e7d32;
+    --ausbreitung: #2e7d32; --mass: #e08a00;
+    --schrift: system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--flaeche); color: var(--text); font-family: var(--schrift);
+         font-size: 1rem; line-height: 1.4; }
+  body.gross { font-size: 1.25rem; }
+  header { display: flex; align-items: center; gap: .8em; padding: .5em 1em;
+           background: var(--akzent); color: #fff; flex-wrap: wrap; }
+  header h1 { font-size: 1.3em; margin: 0; font-weight: 600; flex: 1 1 auto; }
+  header button { background: rgba(255,255,255,.15); color: #fff; border-color: rgba(255,255,255,.4); }
+  nav { display: flex; gap: .5em; padding: .6em .8em 0; flex-wrap: wrap; }
+  nav button { flex: 1 1 11em; font-weight: 600; text-align: left; line-height: 1.25; }
+  nav button small { display: block; font-weight: 400; color: var(--text2); }
+  nav button.aktiv { background: var(--akzent); color: #fff; outline: none; }
+  nav button.aktiv small { color: #dbe7f5; }
+  .seite { display: none; gap: .8em; padding: .8em; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .seite.an { display: grid; }
+  #s1 { grid-template-areas: "kette mom" "zeit zeit" "steuer regler"; }
+  #s2 { grid-template-areas: "kette mom" "steuer regler"; }
+  #s3 { grid-template-areas: "kette kette" "mom zeit" "steuer regler"; }
+  #s4 { grid-template-areas: "bild frage"; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  @media (max-width: 900px) {
+    .seite { grid-template-columns: minmax(0, 1fr) !important; }
+    #s1 { grid-template-areas: "kette" "mom" "steuer" "zeit" "regler"; }
+    #s2 { grid-template-areas: "kette" "mom" "steuer" "regler"; }
+    #s3 { grid-template-areas: "kette" "mom" "zeit" "steuer" "regler"; }
+    #s4 { grid-template-areas: "bild" "frage"; }
+  }
+  .karte { background: var(--hg); border: 1px solid var(--rand); border-radius: 10px; padding: .7em; min-width: 0; }
+  .karte h2 { font-size: 1em; margin: 0 0 .4em; color: var(--text2); font-weight: 600; }
+  .ga-kette { grid-area: kette; } .ga-mom { grid-area: mom; } .ga-zeit { grid-area: zeit; }
+  .ga-steuer { grid-area: steuer; } .ga-regler { grid-area: regler; } .ga-info { grid-area: info; }
+  .ga-bild { grid-area: bild; } .ga-frage { grid-area: frage; }
+  .slot { min-width: 0; }
+  .slot > .karte { height: 100%; }
+  canvas { display: block; width: 100%; touch-action: none; }
+  canvas.bild { height: 36vh; min-height: 230px; }
+  #s3 canvas.bild.kette { height: 28vh; min-height: 200px; }
+  canvas.zeit { height: 160px; }
+  #quizBild { height: 52vh; min-height: 280px; }
+  button { font: inherit; font-size: 1em; padding: .45em .9em; min-height: 2.6em; min-width: 2.6em;
+           border-radius: 8px; border: 1px solid var(--rand); background: var(--hg); color: var(--text);
+           cursor: pointer; }
+  button:hover { border-color: var(--akzent); }
+  button:disabled { opacity: .45; cursor: default; }
+  button.haupt { background: var(--akzent); color: #fff; border-color: var(--akzent); font-weight: 600; }
+  button.aktiv { outline: 3px solid var(--akzent); outline-offset: 1px; }
+  button.foto { font-weight: 600; }
+  .zeile { display: flex; flex-wrap: wrap; gap: .5em; align-items: center; }
+  .messwerte { display: grid; grid-template-columns: repeat(auto-fit, minmax(10em, 1fr)); gap: .3em .8em;
+               margin-top: .6em; font-variant-numeric: tabular-nums; }
+  .messwerte div { background: var(--flaeche); border-radius: 6px; padding: .25em .5em; }
+  .messwerte div.breit { grid-column: 1 / -1; }
+  .regler { display: grid; grid-template-columns: repeat(auto-fit, minmax(14em, 1fr)); gap: .6em 1.4em; }
+  .regler label { display: block; font-weight: 600; }
+  .regler .wert { float: right; font-weight: 400; font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; height: 2.2em; accent-color: var(--akzent); }
+  .presets { margin-top: .7em; }
+  #schritte { display: none; margin-top: .6em; padding: .6em .8em; border-left: 5px solid var(--akzent);
+              background: #eef4fb; border-radius: 6px; }
+  #schritte.an { display: block; }
+  #schrittText { font-size: 1.1em; margin: .2em 0 .5em; }
+  details summary { cursor: pointer; font-weight: 600; }
+  .klein { color: var(--text2); font-size: .85em; }
+  .hinweis { background: #fff7e6; border-left: 5px solid var(--mass); border-radius: 6px; padding: .4em .7em; margin: .5em 0 0; }
+  kbd { border: 1px solid var(--rand); border-bottom-width: 2px; border-radius: 4px; padding: 0 .3em;
+        font-size: .85em; background: var(--flaeche); }
+  /* Diagramm-Training */
+  .quizschritt { padding: .5em .7em; border-radius: 8px; background: var(--flaeche); margin: .4em 0; }
+  .quizschritt.fertig { background: #e8f5e9; }
+  .quizschritt .antwort { font-weight: 600; color: var(--kurve3); }
+  .eingabe { display: flex; gap: .5em; align-items: center; flex-wrap: wrap; margin-top: .4em; }
+  .eingabe input { font: inherit; font-size: 1.15em; width: 6.5em; padding: .35em .5em; border-radius: 8px;
+                   border: 2px solid var(--rand); text-align: right; }
+  .rueck { margin-top: .4em; min-height: 1.4em; }
+  .rueck.gut { color: var(--kurve3); font-weight: 600; }
+  .rueck.schlecht { color: var(--kurve2); }
+  #quizZaehler { font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Wellendiagramme: Momentaufnahme oder Zeitverlauf?</h1>
+  <button id="btnGross" title="Große Schrift für den Beamer (G)">Beamer-Ansicht</button>
+  <button id="btnVoll" title="Vollbild (F)">Vollbild</button>
+</header>
+
+<nav id="nav">
+  <button data-r="1" class="aktiv">1 · Momentaufnahme &amp; Zeitverlauf<small>Kette fotografieren, Teilchen antippen</small></button>
+  <button data-r="2">2 · Ausbreitungs&shy;geschwindigkeit<small>c aus zwei Momentaufnahmen</small></button>
+  <button data-r="3">3 · Wellenlänge &amp; Schwingungsdauer<small>λ im Ort, T in der Zeit</small></button>
+  <button data-r="4">4 · Diagramm-Training<small>Welches Diagramm? Ablesen!</small></button>
+</nav>
+
+<!-- ============ Reiter 1 ============ -->
+<section class="seite an" id="s1">
+  <div class="karte ga-kette">
+    <h2>Wellenkette – tippe auf ein Teilchen (bis zu 3)</h2>
+    <canvas class="bild kette" id="kette1" aria-label="Wellenkette"></canvas>
+  </div>
+  <div class="karte ga-mom">
+    <h2>Momentaufnahme: Auslenkung <i>y</i> über dem Ort <i>x</i></h2>
+    <canvas class="bild" id="mom1" aria-label="Momentaufnahme"></canvas>
+    <div class="zeile" style="margin-top:.4em">
+      <button id="btnFoto1" class="haupt foto">📷 Momentaufnahme machen</button>
+      <button id="btnLive">Live mitlaufen: aus</button>
+    </div>
+  </div>
+  <div class="karte ga-zeit">
+    <h2>Zeitverlauf der ausgewählten Teilchen: Auslenkung <i>y</i> über der Zeit <i>t</i></h2>
+    <canvas class="zeit" id="zeit1" aria-label="Zeitverläufe"></canvas>
+    <div class="zeile" style="margin-top:.4em">
+      <button id="btnZusammen">Alle in ein Diagramm: aus</button>
+      <button id="btnAuswahlWeg">Auswahl löschen</button>
+    </div>
+  </div>
+  <div class="slot ga-steuer" data-slot="steuer"></div>
+  <div class="slot ga-regler" data-slot="regler"></div>
+</section>
+
+<!-- ============ Reiter 2 ============ -->
+<section class="seite" id="s2">
+  <div class="karte ga-kette">
+    <h2>Wellenkette – der markierte Wellenberg wandert</h2>
+    <canvas class="bild kette" id="kette2" aria-label="Wellenkette"></canvas>
+  </div>
+  <div class="karte ga-mom">
+    <h2>Zwei Momentaufnahmen in einem Diagramm</h2>
+    <canvas class="bild" id="mom2" aria-label="Zwei Momentaufnahmen"></canvas>
+    <div class="zeile" style="margin-top:.4em">
+      <button id="btnF1" class="foto">📷 Foto 1</button>
+      <button id="btnF2" class="foto">📷 Foto 2</button>
+      <button id="btnAuswerten" class="haupt">Auswerten</button>
+    </div>
+  </div>
+  <div class="slot ga-steuer" data-slot="steuer"></div>
+  <div class="slot ga-regler" data-slot="regler"></div>
+</section>
+
+<!-- ============ Reiter 3 ============ -->
+<section class="seite" id="s3">
+  <div class="karte ga-kette">
+    <h2>Wellenkette (die Welle läuft schon lange) – tippe auf ein Teilchen</h2>
+    <canvas class="bild kette" id="kette3" aria-label="Wellenkette"></canvas>
+  </div>
+  <div class="karte ga-mom">
+    <h2>Momentaufnahme → Wellenlänge <i>λ</i> (in m)</h2>
+    <canvas class="bild" id="mom3" aria-label="Momentaufnahme"></canvas>
+    <div class="zeile" style="margin-top:.4em"><button id="btnLam">λ einzeichnen</button></div>
+  </div>
+  <div class="karte ga-zeit">
+    <h2>Zeitverlauf eines Teilchens → Schwingungsdauer <i>T</i> (in s)</h2>
+    <canvas class="bild" id="zeit3" aria-label="Zeitverlauf"></canvas>
+    <div class="zeile" style="margin-top:.4em"><button id="btnT">T einzeichnen</button></div>
+  </div>
+  <div class="slot ga-steuer" data-slot="steuer"></div>
+  <div class="slot ga-regler" data-slot="regler"></div>
+</section>
+
+<!-- ============ Reiter 4 ============ -->
+<section class="seite" id="s4">
+  <div class="karte ga-bild">
+    <h2 id="quizTitel">Diagramm</h2>
+    <canvas id="quizBild" aria-label="Diagramm zum Ablesen"></canvas>
+  </div>
+  <div class="karte ga-frage">
+    <h2>Lies ab! <span class="klein" id="quizZaehler"></span></h2>
+    <div class="zeile">
+      <button data-q="zufall" class="aktiv">Gemischt</button>
+      <button data-q="mom">Momentaufnahme</button>
+      <button data-q="zeit">Zeitverlauf</button>
+      <button data-q="zwei">Zwei Fotos</button>
+      <button data-q="start">Zwei Teilchen</button>
+    </div>
+    <div id="quizFragen"></div>
+    <div class="zeile" style="margin-top:.6em"><button id="btnNeu" class="haupt">Neues Diagramm</button></div>
+    <p class="klein">Kommazahlen mit Komma oder Punkt eingeben, ohne Einheit.</p>
+  </div>
+</section>
+
+<!-- ============ gemeinsame Karten (werden in den aktiven Reiter verschoben) ============ -->
+<div id="ablage" hidden>
+  <section class="karte" id="steuerKarte">
+    <div class="zeile">
+      <button id="btnStart" class="haupt" title="Start/Pause (Leertaste)">▶ Start</button>
+      <button id="btnSchritt" title="0,1 s weiter (→)">+0,1 s</button>
+      <button id="btnReset" title="Zurücksetzen (R)">↺ Zurücksetzen</button>
+      <button id="btnLangsam" title="Zeitlupe umschalten (L)">Zeitlupe: aus</button>
+    </div>
+    <div class="messwerte" id="messwerte"></div>
+    <div id="schritte">
+      <div class="zeile" style="justify-content:space-between">
+        <b id="schrittNr"></b>
+        <span class="zeile"><button id="btnZurueck">◀ zurück</button><button id="btnWeiter" class="haupt">weiter ▶</button></span>
+      </div>
+      <div id="schrittText"></div>
+    </div>
+  </section>
+  <section class="karte" id="reglerKarte">
+    <h2>Einstellungen</h2>
+    <div class="regler" id="regler"></div>
+    <div class="zeile presets" id="presets"></div>
+    <div class="zeile presets">
+      <button id="btnSchrittmodus">Schritt für Schritt besprechen</button>
+      <button id="btnCSV" title="Zeitverläufe als Tabelle speichern">Messwerte speichern (CSV)</button>
+      <button id="btnPNG" title="Bild speichern">Bild speichern (PNG)</button>
+    </div>
+  </section>
+</div>
+
+<section class="karte" id="infoKarte" style="margin:0 .8em .8em">
+  <details>
+    <summary>Was wird hier simuliert?</summary>
+    <div id="infoText"></div>
+  </details>
+  <p class="klein">Tastatur: <kbd>Leertaste</kbd> Start/Pause · <kbd>R</kbd> Zurücksetzen ·
+    <kbd>→</kbd> 0,1 s weiter · <kbd>L</kbd> Zeitlupe · <kbd>G</kbd> Beamer-Ansicht · <kbd>F</kbd> Vollbild</p>
+</section>
+
+<script>
+"use strict";
+/* =====================================================================
+   BAUKASTEN – allgemein verwendbar, in neuen Simulationen unverändert lassen
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+/** Schriftgröße auf der Leinwand – wächst in der Beamer-Ansicht mit */
+const fs = px => Math.round(px * (document.body.classList.contains("gross") ? 1.3 : 1));
+
+/** Zahl deutsch formatieren: fmt(1.234, 2, "m") -> "1,23 m" */
+function fmt(x, stellen = 2, einheit = "") {
+  if (!isFinite(x)) return "–";
+  const s = x.toLocaleString("de-DE", { minimumFractionDigits: stellen, maximumFractionDigits: stellen });
+  return einheit ? s + " " + einheit : s;
+}
+
+/** Canvas mit scharfer Darstellung (HiDPI). Liefert {ctx, b, h} in CSS-Pixeln, passt sich an. */
+function leinwand(canvas, beiGroesse) {
+  const obj = { canvas, ctx: canvas.getContext("2d"), b: 0, h: 0 };
+  const anpassen = (melden = true) => {
+    const r = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    obj.b = Math.max(1, r.width); obj.h = Math.max(1, r.height);
+    canvas.width = Math.round(obj.b * dpr); canvas.height = Math.round(obj.h * dpr);
+    obj.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (melden && beiGroesse) beiGroesse();
+  };
+  anpassen(false);                       // Größe sofort setzen, Neuzeichnen erst bei Änderungen
+  new ResizeObserver(() => anpassen()).observe(canvas);
+  return obj;
+}
+
+/** Pfeil zeichnen (für Kräfte, Geschwindigkeiten, Maße) */
+function pfeil(ctx, x1, y1, x2, y2, farbe, breite = 3, spitze = 12) {
+  const w = Math.atan2(y2 - y1, x2 - x1), l = Math.hypot(x2 - x1, y2 - y1);
+  if (l < 1) return;
+  const s = Math.min(spitze, l * 0.6);
+  ctx.save(); ctx.strokeStyle = ctx.fillStyle = farbe; ctx.lineWidth = breite; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - s * 0.7 * Math.cos(w), y2 - s * 0.7 * Math.sin(w)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - s * Math.cos(w - 0.4), y2 - s * Math.sin(w - 0.4));
+  ctx.lineTo(x2 - s * Math.cos(w + 0.4), y2 - s * Math.sin(w + 0.4)); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+/** Text mit Hintergrund (gut lesbar über Linien) */
+function beschriftung(ctx, text, x, y, { farbe = "#1b2430", groesse = 15, ausrichtung = "center",
+                                        grundlinie = "middle", fett = false, hintergrund = true } = {}) {
+  ctx.save(); groesse = fs(groesse); ctx.font = `${fett ? "600 " : ""}${groesse}px ${css("--schrift")}`;
+  ctx.textAlign = ausrichtung; ctx.textBaseline = grundlinie;
+  const m = ctx.measureText(text), pad = 3;
+  let x0 = ausrichtung === "center" ? x - m.width / 2 : ausrichtung === "right" ? x - m.width : x;
+  if (hintergrund) { ctx.fillStyle = "rgba(255,255,255,.85)";
+    ctx.fillRect(x0 - pad, y - groesse * 0.6 - pad, m.width + 2 * pad, groesse * 1.2 + 2 * pad); }
+  ctx.fillStyle = farbe; ctx.fillText(text, x, y); ctx.restore();
+}
+
+/** "Schöne" Achsenteilung */
+function teilung(min, max, ziel = 6) {
+  const roh = (max - min) / ziel, p = Math.pow(10, Math.floor(Math.log10(roh)));
+  const f = roh / p, schritt = (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p;
+  const t = []; for (let v = Math.ceil(min / schritt) * schritt; v <= max + 1e-9 * schritt; v += schritt) t.push(v);
+  return { t, schritt, stellen: Math.max(0, -Math.floor(Math.log10(schritt) + 1e-9)) };
+}
+
+/**
+ * Live-Diagramm (Zeitreihen). Beispiel:
+ *   const d = new Diagramm(canvas, {xName:"t", xEinheit:"s", yName:"x", yEinheit:"m", fenster:10});
+ *   d.reihe("x", "Auslenkung", "#1f5c99");  d.punkt("x", t, x);  d.zeichnen();
+ * fenster = sichtbare Zeitspanne (mitlaufend); yMin/yMax fest oder automatisch.
+ */
+class Diagramm {
+  constructor(canvas, opt) {
+    this.o = Object.assign({ xName: "t", xEinheit: "s", yName: null, yEinheit: "", fenster: 10,
+                             yMin: null, yMax: null }, opt);
+    this.reihen = new Map(); this.lw = leinwand(canvas, () => this.zeichnen());
+  }
+  /** name = Text für den Knopf, achse = Achsenbeschriftung, z. B. "s in cm" */
+  reihe(id, name, farbe, sichtbar = true, achse = name) { this.reihen.set(id, { name, farbe, sichtbar, achse, d: [] }); }
+  punkt(id, x, y) { const r = this.reihen.get(id); r.d.push([x, y]); if (r.d.length > 20000) r.d.splice(0, 5000); }
+  leeren() { for (const r of this.reihen.values()) r.d = []; }
+  achsen(opt) { Object.assign(this.o, opt); }
+  zeichnen() {
+    const { ctx, b, h } = this.lw, o = this.o, R = { l: 62, r: 14, o: 18, u: 46 };
+    ctx.clearRect(0, 0, b, h);
+    const sicht = [...this.reihen.values()].filter(r => r.sichtbar);
+    let xMax = 0; for (const r of sicht) if (r.d.length) xMax = Math.max(xMax, r.d[r.d.length - 1][0]);
+    const x1 = Math.max(o.fenster, xMax), x0 = x1 - o.fenster;
+    let y0 = o.yMin, y1 = o.yMax;
+    if (y0 === null || y1 === null) {
+      let lo = Infinity, hi = -Infinity;
+      for (const r of sicht) for (const [x, y] of r.d) if (x >= x0) { lo = Math.min(lo, y); hi = Math.max(hi, y); }
+      if (!isFinite(lo)) { lo = -1; hi = 1; }
+      if (hi - lo < 1e-9) { lo -= 1; hi += 1; }
+      const rand = 0.1 * (hi - lo);
+      if (y0 === null) y0 = lo - rand; if (y1 === null) y1 = hi + rand;
+    }
+    const X = x => R.l + (x - x0) / (x1 - x0) * (b - R.l - R.r);
+    const Y = y => h - R.u - (y - y0) / (y1 - y0) * (h - R.o - R.u);
+    ctx.font = `${fs(13)}px ${css("--schrift")}`; ctx.lineWidth = 1;
+    const tx = teilung(x0, x1, Math.max(3, Math.floor(b / 90))), ty = teilung(y0, y1, Math.max(3, Math.floor(h / 55)));
+    ctx.strokeStyle = "#e3e7ec"; ctx.fillStyle = "#5a6675";
+    ctx.textAlign = "center"; ctx.textBaseline = "top";
+    for (const v of tx.t) { ctx.beginPath(); ctx.moveTo(X(v), R.o); ctx.lineTo(X(v), h - R.u); ctx.stroke();
+                            ctx.fillText(fmt(v, tx.stellen), X(v), h - R.u + 5); }
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    for (const v of ty.t) { ctx.beginPath(); ctx.moveTo(R.l, Y(v)); ctx.lineTo(b - R.r, Y(v)); ctx.stroke();
+                            ctx.fillText(fmt(v, ty.stellen), R.l - 6, Y(v)); }
+    // Achsen (Nulllinie hervorheben)
+    ctx.strokeStyle = "#1b2430"; ctx.lineWidth = 1.5; ctx.beginPath();
+    const yNull = (y0 < 0 && y1 > 0) ? Y(0) : h - R.u;
+    ctx.moveTo(R.l, yNull); ctx.lineTo(b - R.r, yNull); ctx.moveTo(R.l, R.o); ctx.lineTo(R.l, h - R.u); ctx.stroke();
+    ctx.fillStyle = "#1b2430"; ctx.font = `600 ${fs(14)}px ${css("--schrift")}`;
+    ctx.textAlign = "right"; ctx.textBaseline = "bottom";
+    ctx.fillText(`${o.xName} in ${o.xEinheit}`, b - R.r, h - 4);
+    ctx.save(); ctx.translate(14, R.o); ctx.rotate(-Math.PI / 2); ctx.textAlign = "right"; ctx.textBaseline = "top";
+    const yText = o.yName ? (o.yEinheit ? `${o.yName} in ${o.yEinheit}` : o.yName) : sicht.map(r => r.achse).join(",  ");
+    ctx.fillText(yText, 0, 0); ctx.restore();
+    // Kurven
+    ctx.save(); ctx.beginPath(); ctx.rect(R.l, R.o, b - R.l - R.r, h - R.o - R.u); ctx.clip();
+    for (const r of sicht) {
+      ctx.strokeStyle = r.farbe; ctx.lineWidth = 2.5; ctx.beginPath(); let an = false;
+      for (const [x, y] of r.d) { if (x < x0 - 1e-9) continue; an ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)); an = true; }
+      ctx.stroke();
+      if (r.d.length) { const [x, y] = r.d[r.d.length - 1]; ctx.fillStyle = r.farbe;
+                        ctx.beginPath(); ctx.arc(X(x), Y(y), 4.5, 0, 7); ctx.fill(); }
+    }
+    ctx.restore();
+  }
+  /** Knöpfe zum Ein-/Ausblenden der Kurven in ein Element einfügen */
+  auswahl(el) {
+    el.innerHTML = "";
+    for (const [id, r] of this.reihen) {
+      const k = document.createElement("button");
+      k.innerHTML = `<span style="color:${r.farbe}">━━</span> ${r.name}`;
+      k.classList.toggle("aktiv", r.sichtbar);
+      k.onclick = () => { r.sichtbar = !r.sichtbar; k.classList.toggle("aktiv", r.sichtbar); this.zeichnen(); };
+      el.appendChild(k);
+    }
+  }
+}
+
+/**
+ * Energiebalken. Beispiel:
+ *   const eb = new Balken(canvas, [{id:"pot", name:"E_Spann", farbe:css("--e-pot")}, ...], "J");
+ *   eb.zeichnen({pot: 0.2, kin: 0.1, ges: 0.3}, maxWert);
+ */
+class Balken {
+  constructor(canvas, arten, einheit = "J") { this.arten = arten; this.einheit = einheit;
+    this.lw = leinwand(canvas, () => this.letzte && this.zeichnen(...this.letzte)); }
+  zeichnen(werte, max) {
+    this.letzte = [werte, max];
+    const { ctx, b, h } = this.lw, n = this.arten.length, R = { l: 10, r: 10, o: 26, u: 30 };
+    ctx.clearRect(0, 0, b, h);
+    const bw = (b - R.l - R.r) / n, H = h - R.o - R.u, sk = max > 0 ? H / max : 0;
+    ctx.strokeStyle = "#1b2430"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(R.l, h - R.u); ctx.lineTo(b - R.r, h - R.u); ctx.stroke();
+    this.arten.forEach((a, i) => {
+      const v = Math.max(0, werte[a.id] || 0), x = R.l + i * bw + bw * 0.18, w = bw * 0.64;
+      ctx.fillStyle = a.farbe; ctx.fillRect(x, h - R.u - v * sk, w, v * sk);
+      ctx.font = `600 ${fs(14)}px ${css("--schrift")}`; ctx.fillStyle = "#1b2430"; ctx.textAlign = "center";
+      ctx.textBaseline = "top"; ctx.fillText(a.name, x + w / 2, h - R.u + 6);
+      ctx.textBaseline = "bottom"; ctx.font = `${fs(13)}px ${css("--schrift")}`;
+      ctx.fillText(fmt(werte[a.id] || 0, a.stellen ?? 2, this.einheit), x + w / 2, Math.max(R.o + 2, h - R.u - v * sk - 4));
+    });
+  }
+}
+
+/** Regler erzeugen. Liefert Objekt mit .wert; ruft beiAenderung(wert) auf. */
+function regler(container, { id, name, min, max, schritt, wert, einheit = "", stellen = 2, beiAenderung }) {
+  const box = document.createElement("div");
+  box.innerHTML = `<label for="r_${id}">${name} <span class="wert" id="w_${id}"></span></label>
+                   <input type="range" id="r_${id}" min="${min}" max="${max}" step="${schritt}" value="${wert}">`;
+  container.appendChild(box);
+  const inp = box.querySelector("input"), anz = box.querySelector(".wert");
+  const r = { get wert() { return parseFloat(inp.value); },
+              setzen(v) { inp.value = v; anz.textContent = fmt(parseFloat(inp.value), stellen, einheit); },
+              sperren(an) { inp.disabled = an; } };
+  r.setzen(wert);
+  inp.addEventListener("input", () => { anz.textContent = fmt(r.wert, stellen, einheit); beiAenderung && beiAenderung(r.wert); });
+  return r;
+}
+
+/** Datei aus der Seite heraus speichern (funktioniert offline) */
+function speichern(name, inhalt, typ) {
+  const a = document.createElement("a");
+  a.href = typeof inhalt === "string" ? URL.createObjectURL(new Blob([inhalt], { type: typ })) : inhalt;
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+
+/** Mehrere Canvas nebeneinander als ein PNG speichern */
+function alsPNG(name, canvasListe) {
+  const b = canvasListe.reduce((s, c) => s + c.width, 0), h = Math.max(...canvasListe.map(c => c.height));
+  const z = document.createElement("canvas"); z.width = b; z.height = h;
+  const ctx = z.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, b, h);
+  let x = 0; for (const c of canvasListe) { ctx.drawImage(c, x, 0); x += c.width; }
+  speichern(name, z.toDataURL("image/png"));
+}
+
+/**
+ * Simulationsschleife mit festem Zeitschritt (physikalisch sauber, unabhängig von der Bildrate).
+ *   const lauf = new Schleife({dt: 0.001, schritt: dt => {...}, bild: () => {...}});
+ *   lauf.start(); lauf.pause(); lauf.tempo = 0.2 (Zeitlupe)
+ */
+class Schleife {
+  constructor({ dt, schritt, bild, beiStatus }) {
+    Object.assign(this, { dt, schritt, bild, beiStatus, laeuft: false, tempo: 1, rest: 0, tAlt: 0 });
+    const tick = tJetzt => {
+      if (this.laeuft) {
+        let echt = Math.min(0.1, (tJetzt - this.tAlt) / 1000);   // nach Tab-Wechsel nicht springen
+        this.rest += echt * this.tempo;
+        let n = 0; while (this.rest >= this.dt && n < 20000) { this.schritt(this.dt); this.rest -= this.dt; n++; }
+      }
+      this.tAlt = tJetzt; this.bild(); requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+  start() { this.laeuft = true; this.beiStatus && this.beiStatus(true); }
+  pause() { this.laeuft = false; this.beiStatus && this.beiStatus(false); }
+  umschalten() { this.laeuft ? this.pause() : this.start(); }
+  einzelschritt(dauer) { this.pause(); const n = Math.round(dauer / this.dt); for (let i = 0; i < n; i++) this.schritt(this.dt); }
+}
+
+/**
+ * Schritt-für-Schritt-Modus zum Besprechen im Plenum.
+ *   schrittmodus([{text:"…", vorbereiten: () => {...}}, ...])
+ */
+function schrittmodus(schritte) {
+  let i = 0; const box = $("schritte");
+  const zeigen = () => { $("schrittNr").textContent = `Schritt ${i + 1} von ${schritte.length}`;
+    $("schrittText").innerHTML = schritte[i].text; schritte[i].vorbereiten && schritte[i].vorbereiten();
+    $("btnZurueck").disabled = i === 0; $("btnWeiter").disabled = i === schritte.length - 1; };
+  $("btnZurueck").onclick = () => { if (i > 0) { i--; zeigen(); } };
+  $("btnWeiter").onclick = () => { if (i < schritte.length - 1) { i++; zeigen(); } };
+  return { an() { box.classList.add("an"); i = 0; zeigen(); }, aus() { box.classList.remove("an"); },
+           get aktiv() { return box.classList.contains("an"); } };
+}
+
+/** Vollbild, Beamer-Ansicht, Tastatur */
+function bedienungEinrichten(lauf, { reset, einzel }) {
+  $("btnVoll").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  $("btnGross").onclick = () => { document.body.classList.toggle("gross"); $("btnGross").classList.toggle("aktiv"); };
+  $("btnStart").onclick = () => lauf.umschalten();
+  $("btnReset").onclick = reset;
+  $("btnSchritt").onclick = einzel;
+  $("btnLangsam").onclick = () => { lauf.tempo = lauf.tempo === 1 ? 0.2 : 1;
+    $("btnLangsam").textContent = `Zeitlupe: ${lauf.tempo === 1 ? "aus" : "an (×0,2)"}`;
+    $("btnLangsam").classList.toggle("aktiv", lauf.tempo !== 1); };
+  lauf.beiStatus = an => { $("btnStart").textContent = an ? "❚❚ Pause" : "▶ Start"; };
+  document.addEventListener("keydown", e => {
+    if (e.target.tagName === "INPUT" && e.key !== " ") return;
+    const k = e.key.toLowerCase();
+    if (k === " ") { e.preventDefault(); lauf.umschalten(); }
+    else if (k === "r") reset(); else if (k === "arrowright") einzel();
+    else if (k === "l") $("btnLangsam").click(); else if (k === "g") $("btnGross").click();
+    else if (k === "f") $("btnVoll").click();
+  });
+}
+
+/* =====================================================================
+   MODELL – Querwelle auf einer Wellenkette
+   y(x,t) = A·sin(2π·f·(t − x/c))  für t ≥ x/c   (vorher in Ruhe)
+   „Welle läuft schon lange“: dieselbe Formel ohne Einschränkung.
+   Analytisch, daher exakt; Zeitschritt nur für die Animation.
+   ===================================================================== */
+const L = 6, DX = 0.2, N = Math.round(L / DX) + 1;
+const XS = Array.from({ length: N }, (_, i) => Math.round(i * DX * 100) / 100);
+const P = { A: 0.20, f: 0.5, c: 1.0, dauer: false };
+const Z = { t: 0 };
+const per = () => 1 / P.f, lam = () => P.c / P.f;
+const FARBEN = ["#c62828", "#2e7d32", "#e08a00"];
+const GRAU = "#8a96a5", HELL = "#a9bdd4";
+let reiter = 1;
+
+function auslenkung(x, t) {
+  const tau = t - x / P.c;
+  if (!P.dauer && tau < 0) return 0;
+  return P.A * Math.sin(2 * Math.PI * P.f * tau);
+}
+const erreicht = (x, t) => P.dauer || t - x / P.c >= -1e-9;
+const naechstesTeilchen = x => XS[Math.max(0, Math.min(N - 1, Math.round(x / DX)))];
+const xText = x => "x = " + fmt(x, 1, "m");
+
+/* ---------- gemeinsame Abbildung: Kette und Momentaufnahme haben dieselben Ränder → gleiche Form ---------- */
+const RAND = { l: 58, r: 16, o: 46, u: 46 };
+const XB = [-0.3, L + 0.2], YB = [-0.36, 0.36];
+function abbildung(lw) {
+  const { b, h } = lw;
+  return { X: x => RAND.l + (x - XB[0]) / (XB[1] - XB[0]) * (b - RAND.l - RAND.r),
+           Y: y => RAND.o + (YB[1] - y) / (YB[1] - YB[0]) * (h - RAND.o - RAND.u) };
+}
+
+/** Achsenkreuz mit Gitter. y-Werte in m, Beschriftung in cm. */
+function achsen(ctx, o) {
+  const { X, Y, xa, xe, ya, ye, dxg, dxl, dyg = 0.05, dyl = 0.1, xName, xEinheit, xSt = 0, unten } = o;
+  ctx.save(); ctx.lineWidth = 1;
+  const nx = Math.round((xe - xa) / dxg), ny0 = Math.ceil(ya / dyg - 1e-9), ny1 = Math.floor(ye / dyg + 1e-9);
+  for (let i = 0; i <= nx; i++) { const v = xa + i * dxg, haupt = Math.abs(v / dxl - Math.round(v / dxl)) < 1e-6;
+    ctx.strokeStyle = haupt ? "#d3d9e1" : "#eceff3"; ctx.beginPath(); ctx.moveTo(X(v), Y(ya)); ctx.lineTo(X(v), Y(ye)); ctx.stroke(); }
+  for (let k = ny0; k <= ny1; k++) { const v = k * dyg, haupt = Math.abs(v / dyl - Math.round(v / dyl)) < 1e-6;
+    ctx.strokeStyle = haupt ? "#d3d9e1" : "#eceff3"; ctx.beginPath(); ctx.moveTo(X(xa), Y(v)); ctx.lineTo(X(xe), Y(v)); ctx.stroke(); }
+  ctx.font = `${fs(13)}px ${css("--schrift")}`; ctx.fillStyle = "#5a6675";
+  ctx.textAlign = "center"; ctx.textBaseline = "top";
+  const yU = unten ?? Y(ya) + 5;
+  for (let i = 0; i <= nx; i++) { const v = xa + i * dxg; if (Math.abs(v / dxl - Math.round(v / dxl)) < 1e-6) ctx.fillText(fmt(v, xSt), X(v), yU); }
+  ctx.textAlign = "right"; ctx.textBaseline = "middle";
+  for (let k = Math.ceil(ya / dyl - 1e-9); k <= Math.floor(ye / dyl + 1e-9); k++) ctx.fillText(fmt(k * dyl * 100, 0), X(xa) - 6, Y(k * dyl));
+  // Achsen
+  ctx.strokeStyle = "#1b2430"; ctx.lineWidth = 1.6; ctx.beginPath();
+  ctx.moveTo(X(xa), Y(0)); ctx.lineTo(X(xe) + 8, Y(0)); ctx.moveTo(X(xa), Y(ya)); ctx.lineTo(X(xa), Y(ye) - 8); ctx.stroke();
+  ctx.fillStyle = "#1b2430"; ctx.beginPath(); ctx.moveTo(X(xe) + 14, Y(0)); ctx.lineTo(X(xe) + 4, Y(0) - 5); ctx.lineTo(X(xe) + 4, Y(0) + 5); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(X(xa), Y(ye) - 14); ctx.lineTo(X(xa) - 5, Y(ye) - 4); ctx.lineTo(X(xa) + 5, Y(ye) - 4); ctx.fill();
+  ctx.font = `600 ${fs(14)}px ${css("--schrift")}`;
+  ctx.textAlign = "right"; ctx.textBaseline = "top"; ctx.fillText(`${xName} in ${xEinheit}`, X(xe) + 14, yU + fs(15));
+  ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText("y in cm", X(xa) + 9, Y(ye) - 8);
+  ctx.restore();
+}
+
+function kurve(ctx, X, Y, fx, a, e, farbe, breite = 3, strich = null) {
+  ctx.save(); ctx.strokeStyle = farbe; ctx.lineWidth = breite; ctx.lineJoin = "round";
+  if (strich) ctx.setLineDash(strich);
+  ctx.beginPath(); const n = 400;
+  for (let i = 0; i <= n; i++) { const v = a + (e - a) * i / n; i ? ctx.lineTo(X(v), Y(fx(v))) : ctx.moveTo(X(v), Y(fx(v))); }
+  ctx.stroke(); ctx.restore();
+}
+function punkt(ctx, x, y, r, farbe, rand = "#fff") {
+  ctx.save(); ctx.fillStyle = farbe; ctx.strokeStyle = rand; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore();
+}
+function senkrecht(ctx, x, y1, y2, farbe) {
+  ctx.save(); ctx.strokeStyle = farbe; ctx.lineWidth = 1.6; ctx.setLineDash([5, 5]);
+  ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x, y2); ctx.stroke(); ctx.restore();
+}
+function masspfeil(ctx, x1, x2, y, farbe, text) {
+  pfeil(ctx, (x1 + x2) / 2, y, x1, y, farbe, 2.5, 10); pfeil(ctx, (x1 + x2) / 2, y, x2, y, farbe, 2.5, 10);
+  beschriftung(ctx, text, (x1 + x2) / 2, y - fs(13), { farbe, groesse: 15, fett: true });
+}
+function pille(ctx, text, x, y, farbe, links = false) {
+  ctx.save(); ctx.font = `600 ${fs(13)}px ${css("--schrift")}`;
+  const w = ctx.measureText(text).width + 12, hh = fs(13) + 8;
+  if (links) x += w / 2;
+  ctx.fillStyle = farbe; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2, y - hh / 2, w, hh, 6) : ctx.rect(x - w / 2, y - hh / 2, w, hh); ctx.fill();
+  ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(text, x, y); ctx.restore();
+  return w;
+}
+
+/* Lage der Wellenberge: 2π f (t − x/c) = π/2 + 2πn  →  x = c·(t − T/4 − n·T) */
+function bergeImOrt(t) {
+  const T = per(), r = [];
+  for (let n = -40; n <= 40; n++) { const x = P.c * (t - T / 4 - n * T);
+    if (x >= -1e-9 && x <= L + 1e-9 && erreicht(x, t)) r.push(x); }
+  return r.sort((a, b) => a - b);
+}
+/* Zeitpunkte, an denen das Teilchen bei xp oben ist: t = xp/c + T/4 + n·T */
+function bergeInZeit(xp, ta, te) {
+  const T = per(), r = [], t0 = xp / P.c + T / 4;
+  for (let n = -200; n <= 200; n++) { const t = t0 + n * T; if (t >= ta - 1e-9 && t <= te + 1e-9 && (P.dauer || n >= 0)) r.push(t); }
+  return r;
+}
+
+/* ---------- Wellenkette zeichnen ---------- */
+function ketteZeichnen(lw, t, { auswahl = [], berg = null } = {}) {
+  const { ctx, b, h } = lw; ctx.clearRect(0, 0, b, h);
+  const { X, Y } = abbildung(lw);
+  // Ruhelage
+  ctx.save(); ctx.setLineDash([6, 6]); ctx.strokeStyle = "#9aa5b3"; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(L), Y(0)); ctx.stroke(); ctx.restore();
+  // Ausgewählte Teilchen: senkrechte Hilfslinien
+  auswahl.forEach(a => senkrecht(ctx, X(a.x), Y(YB[1]), Y(YB[0]), a.farbe + "88"));
+  // Lineal
+  const yl = h - RAND.u + 12;
+  ctx.save(); ctx.strokeStyle = "#5a6675"; ctx.fillStyle = "#5a6675"; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(X(0), yl); ctx.lineTo(X(L), yl); ctx.stroke();
+  ctx.font = `${fs(13)}px ${css("--schrift")}`; ctx.textAlign = "center"; ctx.textBaseline = "top";
+  for (let v = 0; v <= L + 1e-9; v += 0.5) { const g = Math.abs(v - Math.round(v)) < 1e-6;
+    ctx.beginPath(); ctx.moveTo(X(v), yl - (g ? 6 : 3)); ctx.lineTo(X(v), yl + (g ? 6 : 3)); ctx.stroke();
+    if (g) ctx.fillText(fmt(v, 0), X(v), yl + 8); }
+  ctx.font = `600 ${fs(13)}px ${css("--schrift")}`; ctx.textAlign = "right"; ctx.fillText("x in m", X(L) + 14, yl + 8 + fs(15));
+  ctx.restore();
+  auswahl.forEach(a => pille(ctx, xText(a.x), X(a.x), yl + 8 + fs(8), a.farbe));
+  // Erreger
+  const ye = Y(auslenkung(0, t));
+  ctx.save(); ctx.fillStyle = "#c9d1db"; ctx.fillRect(X(0) - 26, Y(0.3), 8, Y(-0.3) - Y(0.3)); ctx.restore();
+  ctx.save(); ctx.strokeStyle = "#5a6675"; ctx.lineWidth = 4; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(X(0) - 22, ye); ctx.lineTo(X(0), ye); ctx.stroke(); ctx.restore();
+  beschriftung(ctx, "Erreger", X(0) - 22, RAND.o - 10, { groesse: 12, farbe: "#5a6675" });
+  // Ausbreitungsrichtung
+  pfeil(ctx, X(L - 1.7), RAND.o - 10, X(L - 0.2), RAND.o - 10, css("--ausbreitung"), 3, 11);
+  beschriftung(ctx, "Ausbreitung", X(L - 2.45), RAND.o - 10, { groesse: 13, farbe: css("--ausbreitung"), fett: true, hintergrund: false });
+  // Verbindungslinie und Teilchen
+  ctx.save(); ctx.strokeStyle = GRAU; ctx.lineWidth = 2; ctx.beginPath();
+  XS.forEach((x, i) => { const yy = Y(auslenkung(x, t)); i ? ctx.lineTo(X(x), yy) : ctx.moveTo(X(x), yy); });
+  ctx.stroke(); ctx.restore();
+  const r = Math.max(4.5, Math.min(10, (X(DX) - X(0)) * 0.38));
+  XS.forEach(x => { const a = auswahl.find(s => Math.abs(s.x - x) < 1e-6);
+    const farbe = a ? a.farbe : erreicht(x, t) ? css("--akzent") : HELL;
+    punkt(ctx, X(x), Y(auslenkung(x, t)), a ? r * 1.35 : r, farbe, a ? "#1b2430" : "#fff"); });
+  // markierter Wellenberg
+  if (berg !== null) { const yb = Y(auslenkung(berg, t)) - r - 8;
+    ctx.save(); ctx.fillStyle = css("--mass"); ctx.beginPath(); ctx.moveTo(X(berg), yb); ctx.lineTo(X(berg) - 9, yb - 14); ctx.lineTo(X(berg) + 9, yb - 14); ctx.fill(); ctx.restore(); }
+  lw.X = X;
+}
+
+/** Tippen auf die Kette → nächstes Teilchen */
+function teilchenAntippen(canvas, lw, beiWahl) {
+  canvas.addEventListener("pointerdown", e => {
+    const rr = canvas.getBoundingClientRect(), px = e.clientX - rr.left;
+    if (!lw.X) return;
+    const x = (px - RAND.l) / (lw.b - RAND.l - RAND.r) * (XB[1] - XB[0]) + XB[0];
+    if (x < -DX / 2 || x > L + DX / 2) return;
+    beiWahl(naechstesTeilchen(x));
+  });
+}
+
+/* ---------- Momentaufnahme zeichnen ---------- */
+function momZeichnen(lw, tF, { auswahl = [], wisch = 1, geist = null, lamPfeil = false, auswertung = null, leer = "" } = {}) {
+  const { ctx, b, h } = lw; ctx.clearRect(0, 0, b, h);
+  const { X, Y } = abbildung(lw);
+  achsen(ctx, { X, Y, xa: 0, xe: L, ya: -0.35, ye: 0.35, dxg: 0.25, dxl: 1, xName: "x", xEinheit: "m", unten: Y(-0.35) + 5 });
+  if (tF === null) { beschriftung(ctx, leer, b / 2, h / 2 - 30, { groesse: 16, farbe: "#5a6675" }); return; }
+  if (geist !== null) {
+    kurve(ctx, X, Y, x => auslenkung(x, geist), 0, L, "#7d8794", 2.5, [8, 6]);
+  }
+  kurve(ctx, X, Y, x => auslenkung(x, tF), 0, L * wisch, css("--akzent"), 3);
+  if (wisch >= 1) {
+    XS.forEach(x => punkt(ctx, X(x), Y(auslenkung(x, tF)), 3, "#1f5c99aa", "#fff0"));
+    auswahl.forEach(a => { senkrecht(ctx, X(a.x), Y(0.35), Y(-0.35), a.farbe + "aa");
+      punkt(ctx, X(a.x), Y(auslenkung(a.x, tF)), 7, a.farbe, "#1b2430"); });
+  }
+  if (lamPfeil && wisch >= 1) {
+    const bg = bergeImOrt(tF), l = lam();
+    const x1 = bg.find(x => x + l <= L + 1e-9);
+    if (x1 !== undefined) { const yp = Y(Math.min(P.A + 0.05, 0.33));
+      senkrecht(ctx, X(x1), Y(P.A), yp, css("--mass")); senkrecht(ctx, X(x1 + l), Y(P.A), yp, css("--mass"));
+      masspfeil(ctx, X(x1), X(x1 + l), yp, css("--mass"), "λ = " + fmt(l, 2, "m"));
+    } else beschriftung(ctx, "λ passt nicht ganz aufs Bild", b / 2, Y(0.31), { groesse: 14, farbe: css("--mass") });
+  }
+  if (auswertung) { const { x1, x2 } = auswertung, yp = Y(Math.min(P.A + 0.06, 0.33));
+    senkrecht(ctx, X(x1), Y(P.A), Y(-0.35), "#7d8794"); senkrecht(ctx, X(x2), Y(P.A), Y(-0.35), css("--akzent"));
+    punkt(ctx, X(x1), Y(P.A), 7, css("--mass"), "#1b2430"); punkt(ctx, X(x2), Y(P.A), 7, css("--mass"), "#1b2430");
+    masspfeil(ctx, X(x1), X(x2), yp, css("--mass"), "Δx = " + fmt(x2 - x1, 2, "m"));
+  }
+  // Blitz beim Fotografieren
+  if (wisch < 1) { ctx.fillStyle = `rgba(255,255,255,${0.6 * (1 - wisch)})`; ctx.fillRect(0, 0, b, h); }
+}
+
+/* ---------- Zeitverläufe zeichnen (übereinander oder in einem Diagramm) ---------- */
+function zeitZeichnen(lw, liste, t, { zusammen = false, fenster = 10, TPfeil = false, leer = "" } = {}) {
+  const { ctx, b, h } = lw; ctx.clearRect(0, 0, b, h);
+  const t0 = Math.max(0, t - fenster), t1 = t0 + fenster;
+  const felder = zusammen || liste.length === 0 ? [liste] : liste.map(a => [a]);
+  const fh = h / felder.length;
+  felder.forEach((feld, i) => {
+    const R = { l: RAND.l, r: RAND.r, o: 30, u: 40 }, oben = i * fh, dyl = fh > 250 ? 0.1 : 0.2;
+    const X = v => R.l + (v - t0) / (t1 - t0) * (b - R.l - R.r);
+    const Y = y => oben + R.o + (0.35 - y) / 0.7 * (fh - R.o - R.u);
+    achsen(ctx, { X, Y, xa: t0, xe: t1, ya: -0.35, ye: 0.35, dxg: 0.5, dxl: 1, dyg: 0.1, dyl,
+                  xName: "t", xEinheit: "s", unten: Y(-0.35) + 5 });
+    if (!feld.length) { beschriftung(ctx, leer, b / 2, oben + fh / 2 - 10, { groesse: 16, farbe: "#5a6675" }); return; }
+    let px = R.l + fs(80);
+    feld.forEach((a, k) => {
+      kurve(ctx, X, Y, v => auslenkung(a.x, v), t0, Math.min(t, t1), a.farbe, 3);
+      punkt(ctx, X(Math.min(t, t1)), Y(auslenkung(a.x, t)), 6, a.farbe, "#1b2430");
+      px += pille(ctx, "Teilchen bei " + xText(a.x), px, oben + 14, a.farbe, true) + 8;
+    });
+    if (TPfeil && feld.length === 1) {
+      const bz = bergeInZeit(feld[0].x, t0, t), T = per(), z1 = bz.find(v => v + T <= t + 1e-9);
+      if (z1 !== undefined) { const yp = Y(Math.min(P.A + 0.05, 0.33));
+        senkrecht(ctx, X(z1), Y(P.A), yp, css("--mass")); senkrecht(ctx, X(z1 + T), Y(P.A), yp, css("--mass"));
+        masspfeil(ctx, X(z1), X(z1 + T), yp, css("--mass"), "T = " + fmt(T, 2, "s")); }
+    }
+  });
+}
+
+/* =====================================================================
+   Reiter 1: Momentaufnahme & Zeitverlauf
+   ===================================================================== */
+const S1 = { auswahl: [], foto: null, fotoZeit: 0, live: false, zusammen: false, dauerWahl: false };
+const lw1k = leinwand($("kette1"), () => zeichnen()), lw1m = leinwand($("mom1"), () => zeichnen()),
+      lw1z = leinwand($("zeit1"), () => zeichnen());
+function auswahlSetzen(xListe) {
+  S1.auswahl = xListe.slice(0, 3).map((x, i) => ({ x: naechstesTeilchen(x), farbe: FARBEN[i] }));
+  zeitHoehe();
+}
+function zeitHoehe() {
+  const n = S1.zusammen ? 1 : Math.max(1, S1.auswahl.length), ph = document.body.classList.contains("gross") ? 190 : 160;
+  $("zeit1").style.height = (n * ph) + "px";
+}
+teilchenAntippen($("kette1"), lw1k, x => {
+  const i = S1.auswahl.findIndex(a => Math.abs(a.x - x) < 1e-6);
+  const xs = S1.auswahl.map(a => a.x);
+  if (i >= 0) xs.splice(i, 1); else { if (xs.length >= 3) xs.shift(); xs.push(x); }
+  auswahlSetzen(xs);
+});
+$("btnFoto1").onclick = () => { S1.foto = Z.t; S1.fotoZeit = performance.now(); S1.live = false; liveText(); };
+const liveText = () => { $("btnLive").textContent = "Live mitlaufen: " + (S1.live ? "an" : "aus"); $("btnLive").classList.toggle("aktiv", S1.live); };
+$("btnLive").onclick = () => { S1.live = !S1.live; liveText(); };
+$("btnZusammen").onclick = () => { S1.zusammen = !S1.zusammen; $("btnZusammen").textContent = "Alle in ein Diagramm: " + (S1.zusammen ? "an" : "aus");
+  $("btnZusammen").classList.toggle("aktiv", S1.zusammen); zeitHoehe(); };
+$("btnAuswahlWeg").onclick = () => auswahlSetzen([]);
+$("btnGross").addEventListener("click", () => setTimeout(zeitHoehe, 0));
+
+function zeichnen1() {
+  ketteZeichnen(lw1k, Z.t, { auswahl: S1.auswahl });
+  const tF = S1.live ? Z.t : S1.foto, wisch = S1.live ? 1 : Math.min(1, (performance.now() - S1.fotoZeit) / 700);
+  momZeichnen(lw1m, tF, { auswahl: S1.auswahl, wisch, leer: "Tippe auf „📷 Momentaufnahme machen“" });
+  if (tF !== null && !S1.live) beschriftung(lw1m.ctx, "Foto bei t = " + fmt(tF, 2, "s"), RAND.l + 8, 12, { groesse: 14, fett: true, ausrichtung: "left", farbe: css("--akzent") });
+  zeitZeichnen(lw1z, S1.auswahl, Z.t, { zusammen: S1.zusammen, leer: "Tippe in der Wellenkette auf ein Teilchen." });
+}
+function messwerte1() {
+  let s = `<div><b>t</b> = ${fmt(Z.t, 2, "s")}</div>`;
+  S1.auswahl.forEach(a => { s += `<div style="color:${a.farbe}"><b>y</b> (${xText(a.x)}) = ${fmt(auslenkung(a.x, Z.t) * 100, 1, "cm")}</div>`; });
+  return s;
+}
+
+/* =====================================================================
+   Reiter 2: Ausbreitungsgeschwindigkeit aus zwei Momentaufnahmen
+   ===================================================================== */
+const S2 = { f1: null, f2: null, aus: null };
+const lw2k = leinwand($("kette2"), () => zeichnen()), lw2m = leinwand($("mom2"), () => zeichnen());
+/* vorderster Wellenberg: x = c·(t − T/4) */
+const vordererBerg = t => { const x = P.c * (t - per() / 4); return (t >= per() / 4 && x <= L + 1e-9) ? x : null; };
+$("btnF1").onclick = () => { S2.f1 = Z.t; S2.aus = null; };
+$("btnF2").onclick = () => { S2.f2 = Z.t; S2.aus = null; };
+$("btnAuswerten").onclick = auswerten;
+function auswerten() {
+  if (S2.f1 === null || S2.f2 === null) { S2.aus = { fehler: "Mache zuerst Foto 1 und Foto 2." }; return; }
+  if (S2.f2 < S2.f1) [S2.f1, S2.f2] = [S2.f2, S2.f1];
+  const x1 = vordererBerg(S2.f1), x2 = vordererBerg(S2.f2);
+  if (S2.f2 - S2.f1 < 0.05) S2.aus = { fehler: "Die Fotos sind fast gleichzeitig. Warte zwischen den Fotos etwas länger." };
+  else if (x1 === null) S2.aus = { fehler: "Auf Foto 1 ist noch kein Wellenberg zu sehen. Mache Foto 1 etwas später." };
+  else if (x2 === null) S2.aus = { fehler: "Auf Foto 2 ist der Wellenberg schon aus dem Bild. Mache Foto 2 früher." };
+  else S2.aus = { x1, x2 };
+}
+function zeichnen2() {
+  ketteZeichnen(lw2k, Z.t, { berg: vordererBerg(Z.t) });
+  const ctx = lw2m.ctx;
+  const hatAus = S2.aus && !S2.aus.fehler;
+  momZeichnen(lw2m, S2.f2 ?? S2.f1, { geist: S2.f2 !== null ? S2.f1 : null, auswertung: hatAus ? S2.aus : null,
+    leer: "Starte die Welle und mache Foto 1 und Foto 2." });
+  if (S2.f1 !== null && S2.f2 === null) beschriftung(ctx, "Foto 1: t₁ = " + fmt(S2.f1, 2, "s"), RAND.l + 8, 12, { groesse: 14, fett: true, ausrichtung: "left", farbe: css("--akzent") });
+  if (S2.f2 !== null) {
+    beschriftung(ctx, "- - Foto 1: t₁ = " + fmt(S2.f1 ?? 0, 2, "s"), RAND.l + 8, 12, { groesse: 14, fett: true, ausrichtung: "left", farbe: "#6b7480" });
+    beschriftung(ctx, "—— Foto 2: t₂ = " + fmt(S2.f2, 2, "s"), lw2m.b / 2 + 20, 12, { groesse: 14, fett: true, ausrichtung: "left", farbe: css("--akzent") });
+  }
+}
+function messwerte2() {
+  let s = `<div><b>t</b> = ${fmt(Z.t, 2, "s")}</div>`;
+  s += `<div><b>t₁</b> = ${S2.f1 === null ? "–" : fmt(S2.f1, 2, "s")}</div><div><b>t₂</b> = ${S2.f2 === null ? "–" : fmt(S2.f2, 2, "s")}</div>`;
+  if (S2.aus && S2.aus.fehler) s += `<div class="breit hinweis">${S2.aus.fehler}</div>`;
+  else if (S2.aus) { const dx = S2.aus.x2 - S2.aus.x1, dt = S2.f2 - S2.f1;
+    s += `<div class="breit">Der Wellenberg läuft in <b>Δt</b> = ${fmt(S2.f2, 2)} s − ${fmt(S2.f1, 2)} s = <b>${fmt(dt, 2, "s")}</b>
+          von x = ${fmt(S2.aus.x1, 2, "m")} nach x = ${fmt(S2.aus.x2, 2, "m")}, also <b>Δx = ${fmt(dx, 2, "m")}</b>.</div>
+          <div class="breit" style="font-size:1.15em"><i>c</i> = Δx : Δt = ${fmt(dx, 2, "m")} : ${fmt(dt, 2, "s")} = <b>${fmt(dx / dt, 2, "m/s")}</b></div>`; }
+  return s;
+}
+
+/* =====================================================================
+   Reiter 3: Wellenlänge und Schwingungsdauer
+   ===================================================================== */
+const S3 = { x: 1.0, lam: false, T: false, geist: null };
+const lw3k = leinwand($("kette3"), () => zeichnen()), lw3m = leinwand($("mom3"), () => zeichnen()),
+      lw3z = leinwand($("zeit3"), () => zeichnen());
+teilchenAntippen($("kette3"), lw3k, x => { S3.x = x; });
+$("btnLam").onclick = () => { S3.lam = !S3.lam; $("btnLam").classList.toggle("aktiv", S3.lam); };
+$("btnT").onclick = () => { S3.T = !S3.T; $("btnT").classList.toggle("aktiv", S3.T); };
+function zeichnen3() {
+  const a = [{ x: S3.x, farbe: FARBEN[0] }];
+  ketteZeichnen(lw3k, Z.t, { auswahl: a });
+  momZeichnen(lw3m, Z.t, { auswahl: a, lamPfeil: S3.lam, geist: S3.geist });
+  zeitZeichnen(lw3z, a, Z.t, { TPfeil: S3.T, fenster: Math.max(8, 4 * per()) });
+}
+function messwerte3() {
+  return `<div><b>t</b> = ${fmt(Z.t, 2, "s")}</div><div><b>T</b> = ${fmt(per(), 2, "s")}</div>
+          <div><b>f</b> = 1 : T = ${fmt(P.f, 2, "Hz")}</div><div><b>λ</b> = ${fmt(lam(), 2, "m")}</div>
+          <div class="breit klein"><b>λ</b> liest man in der <b>Momentaufnahme</b> ab (Achse x in m),
+          <b>T</b> im <b>Zeitverlauf</b> (Achse t in s).</div>`;
+}
+
+/* =====================================================================
+   Reiter 4: Diagramm-Training (Zufallsdiagramme)
+   ===================================================================== */
+const Q = { art: "zufall", q: null, geloest: 0 };
+const lw4 = leinwand($("quizBild"), () => quizZeichnen());
+const zuf = a => a[Math.floor(Math.random() * a.length)];
+const zahlLesen = s => parseFloat(String(s).replace(/[−–]/g, "-").replace(",", ".").replace(/[^\d.\-]/g, ""));
+
+function quizNeu() {
+  const art = Q.art === "zufall" ? zuf(["mom", "zeit", "mom", "zeit", "zwei", "start"]) : Q.art;
+  const A = zuf([0.1, 0.15, 0.2, 0.25, 0.3]);
+  let q;
+  if (art === "mom") {
+    const l = zuf([1, 1.5, 2, 2.5, 3, 4]), s = zuf([0, 0.5, 1]), xe = l > 3 ? 8 : 6;
+    q = { art, A, l, s, xe, schritte: [
+      typFrage("mom"),
+      zahlFrage("Lies die <b>Amplitude</b> ab.", "A", A * 100, "cm", "Die Amplitude ist die größte Auslenkung aus der Ruhelage (y = 0) – nicht von Berg bis Tal!"),
+      zahlFrage("Lies die <b>Wellenlänge</b> ab.", "λ", l, "m", "Miss auf der x-Achse von einem Wellenberg bis zum nächsten Wellenberg.", "lam")] };
+  } else if (art === "zeit") {
+    const T = zuf([0.2, 0.5, 1, 2, 4]), cfg = { 0.2: [1, 0.05, 0.1, 1], 0.5: [2.5, 0.125, 0.25, 2], 1: [5, 0.25, 0.5, 1], 2: [8, 0.5, 1, 0], 4: [16, 1, 2, 0] }[T];
+    q = { art, A, T, s: zuf([0, 0.25, 0.5]) * T, xe: cfg[0], dxg: cfg[1], dxl: cfg[2], xSt: cfg[3], schritte: [
+      typFrage("zeit"),
+      zahlFrage("Lies die <b>Amplitude</b> ab.", "A", A * 100, "cm", "Die Amplitude ist die größte Auslenkung aus der Ruhelage (y = 0)."),
+      zahlFrage("Lies die <b>Schwingungsdauer</b> ab.", "T", T, "s", "Miss auf der t-Achse von einem Hochpunkt bis zum nächsten Hochpunkt.", "T"),
+      zahlFrage("Berechne die <b>Frequenz</b> f = 1 : T.", "f", 1 / T, "Hz", "f = 1 : T. Beispiel: T = 0,5 s → f = 1 : 0,5 s = 2 Hz.")] };
+  } else if (art === "zwei") {
+    let c, l, x1, dt, x2;
+    do { c = zuf([0.5, 1, 1.5, 2]); l = zuf([2, 3, 4]); x1 = zuf([1, 1.5, 2]); dt = zuf([0.5, 1, 2]); x2 = x1 + c * dt; }
+    while (x2 > 5.5 || x2 - x1 < 0.5 || Math.abs(x2 * 2 - Math.round(x2 * 2)) > 1e-9);
+    const T = l / c, t1 = x1 / c + T / 4;
+    q = { art, A, c, l, x1, x2, t1, t2: t1 + dt, xe: 6, schritte: [
+      zahlFrage("Der markierte Wellenberg ist gewandert. Lies ab: <b>Wie weit?</b>", "Δx", x2 - x1, "m", "Lies die x-Werte des Wellenbergs auf Foto 1 und auf Foto 2 ab und bilde die Differenz.", "dx"),
+      zahlFrage("Wie viel Zeit liegt zwischen den Fotos?", "Δt", dt, "s", "Δt = t₂ − t₁ (steht über dem Diagramm)."),
+      zahlFrage("Berechne die <b>Ausbreitungsgeschwindigkeit</b> c = Δx : Δt.", "c", c, "m/s", "c = Δx : Δt – Weg geteilt durch Zeit.")] };
+  } else {
+    let d, c;
+    do { d = zuf([1, 1.5, 2, 3]); c = zuf([0.5, 1, 1.5, 2]); } while (Math.abs(d / c * 4 - Math.round(d / c * 4)) > 1e-9 || d / c > 4);
+    const T = zuf([1, 2]), te = Math.ceil(d / c + 2.5 * T);
+    q = { art, A, d, c, T, xe: te, schritte: [
+      zahlFrage(`Teilchen 2 ist ${fmt(d, 1, "m")} vom Erreger entfernt. <b>Wie viel später</b> als Teilchen 1 fängt es an zu schwingen?`, "Δt", d / c, "s", "Lies ab, bei welcher Zeit Teilchen 2 seine Ruhelage verlässt.", "dt"),
+      zahlFrage("Berechne die <b>Ausbreitungsgeschwindigkeit</b> c = Δx : Δt.", "c", c, "m/s", `Die Welle braucht Δt, um Δx = ${fmt(d, 1, "m")} weit zu laufen. c = Δx : Δt.`)] };
+  }
+  q.i = 0; q.zeig = new Set(); Q.q = q; quizFragen(); quizZeichnen();
+}
+function typFrage(soll) {
+  return { typ: true, soll, frage: "Was zeigt das Diagramm?",
+           hilfe: "Schau auf die Rechtsachse: Steht dort der <b>Ort x</b> oder die <b>Zeit t</b>?" };
+}
+function zahlFrage(frage, name, soll, einheit, hilfe, zeig = null) { return { frage, name, soll, einheit, hilfe, zeig }; }
+
+function quizFragen() {
+  const q = Q.q, box = $("quizFragen"); box.innerHTML = "";
+  q.schritte.forEach((s, k) => {
+    if (k > q.i) return;
+    const d = document.createElement("div"); d.className = "quizschritt" + (k < q.i ? " fertig" : "");
+    if (k < q.i) {
+      d.innerHTML = s.typ ? `✔ ${s.frage} <span class="antwort">${s.soll === "mom" ? "Momentaufnahme" : "Zeitverlauf eines Teilchens"}</span>`
+                          : `✔ ${s.frage} <span class="antwort">${s.name} = ${fmt(s.soll, nachkomma(s.soll), s.einheit)}</span>`;
+    } else if (s.typ) {
+      d.innerHTML = `<b>${k + 1}.</b> ${s.frage}<div class="eingabe"><button data-w="mom">Momentaufnahme (alle Teilchen zu einem Zeitpunkt)</button>
+        <button data-w="zeit">Zeitverlauf (ein Teilchen über die Zeit)</button></div><div class="rueck"></div>`;
+      d.querySelectorAll("button").forEach(bt => bt.onclick = () => {
+        if (bt.dataset.w === s.soll) weiter(); else rueck(d, false, s.hilfe); });
+    } else {
+      d.innerHTML = `<b>${k + 1}.</b> ${s.frage}<div class="eingabe"><span>${s.name} =</span><input inputmode="decimal" autocomplete="off">
+        <span>${s.einheit}</span><button class="haupt">Prüfen</button><button>Lösung</button></div><div class="rueck"></div>`;
+      const inp = d.querySelector("input"), [bp, bl] = d.querySelectorAll("button");
+      const pruefen = () => { const v = zahlLesen(inp.value);
+        if (!isFinite(v)) return rueck(d, false, "Gib eine Zahl ein.");
+        if (Math.abs(v - s.soll) <= Math.max(0.02 * Math.abs(s.soll), 0.006)) { if (s.zeig) q.zeig.add(s.zeig); weiter(); }
+        else rueck(d, false, s.hilfe); };
+      bp.onclick = pruefen; inp.addEventListener("keydown", e => { if (e.key === "Enter") pruefen(); });
+      bl.onclick = () => { if (s.zeig) q.zeig.add(s.zeig); quizZeichnen();
+        rueck(d, false, `Lösung: ${s.name} = ${fmt(s.soll, nachkomma(s.soll), s.einheit)}. Tippe sie ein und prüfe.`); };
+      setTimeout(() => { if (!matchMedia("(pointer: coarse)").matches) inp.focus(); }, 0);
+    }
+    box.appendChild(d);
+  });
+  if (q.i >= q.schritte.length) { const d = document.createElement("div"); d.className = "quizschritt fertig";
+    d.innerHTML = "<b>Super, alles richtig!</b> Tippe auf „Neues Diagramm“."; box.appendChild(d); }
+  $("quizZaehler").textContent = Q.geloest ? `· ${Q.geloest} Diagramm${Q.geloest > 1 ? "e" : ""} geschafft` : "";
+}
+const nachkomma = v => Math.abs(v - Math.round(v)) < 1e-9 ? 0 : Math.abs(v * 10 - Math.round(v * 10)) < 1e-9 ? 1 : 2;
+function rueck(d, gut, text) { const r = d.querySelector(".rueck"); r.className = "rueck " + (gut ? "gut" : "schlecht"); r.innerHTML = text; }
+function weiter() { const q = Q.q; q.i++; if (q.i >= q.schritte.length) Q.geloest++; quizFragen(); quizZeichnen(); }
+
+function quizZeichnen() {
+  const q = Q.q; if (!q) return;
+  const { ctx, b, h } = lw4; ctx.clearRect(0, 0, b, h);
+  const R = { l: 58, r: 26, o: 52, u: 46 };
+  const A = q.A, gelb = css("--mass");
+  if (q.art === "start") {
+    $("quizTitel").textContent = "Zeitverläufe von zwei Teilchen";
+    const fh = h / 2;
+    [0, q.d].forEach((xp, i) => {
+      const oben = i * fh;
+      const X = v => R.l + v / q.xe * (b - R.l - R.r), Y = y => oben + 34 + (0.35 - y) / 0.7 * (fh - 34 - 40);
+      achsen(ctx, { X, Y, xa: 0, xe: q.xe, ya: -0.35, ye: 0.35, dxg: 0.25, dxl: q.xe > 8 ? 1 : 0.5, dyg: 0.1, dyl: 0.2, xSt: q.xe > 8 ? 0 : 1, xName: "t", xEinheit: "s", unten: Y(-0.35) + 5 });
+      const fy = v => { const tau = v - xp / q.c; return tau < 0 ? 0 : A * Math.sin(2 * Math.PI * tau / q.T); };
+      kurve(ctx, X, Y, fy, 0, q.xe, FARBEN[i], 3);
+      pille(ctx, i === 0 ? "Teilchen 1 (am Erreger, x = 0 m)" : `Teilchen 2 (x = ${fmt(q.d, 1, "m")})`, R.l + fs(80), oben + 14, FARBEN[i], true);
+      if (i === 1 && q.zeig.has("dt")) { const yp = Y(0.3);
+        senkrecht(ctx, X(0), Y(0), yp, gelb); senkrecht(ctx, X(q.d / q.c), Y(0), yp, gelb);
+        masspfeil(ctx, X(0), X(q.d / q.c), yp, gelb, "Δt = " + fmt(q.d / q.c, 2, "s")); }
+    });
+    return;
+  }
+  const istZeit = q.art === "zeit";
+  const X = v => R.l + v / q.xe * (b - R.l - R.r), Y = y => R.o + (0.35 - y) / 0.7 * (h - R.o - R.u);
+  if (istZeit) achsen(ctx, { X, Y, xa: 0, xe: q.xe, ya: -0.35, ye: 0.35, dxg: q.dxg, dxl: q.dxl, xSt: q.xSt, xName: "t", xEinheit: "s" });
+  else achsen(ctx, { X, Y, xa: 0, xe: q.xe, ya: -0.35, ye: 0.35, dxg: 0.25, dxl: q.xe > 6 ? 1 : 0.5, xSt: q.xe > 6 ? 0 : 1, xName: "x", xEinheit: "m" });
+  if (q.art === "mom") {
+    $("quizTitel").textContent = "Diagramm A";
+    kurve(ctx, X, Y, x => A * Math.cos(2 * Math.PI * (x - q.s) / q.l), 0, q.xe, css("--akzent"), 3);
+    if (q.zeig.has("lam")) { const x1 = q.s, yp = Y(Math.min(A + 0.04, 0.33));
+      senkrecht(ctx, X(x1), Y(A), yp, gelb); senkrecht(ctx, X(x1 + q.l), Y(A), yp, gelb); masspfeil(ctx, X(x1), X(x1 + q.l), yp, gelb, "λ = " + fmt(q.l, 1, "m")); }
+  } else if (istZeit) {
+    $("quizTitel").textContent = "Diagramm B";
+    kurve(ctx, X, Y, t => A * Math.cos(2 * Math.PI * (t - q.s) / q.T), 0, q.xe, css("--kurve2"), 3);
+    if (q.zeig.has("T")) { const t1 = q.s, yp = Y(Math.min(A + 0.04, 0.33));
+      senkrecht(ctx, X(t1), Y(A), yp, gelb); senkrecht(ctx, X(t1 + q.T), Y(A), yp, gelb); masspfeil(ctx, X(t1), X(t1 + q.T), yp, gelb, "T = " + fmt(q.T, 2, "s")); }
+  } else {
+    $("quizTitel").textContent = "Zwei Momentaufnahmen derselben Welle";
+    const T = q.l / q.c, fy = t => x => { const tau = t - x / q.c; return tau < 0 ? 0 : A * Math.sin(2 * Math.PI * tau / T); };
+    kurve(ctx, X, Y, fy(q.t1), 0, q.xe, "#7d8794", 2.5, [8, 6]);
+    kurve(ctx, X, Y, fy(q.t2), 0, q.xe, css("--akzent"), 3);
+    [[q.x1, "#7d8794"], [q.x2, css("--akzent")]].forEach(([x, f]) => {
+      const yb = Y(A) - 12; ctx.save(); ctx.fillStyle = gelb; ctx.beginPath(); ctx.moveTo(X(x), yb); ctx.lineTo(X(x) - 9, yb - 14); ctx.lineTo(X(x) + 9, yb - 14); ctx.fill(); ctx.restore(); });
+    beschriftung(ctx, "- - Foto 1: t₁ = " + fmt(q.t1, 2, "s"), R.l + 8, 14, { groesse: 14, fett: true, ausrichtung: "left", farbe: "#6b7480" });
+    beschriftung(ctx, "—— Foto 2: t₂ = " + fmt(q.t2, 2, "s"), b / 2 + 10, 14, { groesse: 14, fett: true, ausrichtung: "left", farbe: css("--akzent") });
+    if (q.zeig.has("dx")) { const yp = Y(-0.3);
+      senkrecht(ctx, X(q.x1), Y(A), yp, gelb); senkrecht(ctx, X(q.x2), Y(A), yp, gelb); masspfeil(ctx, X(q.x1), X(q.x2), yp, gelb, "Δx = " + fmt(q.x2 - q.x1, 1, "m")); }
+  }
+}
+document.querySelectorAll("[data-q]").forEach(bt => bt.onclick = () => {
+  Q.art = bt.dataset.q; document.querySelectorAll("[data-q]").forEach(x => x.classList.toggle("aktiv", x === bt)); quizNeu(); });
+$("btnNeu").onclick = quizNeu;
+
+/* =====================================================================
+   Regler, Presets, Reiterwechsel, Schritt für Schritt
+   ===================================================================== */
+const R = {};
+function neuStart() { lauf.pause(); Z.t = 0; S1.foto = null; S1.live = false; liveText(); S2.f1 = S2.f2 = S2.aus = null; S3.geist = null; }
+R.A = regler($("regler"), { id: "A", name: "Amplitude A", min: 5, max: 30, schritt: 5, wert: P.A * 100, einheit: "cm", stellen: 0,
+                            beiAenderung: v => { P.A = v / 100; } });
+R.f = regler($("regler"), { id: "f", name: "Frequenz f des Erregers", min: 0.25, max: 1, schritt: 0.25, wert: P.f, einheit: "Hz",
+                            beiAenderung: v => { P.f = v; neuStart(); } });
+R.c = regler($("regler"), { id: "c", name: "Ausbreitungsgeschwindigkeit c", min: 1, max: 3, schritt: 0.5, wert: P.c, einheit: "m/s", stellen: 1,
+                            beiAenderung: v => { P.c = v; neuStart(); } });
+function werteSetzen(w) { Object.assign(P, w); R.A.setzen(P.A * 100); R.f.setzen(P.f); R.c.setzen(P.c); }
+
+const knopf = (text, fn, klasse = "") => { const k = document.createElement("button"); k.textContent = text; if (klasse) k.className = klasse; k.onclick = fn; return k; };
+function presetsBauen() {
+  const box = $("presets"); box.innerHTML = "";
+  if (reiter === 1) {
+    box.append(
+      knopf("3 Nachbarteilchen", () => auswahlSetzen([0.4, 0.8, 1.2])),
+      knopf("Abstand λ: gleicher Takt", () => { const l = lam(); auswahlSetzen([0.4, 0.4 + l, 0.4 + 2 * l].filter(x => x <= L)); }),
+      knopf("Abstand λ/2: Gegentakt", () => { const l = lam(); auswahlSetzen([0.4, 0.4 + l / 2].filter(x => x <= L)); }),
+      knopf(S1.dauerWahl ? "Modus: Welle läuft schon lange" : "Modus: Welle startet bei t = 0 s", function () {
+        S1.dauerWahl = !S1.dauerWahl; P.dauer = S1.dauerWahl; neuStart();
+        this.textContent = S1.dauerWahl ? "Modus: Welle läuft schon lange" : "Modus: Welle startet bei t = 0 s"; }));
+  } else if (reiter === 2) {
+    box.append(knopf("Beispiel: Fotos bei 3 s und 4 s", () => { schritte && schritte.aus(); werteSetzen({ f: 0.5, c: 1 }); neuStart();
+                 Z.t = 3; S2.f1 = 3; Z.t = 4; S2.f2 = 4; auswerten(); }),
+               knopf("Fotos löschen", () => { S2.f1 = S2.f2 = S2.aus = null; }));
+  } else if (reiter === 3) {
+    box.append(knopf("Standard (f = 0,5 Hz, c = 1 m/s)", () => { werteSetzen({ f: 0.5, c: 1 }); neuStart(); }),
+               knopf("Doppelte Frequenz", () => { werteSetzen({ f: 1, c: 1 }); neuStart(); }),
+               knopf("Schnellere Welle", () => { werteSetzen({ f: 0.5, c: 2 }); neuStart(); }));
+  }
+}
+
+const SCHRITTE = {
+  1: [
+    { text: "Das ist eine <b>Wellenkette</b>. Der Erreger links bewegt das erste Teilchen auf und ab. Noch ist alles in Ruhe.",
+      vorbereiten: () => { werteSetzen({ f: 0.5, c: 1 }); P.dauer = false; neuStart(); auswahlSetzen([]); } },
+    { text: "Nach 3 s ist die Welle bis x = 3 m gekommen. Die hellen Teilchen rechts davon sind noch in Ruhe.",
+      vorbereiten: () => { neuStart(); Z.t = 3; } },
+    { text: "Wir machen ein <b>Foto</b> der ganzen Kette: Das ist die <b>Momentaufnahme</b>. Sie hat genau die Form der Kette. Auf der Rechtsachse steht der <b>Ort x</b>.",
+      vorbereiten: () => { neuStart(); Z.t = 3; S1.foto = 3; S1.fotoZeit = performance.now(); } },
+    { text: "Jetzt beobachten wir <b>einzelne Teilchen</b> über die Zeit: Das ist der <b>Zeitverlauf</b>. Auf der Rechtsachse steht die <b>Zeit t</b>. Starte die Animation!",
+      vorbereiten: () => { neuStart(); auswahlSetzen([0.4, 1.2, 2.0]); } },
+    { text: "Alle Teilchen schwingen <b>genau gleich</b> – aber <b>nacheinander</b>: Je weiter weg vom Erreger, desto später fängt ein Teilchen an. Deshalb sehen die Zeitverläufe verschieden aus. Die Momentaufnahme zeigt dagegen immer <b>alle</b> Teilchen auf einmal.",
+      vorbereiten: () => { neuStart(); auswahlSetzen([0.4, 1.2, 2.0]); Z.t = 8; S1.foto = 8; S1.fotoZeit = performance.now(); } },
+    { text: "Zwei Teilchen im Abstand einer <b>Wellenlänge λ</b> (hier 2 m) schwingen im <b>gleichen Takt</b> – sobald beide schwingen.",
+      vorbereiten: () => { neuStart(); auswahlSetzen([0.4, 2.4]); Z.t = 8; S1.foto = 8; S1.fotoZeit = performance.now(); } },
+  ],
+  2: [
+    { text: "Die Welle startet. Der vorderste <b>Wellenberg</b> ist mit ▼ markiert. Er wandert nach rechts – die Teilchen selbst bewegen sich nur auf und ab.",
+      vorbereiten: () => { werteSetzen({ f: 0.5, c: 1 }); neuStart(); } },
+    { text: "<b>Foto 1</b> bei t₁ = 3 s: Der Wellenberg ist bei x = 2,5 m.",
+      vorbereiten: () => { neuStart(); Z.t = 3; S2.f1 = 3; } },
+    { text: "<b>Foto 2</b> bei t₂ = 4 s: Der Wellenberg ist jetzt bei x = 3,5 m. Foto 1 ist gestrichelt.",
+      vorbereiten: () => { neuStart(); S2.f1 = 3; Z.t = 4; S2.f2 = 4; } },
+    { text: "Der Wellenberg ist in Δt = 1 s um Δx = 1 m gewandert. Also ist <i>c</i> = Δx : Δt = 1 m : 1 s = <b>1 m/s</b>.",
+      vorbereiten: () => { neuStart(); S2.f1 = 3; Z.t = 4; S2.f2 = 4; auswerten(); } },
+  ],
+  3: [
+    { text: "<b>Momentaufnahme</b> (links): Die <b>Wellenlänge λ</b> ist der Abstand von einem Wellenberg zum nächsten. Man liest sie auf der <b>x-Achse</b> ab – in Metern.",
+      vorbereiten: () => { werteSetzen({ f: 0.5, c: 1 }); neuStart(); Z.t = 5; S3.lam = true; S3.T = false; knoepfe3(); } },
+    { text: "<b>Zeitverlauf</b> (rechts): Die <b>Schwingungsdauer T</b> ist die Zeit für eine ganze Schwingung des Teilchens. Man liest sie auf der <b>t-Achse</b> ab – in Sekunden.",
+      vorbereiten: () => { neuStart(); Z.t = 5; S3.lam = false; S3.T = true; knoepfe3(); } },
+    { text: "Die <b>Frequenz</b> gibt an, wie viele Schwingungen pro Sekunde stattfinden: <i>f</i> = 1 : <i>T</i> = 1 : 2 s = <b>0,5 Hz</b>.",
+      vorbereiten: () => { neuStart(); Z.t = 5; S3.lam = true; S3.T = true; knoepfe3(); } },
+    { text: "<b>Achtung, Verwechslungsgefahr!</b> Beide Diagramme sehen gleich aus. Darum immer zuerst auf die <b>Rechtsachse</b> schauen: x → Momentaufnahme → λ.  t → Zeitverlauf → T.",
+      vorbereiten: () => { neuStart(); Z.t = 5; S3.lam = true; S3.T = true; knoepfe3(); } },
+  ],
+};
+function knoepfe3() { $("btnLam").classList.toggle("aktiv", S3.lam); $("btnT").classList.toggle("aktiv", S3.T); }
+let schritte = null;
+$("btnSchrittmodus").onclick = () => {
+  if (schritte && schritte.aktiv) { schritte.aus(); return; }
+  schritte = schrittmodus(SCHRITTE[reiter]); schritte.an(); };
+
+function reiterWechseln(nr) {
+  reiter = nr; schritte && schritte.aus();
+  document.querySelectorAll("#nav button").forEach(bt => bt.classList.toggle("aktiv", +bt.dataset.r === nr));
+  document.querySelectorAll(".seite").forEach(s => s.classList.toggle("an", s.id === "s" + nr));
+  const seite = $("s" + nr), sSlot = seite.querySelector('[data-slot="steuer"]'), rSlot = seite.querySelector('[data-slot="regler"]');
+  if (sSlot) sSlot.appendChild($("steuerKarte")); if (rSlot) rSlot.appendChild($("reglerKarte"));
+  P.dauer = nr === 3 ? true : nr === 1 ? S1.dauerWahl : false;
+  R.A.sperren(false);
+  $("btnCSV").style.display = nr === 1 ? "" : "none";
+  neuStart(); presetsBauen(); infoSetzen();
+  if (nr === 4 && !Q.q) quizNeu();
+}
+document.querySelectorAll("#nav button").forEach(bt => bt.onclick = () => reiterWechseln(+bt.dataset.r));
+
+/* ---------- Erklärung ---------- */
+function infoSetzen() {
+  $("infoText").innerHTML = `
+  <p>Eine Querwelle läuft auf einer Kette aus ${N} Teilchen (Abstand ${fmt(DX, 1, "m")}) nach rechts.
+  Der Erreger bei <i>x</i> = 0 m beginnt bei <i>t</i> = 0 s mit einer Schwingung nach oben. Jedes Teilchen macht
+  dieselbe Schwingung wie der Erreger, aber später: erst wenn die Welle bei ihm angekommen ist.</p>
+  <ul>
+    <li><b>Momentaufnahme</b>: <i>alle</i> Teilchen zu <i>einem</i> Zeitpunkt – Rechtsachse <b>Ort x</b>.
+        Darin liest man die <b>Wellenlänge λ</b> und die <b>Amplitude A</b> ab.</li>
+    <li><b>Zeitverlauf</b>: <i>ein</i> Teilchen über <i>die Zeit</i> – Rechtsachse <b>Zeit t</b>.
+        Darin liest man die <b>Schwingungsdauer T</b> und die <b>Amplitude A</b> ab; <i>f</i> = 1 : <i>T</i>.</li>
+    <li><b>Ausbreitungsgeschwindigkeit</b>: aus zwei Momentaufnahmen. Ein Wellenberg wandert in der Zeit Δt um Δx:
+        <i>c</i> = Δx : Δt.</li>
+  </ul>
+  <p class="klein">Rechnung: y(x, t) = A·sin(2π·f·(t − x/c)) für t ≥ x/c, sonst y = 0 (exakte Formel, kein Näherungsverfahren).
+  Die Auslenkungen sind zur besseren Sichtbarkeit überhöht gezeichnet (y in cm, x in m).</p>`;
+}
+
+/* ---------- Start ---------- */
+function zeichnen() {
+  if (reiter === 1) zeichnen1(); else if (reiter === 2) zeichnen2(); else if (reiter === 3) zeichnen3();
+  $("messwerte").innerHTML = reiter === 1 ? messwerte1() : reiter === 2 ? messwerte2() : reiter === 3 ? messwerte3() : "";
+}
+const lauf = new Schleife({ dt: 0.005, schritt: dt => { Z.t += dt; },
+  bild: () => { if (reiter !== 4) zeichnen(); } });
+bedienungEinrichten(lauf, { reset: () => { schritte && schritte.aus(); neuStart(); },
+                            einzel: () => { lauf.pause(); Z.t = Math.round((Z.t + 0.1) * 1000) / 1000; } });
+$("btnCSV").onclick = () => {
+  if (!S1.auswahl.length) return;
+  let s = "t in s;" + S1.auswahl.map(a => `y bei x = ${fmt(a.x, 1)} m in cm`).join(";") + "\n";
+  for (let t = 0; t <= Z.t + 1e-9; t += 0.05) s += fmt(t, 2) + ";" + S1.auswahl.map(a => fmt(auslenkung(a.x, t) * 100, 2)).join(";") + "\n";
+  speichern("zeitverlaeufe_teilchen.csv", s, "text/csv");
+};
+$("btnPNG").onclick = () => {
+  const ids = { 1: ["kette1", "mom1"], 2: ["kette2", "mom2"], 3: ["mom3", "zeit3"], 4: ["quizBild"] }[reiter];
+  alsPNG("wellendiagramm.png", ids.map(id => $(id)));
+};
+reiterWechseln(1);
+</script>
+</body>
+</html>
