@@ -1,0 +1,1863 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rundfahrt Q2-Physik – Wiederholung</title><style>:root{
+  --blau:#1f5fa8; --hell:#eef4fb; --rand:#c9d6e6; --text:#1d2633; --grau:#5b6676;
+  --gruen:#1e8e3e; --rot:#c62828; --orange:#d95f02; --gelb:#f4b400; --lila:#7b3fa0;
+  --karte:#ffffff; --hg:#f3f6fa;
+  font-size:17px;
+}
+body.gross{font-size:21px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--text);background:var(--hg);
+  display:flex;flex-direction:column;min-height:100vh;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--rand);background:#fff;color:var(--text);
+  padding:.45em .9em;min-height:42px;touch-action:manipulation}
+button:hover{background:var(--hell)}
+button.primaer{background:var(--blau);color:#fff;border-color:var(--blau)}
+button.primaer:hover{background:#174b86}
+button.an{background:var(--blau);color:#fff;border-color:var(--blau)}
+button:disabled{opacity:.45;cursor:default}
+input[type=range]{width:100%;height:34px;accent-color:var(--blau)}
+input[type=text],input[type=number]{font:inherit;padding:.35em .5em;border:1px solid var(--rand);border-radius:8px;width:7em}
+
+/* Kopfzeile */
+#kopf{background:var(--blau);color:#fff;display:flex;align-items:center;gap:.6em;padding:.35em .8em;flex-wrap:wrap}
+#kopf h1{font-size:1.05rem;margin:0;font-weight:700;white-space:nowrap}
+#kapitel{display:flex;gap:.3em;flex-wrap:wrap;flex:1}
+#kapitel button{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.25);min-height:32px;padding:.15em .55em;font-size:.82rem}
+#kapitel button.an{background:#fff;color:var(--blau)}
+#kopf .rechts{display:flex;gap:.4em;align-items:center}
+#kopf .rechts button{background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.3);min-height:34px;padding:.2em .6em}
+#sterne{font-weight:700;white-space:nowrap}
+#fortschritt{height:6px;background:#d7e2ef}
+#fortschritt div{height:100%;background:var(--gelb);width:0;transition:width .3s}
+
+/* Folien */
+main{flex:1;position:relative;overflow:hidden}
+.folie{display:none;padding:.8em 1.2em 1em;height:100%;overflow:auto}
+.folie.aktiv{display:block;animation:rein .35s ease}
+@keyframes rein{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+.folie .kap{color:var(--grau);font-size:.85rem;font-weight:600;letter-spacing:.02em}
+.folie h2{margin:.05em 0 .5em;color:var(--blau);font-size:1.55rem}
+.inhalt{display:grid;grid-template-columns:minmax(250px,1fr) 2.3fr;gap:1.1em;align-items:start}
+.inhalt.breit{grid-template-columns:1fr}
+.text{background:var(--karte);border:1px solid var(--rand);border-radius:14px;padding:.8em 1em;line-height:1.45}
+.text p{margin:.3em 0 .6em}
+.text ul{margin:.2em 0 .6em;padding-left:1.2em}
+.text li{margin:.25em 0}
+.merke{background:#fff8e1;border-left:5px solid var(--gelb);padding:.45em .7em;border-radius:6px;margin:.6em 0}
+.formel{font-size:1.25em;text-align:center;margin:.4em 0;font-family:"Cambria Math","Times New Roman",serif}
+.tipp{color:var(--grau);font-size:.9em}
+.buehne{background:var(--karte);border:1px solid var(--rand);border-radius:14px;padding:.7em;position:relative;min-width:0}
+.cv{display:block;width:100%;margin:0 auto;touch-action:none;border-radius:10px;background:#fbfdff}
+.leiste{display:flex;flex-wrap:wrap;gap:.45em;align-items:center;margin:.55em 0 .1em}
+.leiste .gruppe{display:flex;gap:.3em;flex-wrap:wrap;align-items:center}
+.regler{flex:1 1 200px;min-width:170px}
+.regler label{display:flex;justify-content:space-between;font-size:.9em;color:var(--grau)}
+.regler label b{color:var(--text)}
+.werte{display:flex;flex-wrap:wrap;gap:.4em;margin:.4em 0}
+.wert{background:var(--hell);border-radius:8px;padding:.25em .6em;font-variant-numeric:tabular-nums}
+.wert b{font-size:1.1em}
+
+/* Rätsel */
+.raetsel{border:2px dashed var(--orange);border-radius:12px;padding:.55em .8em;margin:.8em 0 .2em;background:#fff7f0}
+.raetsel .rk{font-weight:700;color:var(--orange);font-size:.9em}
+.raetsel .opts{display:flex;flex-direction:column;gap:.35em;margin-top:.4em}
+.raetsel .opts button{text-align:left}
+.raetsel button.richtig{background:#e3f4e8;border-color:var(--gruen);color:#13602a;font-weight:600}
+.raetsel button.falsch{background:#fdeaea;border-color:var(--rot);color:#8b1a1a}
+.raetsel .rm{margin-top:.4em;font-size:.95em}
+.raetsel.geloest{border-style:solid;border-color:var(--gruen);background:#f1faf3}
+.raetsel .zeile{display:flex;gap:.4em;align-items:center;flex-wrap:wrap;margin-top:.4em}
+
+/* Spiele */
+.spiel{position:relative}
+.overlay{position:absolute;inset:0;background:rgba(20,40,70,.88);color:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  padding:1em;z-index:5;overflow:auto}
+.overlay .box{max-width:560px;width:100%;text-align:center}
+.overlay h3{margin:.1em 0 .4em;font-size:1.5em}
+.overlay p{margin:.3em 0 .6em;line-height:1.4}
+.overlay button.primaer{font-size:1.2em;padding:.5em 1.6em;background:var(--gelb);border-color:var(--gelb);color:#222;font-weight:700}
+.tafel{background:rgba(255,255,255,.1);border-radius:10px;padding:.4em .7em;margin:.7em auto 0;max-width:340px;text-align:left}
+.tafel h4{margin:.1em 0 .3em;text-align:center}
+.tafel ol{margin:0;padding-left:1.6em}
+.tafel li{display:flex;justify-content:space-between;gap:1em}
+.tafel li.neu{color:var(--gelb);font-weight:700}
+.tafel .leer{opacity:.7;text-align:center}
+.hud{display:flex;gap:.8em;flex-wrap:wrap;font-weight:700;margin-bottom:.35em}
+.hud span{background:var(--hell);border-radius:8px;padding:.2em .6em}
+.blitz{position:absolute;left:50%;top:12%;transform:translateX(-50%);padding:.35em .8em;border-radius:10px;font-weight:700;z-index:4;pointer-events:none;
+  animation:weg 1.6s forwards;font-size:1.05em;max-width:90%;text-align:center}
+.blitz.gut{background:#1e8e3e;color:#fff}.blitz.schlecht{background:#c62828;color:#fff}.blitz.info{background:#1f5fa8;color:#fff}
+@keyframes weg{0%{opacity:0;transform:translate(-50%,10px)}10%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0}}
+
+/* Fußzeile */
+#fuss{display:flex;align-items:center;justify-content:space-between;gap:.6em;padding:.4em .8em;background:#fff;border-top:1px solid var(--rand)}
+#fuss button{min-width:8.5em;font-weight:600}
+#info{color:var(--grau);text-align:center;font-size:.92em}
+
+/* Startfolie / Karte */
+.stationen{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.55em}
+.station{border:1px solid var(--rand);border-radius:12px;padding:.55em;background:#fff;text-align:left;min-height:84px;display:flex;flex-direction:column;gap:.2em}
+.station .nr{font-size:.8em;color:var(--grau)}
+.station .ic{font-size:1.6em}
+.station.fertig{border-color:var(--gruen);background:#f1faf3}
+.reihe{display:flex;gap:.5em;flex-wrap:wrap}
+.karte2{border:1px solid var(--rand);border-radius:12px;padding:.6em .8em;background:#fff;flex:1 1 220px}
+.sortliste{display:flex;flex-direction:column;gap:.35em;margin:.4em 0}
+.sortliste .sk{display:flex;align-items:center;gap:.5em;border:1px solid var(--rand);border-radius:10px;padding:.35em .5em;background:#fff}
+.sortliste .sk .t{flex:1}
+.sortliste .sk button{min-height:34px;padding:.1em .5em}
+.tabs{display:flex;gap:.35em;flex-wrap:wrap;margin-bottom:.5em}
+
+@media (max-width:900px){
+  .inhalt{grid-template-columns:1fr}
+  #kapitel{order:3;flex-basis:100%}
+  .folie{padding:.6em .6em 1em}
+  #fuss button{min-width:6em}
+}
+</style></head>
+<body><header id="kopf">
+  <h1>🚀 Rundfahrt Q2-Physik</h1>
+  <nav id="kapitel"></nav>
+  <div class="rechts"><span id="sterne">⭐ 0</span><button id="btnGross" title="Große Schrift (G)">A+</button><button id="btnVoll" title="Vollbild (F)">⛶</button></div>
+</header>
+<div id="fortschritt"><div></div></div>
+<main></main>
+<footer id="fuss"><button id="zurueck">◀ Zurück</button><div id="info"></div><button id="weiter" class="primaer">Weiter ▶</button></footer>
+<script>"use strict";
+/* ===================== KERN: Navigation, Zeichnen, Rätsel, Highscore ===================== */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+const TAU = Math.PI * 2;
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const zufall = (a, b) => a + Math.random() * (b - a);
+const ganz = (a, b) => Math.floor(zufall(a, b + 1));
+const wahl = arr => arr[Math.floor(Math.random() * arr.length)];
+function mischen(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/* Zahlen mit Dezimalpunkt, schmaler Abstand bei Tausendern */
+function fmt(x, stellen = 2) {
+  if (!isFinite(x)) return "–";
+  let s = Number(x).toFixed(stellen);
+  if (s.startsWith("-") && Number(s) === 0) s = s.slice(1);
+  const [g, d] = s.split(".");
+  const neg = g.startsWith("-"), gg = neg ? g.slice(1) : g;
+  const mit = gg.length > 4 ? gg.replace(/\B(?=(\d{3})+(?!\d))/g, " ") : gg;
+  return (neg ? "−" : "") + mit + (d ? "." + d : "");
+}
+/* liest Eingaben mit Punkt oder Komma */
+function zahl(s) { s = String(s).trim().replace(/\s/g, "").replace(",", ".").replace("−", "-"); return s === "" ? NaN : Number(s); }
+
+/* ---------- Speicher (für Highscores und Sterne) ---------- */
+const SP = {
+  get(k, d) { try { const v = window.localStorage.getItem("q2rf-" + k); return v === null ? d : JSON.parse(v); } catch (e) { return SP._m[k] ?? d; } },
+  set(k, v) { SP._m[k] = v; try { window.localStorage.setItem("q2rf-" + k, JSON.stringify(v)); } catch (e) { } },
+  _m: {}
+};
+
+/* ---------- Sterne für gelöste Rätsel ---------- */
+const STERNE = new Set(SP.get("sterne", []));
+let STERNE_GESAMT = 0;
+function stern(id) {
+  if (STERNE.has(id)) return;
+  STERNE.add(id); SP.set("sterne", [...STERNE]); sterneAnzeigen();
+}
+function sterneAnzeigen() { const el = $("#sterne"); if (el) el.textContent = "⭐ " + STERNE.size + " / " + STERNE_GESAMT; }
+
+/* ---------- Highscore ---------- */
+const HS = {
+  name() { return SP.get("name", ""); },
+  liste(spiel) { return SP.get("hs-" + spiel, []); },
+  eintragen(spiel, punkte) {
+    const l = HS.liste(spiel), e = { n: HS.name() || "Ohne Namen", p: Math.round(punkte), z: Date.now() };
+    l.push(e); l.sort((a, b) => b.p - a.p); const k = l.slice(0, 5); SP.set("hs-" + spiel, k);
+    return k.indexOf(e);
+  },
+  tafel(spiel, neu = -1) {
+    const l = HS.liste(spiel);
+    if (!l.length) return `<div class="tafel"><h4>🏆 Bestenliste</h4><div class="leer">Noch keine Einträge – sei die oder der Erste!</div></div>`;
+    return `<div class="tafel"><h4>🏆 Bestenliste</h4><ol>${l.map((e, i) => `<li class="${i === neu ? "neu" : ""}"><span>${i + 1}. ${esc(e.n)}</span><b>${e.p}</b></li>`).join("")}</ol></div>`;
+  }
+};
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+/* Spielrahmen: Overlay mit Regeln, Start, Ergebnis und Bestenliste */
+function spielRahmen(huelle, id, titel, regeln, onStart) {
+  huelle.classList.add("spiel");
+  const ov = document.createElement("div"); ov.className = "overlay"; huelle.appendChild(ov);
+  const zeige = (inhalt) => { ov.innerHTML = `<div class="box">${inhalt}</div>`; ov.style.display = "flex"; const b = $("button.primaer", ov); if (b) b.onclick = () => { ov.style.display = "none"; onStart(); }; };
+  const r = {
+    laeuft: false,
+    start() { zeige(`<h3>${titel}</h3><p>${regeln}</p><button class="primaer">▶ Spiel starten</button>${HS.tafel(id)}`); },
+    ende(punkte, text = "") {
+      r.laeuft = false;
+      const platz = HS.eintragen(id, punkte);
+      zeige(`<h3>${platz === 0 ? "🏆 Neuer Rekord!" : "Geschafft!"}</h3><p style="font-size:1.6em;margin:.2em"><b>${Math.round(punkte)} Punkte</b></p><p>${text}</p>
+        <button class="primaer">↻ Nochmal spielen</button>${HS.tafel(id, platz)}`);
+    }
+  };
+  r.start();
+  return r;
+}
+/* kurze Einblendung über der Bühne */
+function blitz(huelle, text, art = "gut") {
+  const d = document.createElement("div"); d.className = "blitz " + art; d.innerHTML = text; huelle.appendChild(d);
+  setTimeout(() => d.remove(), 1700);
+}
+
+/* ---------- Rätsel ---------- */
+let RAETSEL_NR = 0;
+function raetselMC(el, frage, opts, richtig, erkl = "") {
+  const id = "r" + (++RAETSEL_NR); STERNE_GESAMT++;
+  const d = document.createElement("div"); d.className = "raetsel";
+  d.innerHTML = `<div class="rk">🧩 Rätsel</div><div>${frage}</div><div class="opts"></div><div class="rm"></div>`;
+  const o = $(".opts", d), rm = $(".rm", d);
+  const reihenfolge = mischen(opts.map((t, i) => i));
+  for (const i of reihenfolge) {
+    const b = document.createElement("button"); b.innerHTML = opts[i]; o.appendChild(b);
+    b.onclick = () => {
+      if (d.classList.contains("geloest")) return;
+      if (i === richtig) { b.classList.add("richtig"); d.classList.add("geloest"); rm.innerHTML = "✅ Richtig! " + erkl; stern(id); }
+      else { b.classList.add("falsch"); rm.innerHTML = "❌ Noch nicht. Versuch es nochmal!"; }
+    };
+  }
+  if (STERNE.has(id)) { d.classList.add("geloest"); rm.innerHTML = "⭐ Schon gelöst. " + erkl; }
+  el.appendChild(d); return d;
+}
+function raetselZahl(el, frage, wert, tol, einheit, erkl = "") {
+  const id = "r" + (++RAETSEL_NR); STERNE_GESAMT++;
+  const d = document.createElement("div"); d.className = "raetsel";
+  d.innerHTML = `<div class="rk">🧩 Rätsel</div><div>${frage}</div><div class="zeile"><input type="text" inputmode="decimal"> <span>${einheit}</span> <button>Prüfen</button></div><div class="rm"></div>`;
+  const inp = $("input", d), rm = $(".rm", d);
+  const pruefe = () => {
+    const v = zahl(inp.value);
+    if (isNaN(v)) { rm.innerHTML = "Bitte eine Zahl eingeben."; return; }
+    if (Math.abs(v - wert) <= tol) { d.classList.add("geloest"); rm.innerHTML = "✅ Richtig! " + erkl; stern(id); }
+    else rm.innerHTML = "❌ Noch nicht. Rechne nochmal nach!";
+  };
+  $("button", d).onclick = pruefe; inp.onkeydown = e => { if (e.key === "Enter") pruefe(); e.stopPropagation(); };
+  if (STERNE.has(id)) { d.classList.add("geloest"); rm.innerHTML = "⭐ Schon gelöst. " + erkl; }
+  el.appendChild(d); return d;
+}
+/* Lückentext: Text mit [[Antwort|Alternative]]-Lücken als Auswahllisten */
+function raetselLuecke(el, titel, text, optionenProLuecke) {
+  const id = "r" + (++RAETSEL_NR); STERNE_GESAMT++;
+  const d = document.createElement("div"); d.className = "raetsel";
+  let k = 0;
+  const html = text.replace(/\[\[(.+?)\]\]/g, (m, r) => {
+    const opts = mischen([r, ...optionenProLuecke[k]]); const s = `<select data-r="${esc(r)}"><option value="">…</option>${opts.map(o => `<option>${o}</option>`).join("")}</select>`; k++; return s;
+  });
+  d.innerHTML = `<div class="rk">🧩 ${titel}</div><div style="line-height:2">${html}</div><div class="zeile"><button>Prüfen</button></div><div class="rm"></div>`;
+  $$("select", d).forEach(s => { s.style.font = "inherit"; s.style.padding = ".15em"; s.style.borderRadius = "6px"; });
+  $("button", d).onclick = () => {
+    let f = 0; $$("select", d).forEach(s => { const ok = s.value === s.dataset.r; s.style.background = ok ? "#e3f4e8" : "#fdeaea"; if (!ok) f++; });
+    if (!f) { d.classList.add("geloest"); $(".rm", d).innerHTML = "✅ Alles richtig!"; stern(id); }
+    else $(".rm", d).innerHTML = `❌ ${f} Lücke${f > 1 ? "n sind" : " ist"} noch falsch (rot).`;
+  };
+  if (STERNE.has(id)) { d.classList.add("geloest"); $$("select", d).forEach(s => s.value = s.dataset.r); $(".rm", d).innerHTML = "⭐ Schon gelöst."; }
+  el.appendChild(d); return d;
+}
+
+/* ---------- Zeichenfläche ---------- */
+function flaeche(parent, W, H, platz = 250) {
+  const cv = document.createElement("canvas"); cv.className = "cv"; parent.appendChild(cv);
+  cv.style.aspectRatio = W + " / " + H;
+  cv.style.maxWidth = `max(320px, calc((100vh - ${platz}px) * ${(W / H).toFixed(4)}))`;
+  const ctx = cv.getContext("2d");
+  const f = { cv, ctx, W, H, s: 1 };
+  f.begin = () => {
+    const dpr = window.devicePixelRatio || 1, bw = cv.clientWidth;
+    if (bw > 0) { const w = Math.round(bw * dpr), h = Math.round(bw * H / W * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } f.s = w / W; }
+    ctx.setTransform(f.s, 0, 0, f.s, 0, 0); ctx.clearRect(0, 0, W, H);
+    return ctx;
+  };
+  f.pos = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; };
+  /* einfache Zeigerbehandlung: down/move/up mit logischen Koordinaten */
+  f.zeiger = (down, move, up) => {
+    let aktiv = false;
+    cv.addEventListener("pointerdown", e => { aktiv = true; try { cv.setPointerCapture(e.pointerId); } catch (_) { } down && down(f.pos(e), e); });
+    cv.addEventListener("pointermove", e => { move && move(f.pos(e), aktiv, e); });
+    const ende = e => { if (aktiv) { aktiv = false; up && up(f.pos(e), e); } };
+    cv.addEventListener("pointerup", ende); cv.addEventListener("pointercancel", ende);
+  };
+  return f;
+}
+/* Zeichenhilfen */
+const Z = {
+  linie(c, x1, y1, x2, y2, farbe = "#333", b = 2, strich) { c.save(); c.strokeStyle = farbe; c.lineWidth = b; if (strich) c.setLineDash(strich); c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.restore(); },
+  pfeil(c, x1, y1, x2, y2, farbe = "#333", b = 3, kopf = 11) {
+    const w = Math.atan2(y2 - y1, x2 - x1), l = Math.hypot(x2 - x1, y2 - y1); if (l < 1) return;
+    c.save(); c.strokeStyle = c.fillStyle = farbe; c.lineWidth = b; c.lineCap = "round";
+    c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2 - Math.cos(w) * kopf * .8, y2 - Math.sin(w) * kopf * .8); c.stroke();
+    c.beginPath(); c.moveTo(x2, y2); c.lineTo(x2 - kopf * Math.cos(w - .4), y2 - kopf * Math.sin(w - .4)); c.lineTo(x2 - kopf * Math.cos(w + .4), y2 - kopf * Math.sin(w + .4)); c.closePath(); c.fill(); c.restore();
+  },
+  kreis(c, x, y, r, fuell, rand, b = 2) { c.beginPath(); c.arc(x, y, r, 0, TAU); if (fuell) { c.fillStyle = fuell; c.fill(); } if (rand) { c.strokeStyle = rand; c.lineWidth = b; c.stroke(); } },
+  rr(c, x, y, w, h, r, fuell, rand, b = 2) { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); if (fuell) { c.fillStyle = fuell; c.fill(); } if (rand) { c.strokeStyle = rand; c.lineWidth = b; c.stroke(); } },
+  text(c, t, x, y, o = {}) {
+    c.save(); c.font = `${o.fett ? "bold " : ""}${o.kursiv ? "italic " : ""}${o.g || 16}px system-ui,Segoe UI,Arial,sans-serif`; c.fillStyle = o.farbe || "#1d2633";
+    c.textAlign = o.a || "center"; c.textBaseline = o.b || "middle";
+    if (o.hg) { const m = c.measureText(t), w = m.width + 10, h = (o.g || 16) + 8; const xx = c.textAlign === "center" ? x - w / 2 : c.textAlign === "right" ? x - w + 5 : x - 5; Z.rr(c, xx, y - h / 2, w, h, 5, o.hg); c.fillStyle = o.farbe || "#1d2633"; }
+    c.fillText(t, x, y); c.restore();
+  },
+  /* Glühlampe, hell = 0..1 */
+  lampe(c, x, y, r, hell) {
+    if (hell > 0.02) { const g = c.createRadialGradient(x, y, r * .3, x, y, r * 3.2); g.addColorStop(0, `rgba(255,220,80,${.75 * hell})`); g.addColorStop(1, "rgba(255,220,80,0)"); c.fillStyle = g; c.beginPath(); c.arc(x, y, r * 3.2, 0, TAU); c.fill(); }
+    Z.kreis(c, x, y, r, hell > 0.02 ? `rgb(255,${Math.round(250 - 30 * hell)},${Math.round(215 - 150 * hell)})` : "#f2f2f2", "#555", 2);
+    Z.linie(c, x - r * .7, y - r * .7, x + r * .7, y + r * .7, "#555", 2); Z.linie(c, x - r * .7, y + r * .7, x + r * .7, y - r * .7, "#555", 2);
+  },
+  /* Magnet: Nordpol rot, Südpol grün */
+  magnet(c, x, y, w, h, nordLinks = true, beschr = true) {
+    const fl = nordLinks ? "#d32f2f" : "#2e7d32", fr = nordLinks ? "#2e7d32" : "#d32f2f";
+    if (w >= h) { Z.rr(c, x, y, w / 2, h, 4, fl); Z.rr(c, x + w / 2, y, w / 2, h, 4, fr); if (beschr) { Z.text(c, nordLinks ? "N" : "S", x + w / 4, y + h / 2, { farbe: "#fff", fett: 1, g: h * .55 }); Z.text(c, nordLinks ? "S" : "N", x + 3 * w / 4, y + h / 2, { farbe: "#fff", fett: 1, g: h * .55 }); } }
+    else { Z.rr(c, x, y, w, h / 2, 4, fl); Z.rr(c, x, y + h / 2, w, h / 2, 4, fr); if (beschr) { Z.text(c, nordLinks ? "N" : "S", x + w / 2, y + h / 4, { farbe: "#fff", fett: 1, g: w * .55 }); Z.text(c, nordLinks ? "S" : "N", x + w / 2, y + 3 * h / 4, { farbe: "#fff", fett: 1, g: w * .55 }); } }
+  },
+  /* Zeigermessgerät: wert in -1..1 (mitte=true) oder 0..1 */
+  messgeraet(c, x, y, r, wert, einheit, anzeige, mitte = true) {
+    Z.rr(c, x - r, y - r * .75, 2 * r, r * 1.5, 10, "#fff", "#555", 2);
+    c.save(); c.strokeStyle = "#999"; c.lineWidth = 1.5;
+    for (let i = 0; i <= 10; i++) { const w = -Math.PI * .8 + i * Math.PI * .06; c.beginPath(); c.moveTo(x + Math.sin(w) * r * .8, y + r * .45 - Math.cos(w) * r * .8); c.lineTo(x + Math.sin(w) * r * .7, y + r * .45 - Math.cos(w) * r * .7); c.stroke(); }
+    c.restore();
+    const v = clamp(wert, mitte ? -1.05 : -0.02, 1.05), w = mitte ? v * Math.PI * .3 : -Math.PI * .3 + v * Math.PI * .6;
+    Z.linie(c, x, y + r * .45, x + Math.sin(w) * r * .82, y + r * .45 - Math.cos(w) * r * .82, "#c62828", 2.5);
+    Z.kreis(c, x, y + r * .45, 4, "#333");
+    Z.text(c, einheit, x, y + r * .15, { g: r * .28, fett: 1, farbe: "#555" });
+    if (anzeige) Z.text(c, anzeige, x, y + r * 1.0, { g: 15, fett: 1, hg: "#eef4fb" });
+  }
+};
+/* Diagramm mit Achsen, Gitter, Beschriftung */
+function schritt(bereich) { const roh = bereich / 5, p = Math.pow(10, Math.floor(Math.log10(roh))), m = roh / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; }
+function diagramm(c, x, y, w, h, o) {
+  const xs = o.xs || schritt(o.x1 - o.x0), ys = o.ys || schritt(o.y1 - o.y0);
+  const X = v => x + (v - o.x0) / (o.x1 - o.x0) * w, Y = v => y + h - (v - o.y0) / (o.y1 - o.y0) * h;
+  c.save(); c.fillStyle = "#fff"; c.fillRect(x, y, w, h);
+  c.strokeStyle = "#e3e8ef"; c.lineWidth = 1;
+  const nk = v => Math.max(0, -Math.floor(Math.log10(v) + 1e-9));
+  for (let v = Math.ceil(o.x0 / xs) * xs; v <= o.x1 + 1e-9; v += xs) { c.beginPath(); c.moveTo(X(v), y); c.lineTo(X(v), y + h); c.stroke(); if (!o.ohneX) Z.text(c, fmt(v, nk(xs)), X(v), y + h + 12, { g: 12, farbe: "#555" }); }
+  for (let v = Math.ceil(o.y0 / ys) * ys; v <= o.y1 + 1e-9; v += ys) { c.beginPath(); c.moveTo(x, Y(v)); c.lineTo(x + w, Y(v)); c.stroke(); Z.text(c, fmt(v, nk(ys)), x - 5, Y(v), { g: 12, a: "right", farbe: "#555" }); }
+  const y0 = clamp(Y(0), y, y + h), x0 = clamp(X(0), x, x + w);
+  Z.pfeil(c, x, y0, x + w + 14, y0, "#333", 1.6, 8); Z.pfeil(c, x0, y + h, x0, y - 12, "#333", 1.6, 8);
+  Z.text(c, o.xl || "", x + w + 8, y0 + (o.xlOben ? -14 : 26), { g: 13, a: "right", fett: 1 });
+  Z.text(c, o.yl || "", x0 + 8, y - 14, { g: 13, a: "left", fett: 1 });
+  c.beginPath(); c.rect(x, y - 2, w, h + 4); c.clip();
+  for (const k of o.kurven || []) {
+    if (!k.pts.length) continue;
+    c.strokeStyle = k.farbe || "#1f5fa8"; c.lineWidth = k.b || 2.5; c.setLineDash(k.strich || []); c.beginPath();
+    k.pts.forEach((p, i) => i ? c.lineTo(X(p[0]), Y(p[1])) : c.moveTo(X(p[0]), Y(p[1]))); c.stroke(); c.setLineDash([]);
+  }
+  for (const p of o.punkte || []) { Z.kreis(c, X(p[0]), Y(p[1]), p[3] || 5, p[2] || "#d95f02", "#fff", 1.5); }
+  c.restore();
+  return { X, Y, xv: px => o.x0 + (px - x) / w * (o.x1 - o.x0), yv: py => o.y0 + (y + h - py) / h * (o.y1 - o.y0) };
+}
+
+/* Regler */
+function regler(el, text, min, max, step, wert, einheit, stellen, onInput) {
+  const d = document.createElement("div"); d.className = "regler";
+  d.innerHTML = `<label><span>${text}</span><b></b></label><input type="range" min="${min}" max="${max}" step="${step}" value="${wert}">`;
+  const inp = $("input", d), b = $("b", d);
+  const zeig = () => { b.innerHTML = fmt(Number(inp.value), stellen) + " " + einheit; };
+  inp.oninput = () => { zeig(); onInput && onInput(Number(inp.value)); };
+  inp.onkeydown = e => e.stopPropagation();
+  zeig(); el.appendChild(d);
+  return { get v() { return Number(inp.value); }, set v(x) { inp.value = x; zeig(); }, el: d, inp };
+}
+function knopf(el, text, onclick, cls = "") { const b = document.createElement("button"); b.innerHTML = text; b.className = cls; b.onclick = onclick; el.appendChild(b); return b; }
+/* Gruppe von Umschaltknöpfen */
+function auswahl(el, optionen, start, onWahl) {
+  const g = document.createElement("div"); g.className = "gruppe"; el.appendChild(g);
+  const bs = optionen.map((t, i) => knopf(g, t, () => set(i)));
+  function set(i) { bs.forEach((b, k) => b.classList.toggle("an", k === i)); onWahl(i); }
+  bs[start].classList.add("an");
+  return { set, bs };
+}
+
+/* ===================== Folien-Verwaltung ===================== */
+const KAPITEL = [];
+const FOLIEN = [];
+function kapitel(name, icon) { KAPITEL.push({ name, icon, start: FOLIEN.length }); }
+function folie(def) { def.kapitel = KAPITEL.length - 1; FOLIEN.push(def); }
+let AKT = -1, AKT_OBJ = null;
+const BESUCHT = new Set(SP.get("besucht", []));
+
+function folieBauen(i) {
+  const d = FOLIEN[i];
+  if (d.el) return;
+  const s = document.createElement("section"); s.className = "folie";
+  const kap = KAPITEL[d.kapitel];
+  s.innerHTML = `<div class="kap">${kap.icon} ${kap.name}</div><h2>${d.titel}</h2>
+    <div class="inhalt${d.breit ? " breit" : ""}">${d.breit ? "" : `<div class="text">${d.text || ""}</div>`}<div class="buehne"></div></div>`;
+  $("main").appendChild(s);
+  d.el = s;
+  d.obj = d.bau ? (d.bau($(".buehne", s), $(".text", s), s) || {}) : {};
+}
+function geheZu(i) {
+  i = clamp(i, 0, FOLIEN.length - 1);
+  if (i === AKT) return;
+  if (AKT >= 0) { const alt = FOLIEN[AKT]; alt.el.classList.remove("aktiv"); alt.obj.weg && alt.obj.weg(); }
+  AKT = i; folieBauen(i);
+  const d = FOLIEN[i]; d.el.classList.add("aktiv"); d.el.scrollTop = 0; AKT_OBJ = d.obj;
+  d.obj.hin && d.obj.hin();
+  BESUCHT.add(i); SP.set("besucht", [...BESUCHT]); SP.set("folie", i);
+  $("#zurueck").disabled = i === 0; $("#weiter").disabled = i === FOLIEN.length - 1;
+  $("#info").innerHTML = `Folie ${i + 1} von ${FOLIEN.length}${d.zeit ? ` · ca. ${d.zeit} min` : ""}`;
+  $("#fortschritt div").style.width = (100 * i / (FOLIEN.length - 1)) + "%";
+  $$("#kapitel button").forEach((b, k) => b.classList.toggle("an", k === d.kapitel));
+  try { if (location.hash !== "#" + (i + 1)) history.replaceState(null, "", "#" + (i + 1)); } catch (e) { }
+}
+
+/* Animationsschleife: nur die aktive Folie wird gezeichnet */
+let LETZT = performance.now();
+function schleife(t) {
+  const dt = Math.min(0.05, (t - LETZT) / 1000); LETZT = t;
+  if (AKT_OBJ && AKT_OBJ.tick) { try { AKT_OBJ.tick(dt); } catch (e) { console.error(e); AKT_OBJ.tick = null; } }
+  requestAnimationFrame(schleife);
+}
+
+function start() {
+  const kb = $("#kapitel");
+  KAPITEL.forEach((k, i) => knopf(kb, `${k.icon} ${k.name}`, () => geheZu(k.start)));
+  $("#zurueck").onclick = () => geheZu(AKT - 1);
+  $("#weiter").onclick = () => geheZu(AKT + 1);
+  $("#btnVoll").onclick = vollbild;
+  $("#btnGross").onclick = () => { document.body.classList.toggle("gross"); };
+  document.addEventListener("keydown", e => {
+    const tag = (e.target.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "select" || tag === "textarea") return;
+    if (AKT_OBJ && AKT_OBJ.taste && AKT_OBJ.taste(e)) { e.preventDefault(); return; }
+    if (e.key === "ArrowRight" || e.key === "PageDown") { geheZu(AKT + 1); e.preventDefault(); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { geheZu(AKT - 1); e.preventDefault(); }
+    else if (e.key === "f" || e.key === "F") vollbild();
+    else if (e.key === "g" || e.key === "G") document.body.classList.toggle("gross");
+  });
+  /* Wischen auf Tablets (nur außerhalb der Zeichenflächen) */
+  let wx = null, wy = 0;
+  $("main").addEventListener("touchstart", e => { if (e.target.closest("canvas,input,.overlay,select")) { wx = null; return; } wx = e.touches[0].clientX; wy = e.touches[0].clientY; }, { passive: true });
+  $("main").addEventListener("touchend", e => { if (wx === null) return; const dx = e.changedTouches[0].clientX - wx, dy = e.changedTouches[0].clientY - wy; if (Math.abs(dx) > 90 && Math.abs(dx) > 2 * Math.abs(dy)) geheZu(AKT + (dx < 0 ? 1 : -1)); wx = null; }, { passive: true });
+  for (let i = 0; i < FOLIEN.length; i++) folieBauen(i);
+  sterneAnzeigen();
+  requestAnimationFrame(schleife);
+  let h = 0; try { h = parseInt(location.hash.slice(1)); } catch (e) { }
+  geheZu(h >= 1 && h <= FOLIEN.length ? h - 1 : 0);
+}
+function vollbild() { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => { }); else document.exitFullscreen?.(); }
+
+/* ===================== TEIL 1: Start, Grundlagen, Ohm, Elektromagnet ===================== */
+
+kapitel("Start", "🚩");
+folie({
+  titel: "Rundfahrt durch Q2-Physik – was wir alles geschafft haben", zeit: 1, breit: true,
+  bau(b) {
+    b.innerHTML = `
+    <div class="reihe">
+      <div class="karte2" style="flex:2 1 380px">
+        <p style="margin-top:0">Willkommen zur großen Rundfahrt! Sie reisen einmal durch alles, was wir seit den Sommerferien gemacht haben:
+        von der <b>Sicherheitsbelehrung</b> über <b>Induktion</b>, <b>Generator</b> und <b>Transformator</b> bis zum <b>Atom</b>.</p>
+        <ul style="line-height:1.6">
+          <li>Mit <b>Weiter ▶</b> (oder Pfeiltaste →, oder Wischen) geht es zur nächsten Folie.</li>
+          <li>Auf jeder Folie gibt es etwas zum <b>Anklicken, Ziehen und Ausprobieren</b>.</li>
+          <li>🧩 <b>Rätsel</b> lösen gibt einen ⭐ Stern (oben rechts gezählt).</li>
+          <li>🎮 In den <b>Spielen</b> sammeln Sie Punkte für die 🏆 Bestenliste.</li>
+        </ul>
+        <p class="tipp">Zeit: etwa 67 Minuten. Bei jeder Folie steht unten, wie lange Sie ungefähr brauchen.</p>
+      </div>
+      <div class="karte2">
+        <b>Ihr Name für die Bestenliste</b>
+        <div class="zeile" style="display:flex;gap:.4em;margin:.5em 0"><input type="text" id="spielername" maxlength="16" placeholder="Name" style="width:100%"><button id="nameOk" class="primaer">OK</button></div>
+        <div id="nameInfo" class="tipp"></div>
+      </div>
+    </div>
+    <h3 style="margin:.9em 0 .4em;color:var(--blau)">Die Stationen der Rundfahrt</h3>
+    <div class="stationen" id="stationen"></div>`;
+    const inp = $("#spielername", b);
+    inp.value = HS.name();
+    const ok = () => { SP.set("name", inp.value.trim().slice(0, 16)); $("#nameInfo", b).textContent = inp.value.trim() ? `Hallo ${inp.value.trim()}! Viel Spaß.` : ""; };
+    $("#nameOk", b).onclick = ok; inp.onkeydown = e => { e.stopPropagation(); if (e.key === "Enter") ok(); };
+    ok();
+    const zeig = () => {
+      const st = $("#stationen", b); st.innerHTML = "";
+      KAPITEL.forEach((k, i) => {
+        if (i === 0) return;
+        const ende = i + 1 < KAPITEL.length ? KAPITEL[i + 1].start : FOLIEN.length;
+        let fertig = true; for (let j = k.start; j < ende; j++) if (!BESUCHT.has(j)) fertig = false;
+        const d = document.createElement("button"); d.className = "station" + (fertig ? " fertig" : "");
+        d.innerHTML = `<span class="ic">${k.icon}</span><b>${k.name}</b><span class="nr">Station ${i}${fertig ? " ✓" : ""}</span>`;
+        d.onclick = () => geheZu(k.start); st.appendChild(d);
+      });
+    };
+    return { hin: zeig };
+  }
+});
+
+/* ---------------- Grundlagen ---------------- */
+kapitel("Sicherheit & Grundlagen", "🦺");
+
+folie({
+  titel: "Sicherheit im Physikraum: Wo lauern Gefahren?", zeit: 4,
+  text: `<p>So fing das Schuljahr an: mit der <b>Sicherheitsbelehrung</b>.</p>
+    <p>Im Bild sind <b>Gefahren</b> versteckt, aber auch Dinge, die <b>keine</b> Gefahr sind. Tippen Sie nur auf die Gefahren!</p>
+    <div class="merke" id="sichListe"><b>Gefundene Regeln:</b><ol id="regelnGef" style="margin:.3em 0 0;padding-left:1.3em"></ol></div>
+    <p class="tipp">Falsch getippt kostet Punkte. Schnell sein bringt Bonus.</p>`,
+  bau(b, t) {
+    const G = [
+      { id: "ruck", x: 762, y: 372, w: 76, h: 62, regel: "Rettungswege und Türen freihalten – kein Rucksack im Weg." },
+      { id: "notaus", x: 28, y: 160, w: 82, h: 110, regel: "Not-Aus-Schalter nie verdecken – er muss sofort erreichbar sein." },
+      { id: "steck", x: 118, y: 218, w: 62, h: 64, regel: "Nichts außer einem Stecker in die Steckdose stecken." },
+      { id: "cola", x: 292, y: 258, w: 36, h: 46, regel: "Nicht trinken im Physikraum." },
+      { id: "apfel", x: 480, y: 270, w: 34, h: 34, regel: "Nicht essen im Physikraum." },
+      { id: "kabel", x: 374, y: 280, w: 62, h: 34, regel: "Defektes Material (kaputtes Kabel) nicht benutzen, sofort melden." },
+      { id: "wasser", x: 640, y: 300, w: 120, h: 44, regel: "Wasser und Strom trennen – mit trockenen Händen arbeiten." },
+      { id: "frei", x: 160, y: 92, w: 216, h: 120, regel: "Erst einschalten, wenn die Lehrkraft die Schaltung freigegeben hat." },
+      { id: "ziehen", x: 520, y: 92, w: 130, h: 120, regel: "Stecker am Stecker herausziehen, nie am Kabel." }
+    ];
+    const S = [
+      { x: 112, y: 320, w: 40, h: 100, n: "Feuerlöscher an seinem Platz – gut so!" },
+      { x: 414, y: 118, w: 70, h: 64, n: "Erste-Hilfe-Kasten – gut erreichbar, keine Gefahr." },
+      { x: 438, y: 280, w: 40, h: 22, n: "Schutzbrille liegt bereit – sehr gut!" },
+      { x: 570, y: 282, w: 66, h: 50, n: "Messgerät auf dem Tisch – keine Gefahr." },
+      { x: 196, y: 238, w: 90, h: 64, n: "Netzgerät, ordentlich aufgebaut – keine Gefahr an sich." }
+    ];
+    const hud = document.createElement("div"); hud.className = "hud"; b.appendChild(hud);
+    const f = flaeche(b, 900, 500, 300), c = f.ctx;
+    let gef = new Set(), fehler = 0, zeit = 0, kreuze = [];
+    const liste = $("#regelnGef", t);
+    const sp = spielRahmen(b, "sicherheit", "🦺 Gefahren-Suche", `Finden Sie alle <b>${G.length} Gefahren</b> im Physikraum. Tippen Sie darauf. Dinge, die keine Gefahr sind, kosten Punkte.`, () => { gef = new Set(); fehler = 0; zeit = 0; kreuze = []; liste.innerHTML = ""; sp.laeuft = true; });
+    const drin = (p, r) => p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
+    f.zeiger(p => {
+      if (!sp.laeuft) return;
+      const g = G.find(r => drin(p, r));
+      if (g) {
+        if (gef.has(g.id)) return;
+        gef.add(g.id); const li = document.createElement("li"); li.textContent = g.regel; liste.appendChild(li);
+        blitz(b, "✅ Gefahr gefunden!", "gut");
+        if (gef.size === G.length) {
+          const pkt = Math.max(0, G.length * 100 + Math.max(0, 300 - 3 * zeit) - 40 * fehler);
+          setTimeout(() => sp.ende(pkt, `Zeit: ${fmt(zeit, 0)} s · Fehlklicks: ${fehler}`), 600);
+        }
+        return;
+      }
+      const s = S.find(r => drin(p, r));
+      fehler++; kreuze.push({ x: p.x, y: p.y, t: 1.2 });
+      blitz(b, s ? "❌ " + s.n : "❌ Hier ist keine Gefahr.", "schlecht");
+    });
+    function figur(x, y, farbe, arm) {
+      Z.kreis(c, x, y, 20, "#f1c9a5", "#8a6a50", 1.5);
+      Z.rr(c, x - 22, y + 22, 44, 70, 12, farbe);
+      Z.linie(c, x + 18, y + 40, arm[0], arm[1], "#f1c9a5", 8);
+      Z.kreis(c, x - 7, y - 3, 2.2, "#333"); Z.kreis(c, x + 7, y - 3, 2.2, "#333");
+    }
+    function blase(x, y, w, txt) {
+      c.save(); Z.rr(c, x, y, w, 44, 10, "#fff", "#555", 1.5); c.restore();
+      txt.forEach((z, i) => Z.text(c, z, x + w / 2, y + 14 + i * 16, { g: 13 }));
+    }
+    function szene() {
+      c.fillStyle = "#e9eef5"; c.fillRect(0, 0, 900, 420); c.fillStyle = "#cdb89a"; c.fillRect(0, 420, 900, 80);
+      Z.linie(c, 0, 420, 900, 420, "#a8957a", 2);
+      // Tür mit Notausgang-Schild
+      Z.rr(c, 790, 170, 92, 250, 4, "#b98f5e", "#7a5a37"); Z.kreis(c, 800, 300, 5, "#555");
+      Z.rr(c, 796, 136, 80, 26, 4, "#1e8e3e"); Z.text(c, "🏃 → 🚪", 836, 149, { g: 13, farbe: "#fff" });
+      // Rucksack vor der Tür
+      Z.rr(c, 768, 378, 64, 52, 14, "#3b5bab", "#223a74"); Z.rr(c, 782, 392, 36, 20, 6, "#2b4890"); Z.linie(c, 780, 380, 792, 362, "#223a74", 5); Z.linie(c, 820, 380, 808, 362, "#223a74", 5);
+      // Not-Aus mit Jacke
+      Z.rr(c, 40, 176, 56, 56, 6, "#f4d03f", "#555"); Z.kreis(c, 68, 204, 18, "#d32f2f");
+      c.fillStyle = "#6d4c41"; c.beginPath(); c.moveTo(34, 168); c.lineTo(104, 168); c.lineTo(110, 262); c.lineTo(28, 262); c.closePath(); c.fill();
+      Z.linie(c, 69, 168, 69, 262, "#4e342e", 2); Z.kreis(c, 69, 160, 6, null, "#777", 2); Z.text(c, "Not-Aus", 68, 282, { g: 11, farbe: "#555" });
+      // Feuerlöscher
+      Z.rr(c, 118, 330, 28, 86, 8, "#c62828"); Z.rr(c, 124, 318, 16, 14, 3, "#333"); Z.linie(c, 140, 322, 154, 336, "#333", 3);
+      // Erste Hilfe
+      Z.rr(c, 420, 124, 60, 52, 6, "#1e8e3e"); Z.rr(c, 444, 132, 12, 36, 2, "#fff"); Z.rr(c, 432, 144, 36, 12, 2, "#fff");
+      // Steckdosen
+      Z.rr(c, 130, 236, 34, 34, 6, "#fff", "#999"); Z.kreis(c, 141, 253, 3, "#555"); Z.kreis(c, 153, 253, 3, "#555");
+      Z.linie(c, 141, 253, 132, 228, "#9e9e9e", 3); Z.linie(c, 132, 228, 158, 222, "#9e9e9e", 3); // Büroklammer
+      Z.text(c, "⚡", 170, 228, { g: 16 });
+      Z.rr(c, 536, 240, 34, 34, 6, "#fff", "#999"); Z.rr(c, 547, 250, 14, 18, 3, "#333");
+      // Tisch 1
+      Z.rr(c, 160, 302, 370, 14, 3, "#8d6e63"); Z.rr(c, 172, 316, 12, 104, 2, "#6d4c41"); Z.rr(c, 506, 316, 12, 104, 2, "#6d4c41");
+      // Schüler 1 hinter Tisch 1
+      figur(250, 196, "#7e57c2", [232, 268]);
+      blase(166, 96, 206, ["Ich schalte schon ein,", "Lehrer muss nicht gucken!"]);
+      // Netzgerät
+      Z.rr(c, 200, 244, 82, 58, 6, "#cfd8dc", "#607d8b"); Z.rr(c, 210, 252, 40, 18, 3, "#1b5e20"); Z.text(c, "12 V", 230, 261, { g: 11, farbe: "#b9f6ca" });
+      Z.kreis(c, 266, 286, 6, "#d32f2f"); Z.kreis(c, 214, 288, 4, "#333"); Z.kreis(c, 232, 288, 4, "#d32f2f");
+      // Cola
+      Z.rr(c, 298, 264, 24, 38, 4, "#c62828"); Z.text(c, "Cola", 310, 284, { g: 9, farbe: "#fff", fett: 1 });
+      // Lampe auf Sockel
+      Z.rr(c, 346, 286, 30, 16, 3, "#555"); Z.lampe(c, 361, 270, 12, 0.8);
+      // kaputtes Kabel
+      Z.linie(c, 282, 296, 346, 296, "#d32f2f", 4);
+      Z.linie(c, 376, 296, 392, 298, "#1e40af", 4); Z.linie(c, 392, 298, 418, 298, "#c77d3a", 2); Z.linie(c, 418, 298, 438, 300, "#1e40af", 4);
+      Z.text(c, "⚡", 404, 288, { g: 16 });
+      // Schutzbrille
+      Z.kreis(c, 449, 292, 8, "rgba(170,210,255,.7)", "#333", 2); Z.kreis(c, 467, 292, 8, "rgba(170,210,255,.7)", "#333", 2);
+      // Apfel
+      Z.kreis(c, 497, 288, 13, "#e53935"); Z.linie(c, 497, 276, 500, 268, "#5d4037", 2); c.fillStyle = "#43a047"; c.beginPath(); c.ellipse(505, 270, 6, 3, -0.5, 0, TAU); c.fill();
+      // Tisch 2
+      Z.rr(c, 560, 332, 210, 14, 3, "#8d6e63"); Z.rr(c, 570, 346, 12, 74, 2, "#6d4c41"); Z.rr(c, 748, 346, 12, 74, 2, "#6d4c41");
+      figur(600, 214, "#00897b", [553, 260]);
+      Z.linie(c, 554, 262, 553, 260, "#333", 3);
+      c.save(); c.strokeStyle = "#333"; c.lineWidth = 3; c.beginPath(); c.moveTo(554, 268); c.quadraticCurveTo(570, 300, 618, 254); c.stroke(); c.restore();
+      blase(520, 96, 132, ["Ich zieh einfach", "am Kabel raus!"]);
+      // Messgerät
+      Z.rr(c, 574, 288, 58, 44, 6, "#ffd54f", "#8d6e00"); Z.rr(c, 582, 294, 42, 16, 3, "#263238"); Z.text(c, "0.25 A", 603, 302, { g: 10, farbe: "#b2ff59" });
+      // umgekippte Flasche + Pfütze + Mehrfachsteckdose
+      c.fillStyle = "rgba(100,170,255,.55)"; c.beginPath(); c.ellipse(700, 334, 60, 6, 0, 0, TAU); c.fill();
+      Z.rr(c, 646, 314, 50, 18, 7, "rgba(120,190,255,.8)", "#4a7fb5"); Z.rr(c, 696, 318, 12, 10, 2, "#1565c0");
+      Z.rr(c, 714, 320, 50, 12, 3, "#fafafa", "#999"); Z.kreis(c, 726, 326, 2.5, "#555"); Z.kreis(c, 740, 326, 2.5, "#555"); Z.kreis(c, 754, 326, 2.5, "#555");
+      Z.text(c, "💧", 690, 302, { g: 15 });
+    }
+    return {
+      tick(dt) {
+        if (sp.laeuft) zeit += dt;
+        hud.innerHTML = `<span>Gefunden: ${gef.size} / ${G.length}</span><span>⏱ ${fmt(zeit, 0)} s</span><span>Fehlklicks: ${fehler}</span>`;
+        f.begin(); szene();
+        for (const g of G) if (gef.has(g.id)) { c.save(); c.strokeStyle = "#1e8e3e"; c.lineWidth = 4; c.beginPath(); c.ellipse(g.x + g.w / 2, g.y + g.h / 2, g.w / 2 + 8, g.h / 2 + 8, 0, 0, TAU); c.stroke(); c.restore(); Z.text(c, "✓", g.x + g.w + 4, g.y + 2, { g: 22, fett: 1, farbe: "#1e8e3e" }); }
+        kreuze = kreuze.filter(k => (k.t -= dt) > 0);
+        for (const k of kreuze) Z.text(c, "✗", k.x, k.y, { g: 34, fett: 1, farbe: `rgba(198,40,40,${Math.min(1, k.t)})` });
+      }
+    };
+  }
+});
+
+folie({
+  titel: "Einheiten umrechnen", zeit: 3,
+  text: `<p>Ohne Einheiten keine Physik! Wichtig sind die <b>Vorsätze</b>:</p>
+    <table style="border-collapse:collapse;width:100%;margin:.3em 0">
+     <tr><td><b>k</b> (Kilo)</td><td>= 1000</td><td>1 kΩ = 1000 Ω</td></tr>
+     <tr><td><b>m</b> (Milli)</td><td>= 0.001</td><td>1 mA = 0.001 A</td></tr>
+     <tr><td><b>µ</b> (Mikro)</td><td>= 0.000001</td><td>1 µWb = 0.000001 Wb</td></tr>
+    </table>
+    <div class="merke">Flächen: 1 m² = 10 000 cm², also 1 cm² = 0.0001 m².<br>Zeit: 1 min = 60 s, 1 h = 3600 s.</div>
+    <p class="tipp">Tipp: Von groß nach klein wird die Zahl größer (1 A = 1000 mA).</p>`,
+  bau(b) {
+    const POOL = [
+      ["250 mA", "A", 0.25], ["0.5 A", "mA", 500], ["2 kΩ", "Ω", 2000], ["1500 Ω", "kΩ", 1.5], ["3 min", "s", 180],
+      ["2 h", "s", 7200], ["20 cm²", "m²", 0.002], ["10 cm²", "m²", 0.001], ["80 µWb", "mWb", 0.08], ["0.2 mWb", "µWb", 200],
+      ["5000 mV", "V", 5], ["12 V", "mV", 12000], ["4.7 kΩ", "Ω", 4700], ["100 mA", "A", 0.1], ["1.5 min", "s", 90],
+      ["0.02 s", "ms", 20], ["35 ms", "s", 0.035], ["380 kV", "V", 380000], ["2.5 A", "mA", 2500], ["50 µF", "mF", 0.05]
+    ];
+    const hud = document.createElement("div"); hud.className = "hud"; b.appendChild(hud);
+    const feld = document.createElement("div"); feld.style.cssText = "min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8em;padding:1em;border-radius:10px;background:#fbfdff;border:1px solid var(--rand)";
+    b.appendChild(feld);
+    feld.innerHTML = `<div style="font-size:2.2em;font-weight:700" id="eAufg"></div>
+      <div style="display:flex;gap:.5em;align-items:center;font-size:1.3em"><input type="text" inputmode="decimal" id="eIn" style="width:8em;font-size:1em"><span id="eEinh"></span></div>
+      <button class="primaer" id="eOk" style="font-size:1.15em">Prüfen</button><div id="eRm" style="min-height:1.5em;font-size:1.1em"></div>`;
+    let aufg = [], nr = 0, richtig = 0, zeit = 0;
+    const sp = spielRahmen(b, "einheiten", "📏 Einheiten-Sprint", "10 Umrechnungen so schnell wie möglich. Jede richtige Antwort bringt 100 Punkte, Schnelligkeit gibt Bonus. Dezimalzahlen mit Punkt: 0.25", () => {
+      aufg = mischen(POOL).slice(0, 10); nr = 0; richtig = 0; zeit = 0; sp.laeuft = true; zeige(); setTimeout(() => $("#eIn", b).focus(), 50);
+    });
+    function zeige() { const a = aufg[nr]; $("#eAufg", b).textContent = a[0] + " = ?"; $("#eEinh", b).textContent = a[1]; $("#eIn", b).value = ""; $("#eRm", b).textContent = ""; }
+    function pruefe() {
+      if (!sp.laeuft) return;
+      const a = aufg[nr], v = zahl($("#eIn", b).value);
+      if (isNaN(v)) { $("#eRm", b).textContent = "Bitte eine Zahl eingeben."; return; }
+      const ok = Math.abs(v - a[2]) < 1e-9 + Math.abs(a[2]) * 1e-6;
+      if (ok) { richtig++; blitz(b, "✅ Richtig!", "gut"); } else blitz(b, `❌ Richtig wäre ${a[0]} = ${fmt(a[2], dez(a[2]))} ${a[1]}`, "schlecht");
+      nr++;
+      if (nr >= aufg.length) { sp.ende(richtig * 100 + Math.max(0, Math.round(300 - 3 * zeit)) * (richtig / 10), `${richtig} von 10 richtig in ${fmt(zeit, 0)} s`); return; }
+      zeige(); $("#eIn", b).focus();
+    }
+    const dez = v => { const s = String(v); return s.includes(".") ? s.split(".")[1].length : 0; };
+    $("#eOk", b).onclick = pruefe; $("#eIn", b).onkeydown = e => { e.stopPropagation(); if (e.key === "Enter") pruefe(); };
+    return { tick(dt) { if (sp.laeuft) zeit += dt; hud.innerHTML = `<span>Aufgabe ${Math.min(nr + 1, 10)} / 10</span><span>Richtig: ${richtig}</span><span>⏱ ${fmt(zeit, 0)} s</span>`; } };
+  }
+});
+
+/* Diagramm 1: Werte ablesen */
+folie({
+  titel: "Diagramme 1: Werte ablesen", zeit: 2,
+  text: `<p>Eine Tasse Tee kühlt ab. Das Diagramm zeigt die Temperatur <i>ϑ</i> über der Zeit <i>t</i>.</p>
+    <p><b>So liest man ab:</b> Auf der <i>t</i>-Achse den Wert suchen, senkrecht nach oben bis zur Kurve, dann waagerecht zur <i>ϑ</i>-Achse.</p>
+    <p class="tipp">Ziehen Sie die Ablesehilfe (gestrichelte Linie) mit dem Finger oder der Maus.</p><div id="r1"></div>`,
+  bau(b, t) {
+    const P = [[0, 90], [5, 72], [10, 60], [15, 50], [20, 43], [25, 38], [30, 34]];
+    const wert = x => { for (let i = 0; i < P.length - 1; i++) if (x <= P[i + 1][0]) { const [x0, y0] = P[i], [x1, y1] = P[i + 1]; const m0 = i ? (P[i + 1][1] - P[i - 1][1]) / 10 : (y1 - y0) / 5, m1 = i + 2 < P.length ? (P[i + 2][1] - y0) / 10 : (y1 - y0) / 5; const s = (x - x0) / 5, h00 = 2 * s ** 3 - 3 * s ** 2 + 1, h10 = s ** 3 - 2 * s ** 2 + s, h01 = -2 * s ** 3 + 3 * s ** 2, h11 = s ** 3 - s ** 2; return h00 * y0 + h10 * 5 * m0 + h01 * y1 + h11 * 5 * m1; } return P[P.length - 1][1]; };
+    const kurve = []; for (let x = 0; x <= 30.01; x += 0.25) kurve.push([x, wert(x)]);
+    const f = flaeche(b, 800, 460, 270), c = f.ctx;
+    let xa = 7.5, hilfe = true;
+    const leiste = document.createElement("div"); leiste.className = "leiste"; b.appendChild(leiste);
+    const hb = knopf(leiste, "Ablesehilfe aus", () => { hilfe = !hilfe; hb.textContent = hilfe ? "Ablesehilfe aus" : "Ablesehilfe an"; });
+    let D;
+    f.zeiger(p => { if (D) xa = clamp(Math.round(D.xv(p.x) * 2) / 2, 0, 30); }, (p, a) => { if (a && D) xa = clamp(Math.round(D.xv(p.x) * 2) / 2, 0, 30); });
+    const r = $("#r1", t);
+    raetselZahl(r, "Welche Temperatur hat der Tee nach <b>10 min</b>?", 60, 1.5, "°C", "Nach 10 min sind es 60 °C.");
+    raetselZahl(r, "Nach wie vielen Minuten ist der Tee auf <b>50 °C</b> abgekühlt?", 15, 0.6, "min", "Nach 15 min.");
+    raetselMC(r, "In welchen 5 Minuten kühlt der Tee am <b>stärksten</b> ab?", ["0 bis 5 min", "10 bis 15 min", "25 bis 30 min"], 0, "Am Anfang ist die Kurve am steilsten: 18 °C in 5 min.");
+    return {
+      tick() {
+        f.begin();
+        D = diagramm(c, 70, 40, 690, 360, { x0: 0, x1: 30, y0: 0, y1: 100, xs: 5, ys: 10, xl: "t in min", yl: "ϑ in °C", kurven: [{ pts: kurve, farbe: "#c62828", b: 3 }] });
+        if (hilfe) {
+          const y = wert(xa);
+          Z.linie(c, D.X(xa), D.Y(0), D.X(xa), D.Y(y), "#1f5fa8", 2, [6, 5]); Z.linie(c, D.X(xa), D.Y(y), D.X(0), D.Y(y), "#1f5fa8", 2, [6, 5]);
+          Z.kreis(c, D.X(xa), D.Y(y), 7, "#1f5fa8", "#fff", 2);
+          Z.text(c, "⇔ ziehen", D.X(xa), D.Y(0) - 14, { g: 13, farbe: "#1f5fa8", fett: 1, hg: "#fff" });
+        }
+      }
+    };
+  }
+});
+
+/* Diagramm 2: aus Wertetabelle zeichnen */
+folie({
+  titel: "Diagramme 2: Punkte aus einer Wertetabelle eintragen", zeit: 3,
+  text: `<p>Bei einem Versuch wurden Spannung <i>U</i> und Stromstärke <i>I</i> gemessen.</p>
+    <div id="tab"></div>
+    <p><b>Auftrag:</b> Tippen Sie jeden Messpunkt ins Diagramm. Danach auf <b>Prüfen</b>.</p>
+    <p class="tipp">Falsch gesetzt? Nochmal auf den Punkt tippen, dann verschwindet er.</p><div id="r2"></div>`,
+  bau(b, t) {
+    const f = flaeche(b, 800, 460, 280), c = f.ctx;
+    const leiste = document.createElement("div"); leiste.className = "leiste"; b.appendChild(leiste);
+    let R, U, I, ymax, gesetzt = [], geprueft = false, gerade = false;
+    const rm = document.createElement("div"); rm.style.cssText = "min-height:1.4em;font-weight:600;margin-top:.3em";
+    knopf(leiste, "✔ Prüfen", () => { geprueft = true; const ok = U.every((u, i) => gesetzt.some(p => Math.abs(p[0] - u) < 1e-6 && Math.abs(p[1] - I[i]) < 1e-6)) && gesetzt.length === U.length; rm.innerHTML = ok ? "✅ Alle Punkte richtig! Jetzt die Gerade zeichnen lassen." : "❌ Noch nicht alle Punkte richtig (rote Punkte prüfen)."; if (ok) { stern("diag2"); } }, "primaer");
+    knopf(leiste, "📏 Ausgleichsgerade", () => { gerade = !gerade; });
+    knopf(leiste, "🔄 Neue Tabelle", () => neu());
+    b.appendChild(rm);
+    STERNE_GESAMT++;
+    function neu() {
+      R = wahl([10, 20, 40]); U = [0, 2, 4, 6, 8, 10]; I = U.map(u => Math.round(u / R * 100) / 100);
+      ymax = Math.max(0.3, Math.ceil(I[5] * 10) / 10); gesetzt = []; geprueft = false; gerade = false; rm.innerHTML = "";
+      $("#tab", t).innerHTML = `<table style="border-collapse:collapse;text-align:center;width:100%"><tr><th style="border:1px solid #bbb;padding:3px">U in V</th>${U.map(u => `<td style="border:1px solid #bbb;padding:3px">${u}</td>`).join("")}</tr><tr><th style="border:1px solid #bbb;padding:3px">I in A</th>${I.map(i => `<td style="border:1px solid #bbb;padding:3px">${fmt(i, 2)}</td>`).join("")}</tr></table>`;
+    }
+    neu();
+    let D;
+    f.zeiger(p => {
+      if (!D) return;
+      const u = Math.round(D.xv(p.x)), st = ymax > 0.6 ? 0.1 : 0.05, i = Math.round(D.yv(p.y) / st) * st;
+      if (u < 0 || u > 10 || i < -1e-9 || i > ymax + 1e-9) return;
+      const ii = Math.round(i * 100) / 100, k = gesetzt.findIndex(q => q[0] === u && Math.abs(q[1] - ii) < 1e-6);
+      if (k >= 0) gesetzt.splice(k, 1); else { gesetzt = gesetzt.filter(q => q[0] !== u); gesetzt.push([u, ii]); }
+      geprueft = false;
+    });
+    raetselLuecke($("#r2", t), "Was zeigt das Diagramm?", "Die Punkte liegen auf einer [[Geraden]] durch den [[Ursprung]]. Verdoppelt man <i>U</i>, so [[verdoppelt]] sich <i>I</i>. <i>I</i> ist also [[proportional]] zu <i>U</i>.",
+      [["Kurve", "Treppe"], ["höchsten Punkt", "Mittelpunkt"], ["halbiert", "verdreifacht"], ["unabhängig", "gleich"]]);
+    return {
+      tick() {
+        f.begin();
+        const st = ymax > 0.6 ? 0.1 : 0.05;
+        D = diagramm(c, 80, 40, 680, 360, { x0: 0, x1: 10, y0: 0, y1: ymax, xs: 1, ys: st, xl: "U in V", yl: "I in A", kurven: gerade ? [{ pts: [[0, 0], [10, 10 / R]], farbe: "#1f5fa8", b: 2.5 }] : [] });
+        // feines Raster als Tipphilfe
+        for (const p of gesetzt) {
+          const ok = U.some((u, i) => u === p[0] && Math.abs(I[i] - p[1]) < 1e-6);
+          Z.text(c, "×", D.X(p[0]), D.Y(p[1]), { g: 30, fett: 1, farbe: geprueft ? (ok ? "#1e8e3e" : "#c62828") : "#d95f02" });
+        }
+      }
+    };
+  }
+});
+
+/* Diagramm 3: interpretieren */
+folie({
+  titel: "Diagramme 3: Ein Diagramm beschreiben", zeit: 2,
+  text: `<p>Lena fährt mit dem Fahrrad zur Schule. Das Diagramm zeigt ihre Geschwindigkeit <i>v</i> über der Zeit <i>t</i>.</p>
+    <p class="tipp">Drücken Sie ▶ und beobachten Sie Fahrrad und Diagramm gleichzeitig.</p><div id="r3"></div>`,
+  bau(b, t) {
+    const f = flaeche(b, 800, 500, 300), c = f.ctx;
+    const v = t => t < 10 ? 0.5 * t : t < 30 ? 5 : t < 40 ? 5 - 0.5 * (t - 30) : 0;
+    const s = t => t < 10 ? 0.25 * t * t : t < 30 ? 25 + 5 * (t - 10) : t < 40 ? 125 + 5 * (t - 30) - 0.25 * (t - 30) ** 2 : 150;
+    let tt = 0, laeuft = false;
+    const leiste = document.createElement("div"); leiste.className = "leiste"; b.appendChild(leiste);
+    const bs = knopf(leiste, "▶ Abspielen", () => { if (tt >= 40) tt = 0; laeuft = !laeuft; });
+    knopf(leiste, "⏮ Zurück auf 0", () => { tt = 0; laeuft = false; });
+    const kurve = []; for (let x = 0; x <= 40; x += 0.5) kurve.push([x, v(x)]);
+    raetselLuecke($("#r3", t), "Lückentext", "In den ersten [[10 s]] steigt die Geschwindigkeit [[gleichmäßig]] von 0 auf [[5 m/s]]. Lena wird also [[schneller]]. Von 10 s bis 30 s ist die Geschwindigkeit [[konstant]]. In den letzten 10 s [[sinkt]] sie auf null: Lena bremst.",
+      [["5 s", "30 s"], ["sprunghaft", "gar nicht"], ["10 m/s", "1 m/s"], ["langsamer", "gleich schnell"], ["null", "steigend"], ["steigt", "bleibt gleich"]]);
+    return {
+      tick(dt) {
+        if (laeuft) { tt += dt * 2; if (tt >= 40) { tt = 40; laeuft = false; } }
+        bs.textContent = laeuft ? "⏸ Pause" : "▶ Abspielen";
+        f.begin();
+        // Straße
+        c.fillStyle = "#dfe8d8"; c.fillRect(0, 0, 800, 130); c.fillStyle = "#777"; c.fillRect(0, 96, 800, 26);
+        for (let x = 0; x < 800; x += 40) Z.linie(c, x, 109, x + 20, 109, "#fff", 2);
+        Z.text(c, "🏠", 40, 70, { g: 34 }); Z.text(c, "🏫", 760, 66, { g: 40 });
+        const x = 60 + s(tt) / 150 * 660;
+        Z.text(c, "🚲", x, 84, { g: 40 });
+        Z.text(c, `t = ${fmt(tt, 1)} s   v = ${fmt(v(tt), 1)} m/s`, 400, 22, { g: 16, fett: 1, hg: "#fff" });
+        const D = diagramm(c, 70, 170, 690, 280, { x0: 0, x1: 40, y0: 0, y1: 6, xs: 5, ys: 1, xl: "t in s", yl: "v in m/s", kurven: [{ pts: kurve, farbe: "#1f5fa8", b: 3 }] });
+        Z.linie(c, D.X(tt), D.Y(0), D.X(tt), D.Y(6), "#d95f02", 2, [5, 4]); Z.kreis(c, D.X(tt), D.Y(v(tt)), 7, "#d95f02", "#fff", 2);
+        Z.text(c, "schneller werden", D.X(5), D.Y(3.6), { g: 13, farbe: "#555", hg: "#fff" }); Z.text(c, "gleich schnell", D.X(20), D.Y(5.5), { g: 13, farbe: "#555", hg: "#fff" }); Z.text(c, "bremsen", D.X(35), D.Y(3.6), { g: 13, farbe: "#555", hg: "#fff" });
+      }
+    };
+  }
+});
+
+/* ---------------- Ohmsches Gesetz ---------------- */
+kapitel("Ohmsches Gesetz", "💡");
+folie({
+  titel: "Stromkreis: Spannung, Stromstärke, Widerstand", zeit: 3,
+  text: `<p>Die <b>Spannung</b> <i>U</i> treibt die Elektronen an, der <b>Widerstand</b> <i>R</i> bremst sie. Die <b>Stromstärke</b> <i>I</i> sagt, wie viel Ladung pro Sekunde fließt.</p>
+    <div class="formel"><i>R</i> = <i>U</i> : <i>I</i> &nbsp;&nbsp; bzw. &nbsp;&nbsp; <i>U</i> = <i>R</i> · <i>I</i></div>
+    <p>Einheiten: <i>U</i> in Volt (V), <i>I</i> in Ampere (A), <i>R</i> in Ohm (Ω).</p>
+    <p class="tipp">Spannung einstellen und mit „Messwert eintragen“ eine Kennlinie aufnehmen. Vergleichen Sie Widerstand und Glühlampe!</p><div id="r4"></div>`,
+  bau(b, t) {
+    const f = flaeche(b, 900, 430, 330), c = f.ctx;
+    const leiste = document.createElement("div"); leiste.className = "leiste"; b.appendChild(leiste);
+    let art = 1, pkt = [[], [], [], []], phase = 0;
+    const Rw = [10, 20, 50];
+    const strom = (u, a) => a < 3 ? u / Rw[a] : 0.08 * Math.pow(u, 0.55);
+    const ru = regler(leiste, "Spannung <i>U</i>", 0, 12, 0.5, 6, "V", 1);
+    const aw = auswahl(leiste, ["R = 10 Ω", "R = 20 Ω", "R = 50 Ω", "Glühlampe"], 1, i => art = i);
+    const l2 = document.createElement("div"); l2.className = "leiste"; b.appendChild(l2);
+    knopf(l2, "📌 Messwert eintragen", () => { const u = ru.v; const l = pkt[art]; if (!l.some(p => p[0] === u)) l.push([u, strom(u, art)]); }, "primaer");
+    knopf(l2, "🗑 Messwerte löschen", () => { pkt = [[], [], [], []]; });
+    raetselZahl($("#r4", t), "Bei <i>U</i> = 6 V fließt <i>I</i> = 0.3 A. Wie groß ist <i>R</i>?", 20, 0.01, "Ω", "R = 6 V : 0.3 A = 20 Ω.");
+    const farben = ["#1f5fa8", "#1e8e3e", "#7b3fa0", "#d95f02"];
+    return {
+      tick(dt) {
+        const U = ru.v, I = strom(U, art); phase += dt * I * 4;
+        f.begin();
+        // Schaltung links
+        const L = 40, T = 70, Rr = 400, B = 360;
+        c.save(); c.strokeStyle = "#333"; c.lineWidth = 3; c.strokeRect(L, T, Rr - L, B - T); c.restore();
+        // Elektronen
+        const umf = 2 * (Rr - L + B - T);
+        for (let k = 0; k < 26; k++) {
+          let s = ((k / 26 + phase / 10) % 1 + 1) % 1 * umf, x, y;
+          // Elektronen laufen vom Minuspol (unten links) gegen den Uhrzeigersinn ... vereinfacht entlang des Rechtecks
+          if (s < B - T) { x = L; y = T + s; } else if ((s -= B - T) < Rr - L) { x = L + s; y = B; } else if ((s -= Rr - L) < B - T) { x = Rr; y = B - s; } else { s -= B - T; x = Rr - s; y = T; }
+          Z.kreis(c, x, y, 4.5, "#f4b400", "#9a7300", 1);
+        }
+        // Netzgerät
+        Z.rr(c, L - 32, 170, 64, 90, 8, "#cfd8dc", "#607d8b", 2); Z.text(c, fmt(U, 1) + " V", L, 200, { g: 15, fett: 1 }); Z.text(c, "+", L, 180 - 2, { g: 13 }); Z.text(c, "−", L, 248, { g: 16, fett: 1 });
+        // Amperemeter oben
+        Z.kreis(c, 220, T, 26, "#fff", "#333", 3); Z.text(c, "A", 220, T, { g: 20, fett: 1 }); Z.text(c, fmt(I, 3) + " A", 220, T - 44, { g: 15, fett: 1, hg: "#e8f5e9" });
+        // Verbraucher rechts
+        if (art < 3) { Z.rr(c, Rr - 16, 160, 32, 110, 3, "#fff", "#333", 3); Z.text(c, Rw[art] + " Ω", Rr + 52, 215, { g: 15, fett: 1 }); }
+        else { c.fillStyle = "#fbfdff"; c.fillRect(Rr - 30, 185, 60, 60); Z.lampe(c, Rr, 215, 26, clamp(I / 0.31, 0, 1)); }
+        // Voltmeter parallel
+        Z.linie(c, Rr, 140, Rr + 110, 140, "#333", 2); Z.linie(c, Rr, 290, Rr + 110, 290, "#333", 2); Z.linie(c, Rr + 110, 140, Rr + 110, 290, "#333", 2);
+        Z.kreis(c, Rr + 110, 215, 24, "#fff", "#333", 3); Z.text(c, "V", Rr + 110, 215, { g: 20, fett: 1 }); Z.text(c, fmt(U, 1) + " V", Rr + 110, 258, { g: 14, fett: 1, hg: "#fff3e0" });
+        Z.text(c, "R = U : I = " + (I > 0 ? fmt(U / I, 1) + " Ω" : "–"), 220, B + 40, { g: 16, fett: 1, hg: "#eef4fb" });
+        // Kennlinie rechts
+        const kurven = [];
+        const D = diagramm(c, 590, 50, 280, 300, { x0: 0, x1: 12, y0: 0, y1: 1.2, xs: 2, ys: 0.2, xl: "U in V", yl: "I in A", kurven, punkte: [] });
+        pkt.forEach((l, a) => { const s = l.slice().sort((p, q) => p[0] - q[0]); if (s.length > 1) { c.save(); c.strokeStyle = farben[a]; c.lineWidth = 2; c.beginPath(); s.forEach((p, i) => i ? c.lineTo(D.X(p[0]), D.Y(p[1])) : c.moveTo(D.X(p[0]), D.Y(p[1]))); c.stroke(); c.restore(); } s.forEach(p => Z.kreis(c, D.X(p[0]), D.Y(Math.min(p[1], 1.2)), 5, farben[a], "#fff", 1.5)); });
+        Z.kreis(c, D.X(U), D.Y(Math.min(I, 1.2)), 4, null, "#d95f02", 2);
+        ["10 Ω", "20 Ω", "50 Ω", "Lampe"].forEach((n, i) => Z.kreis(c, 610 + i * 70, 418, 5, farben[i]));
+        ["10 Ω", "20 Ω", "50 Ω", "Lampe"].forEach((n, i) => Z.text(c, n, 620 + i * 70, 418, { g: 12, a: "left" }));
+      }
+    };
+  }
+});
+
+folie({
+  titel: "Kennlinien lesen und Ohm-Blitzrechnen", zeit: 3,
+  text: `<p><b>Kennlinie</b> = <i>I</i>-<i>U</i>-Diagramm eines Bauteils.</p>
+    <ul><li>Gerade durch den Ursprung: <b>ohmscher Widerstand</b>, <i>R</i> bleibt gleich.</li>
+    <li>Je <b>steiler</b> die Gerade, desto <b>kleiner</b> ist <i>R</i>.</li>
+    <li>Glühlampe: Kurve wird flacher, weil der heiße Draht einen größeren Widerstand hat.</li></ul>
+    <canvas id="klein" width="300" height="200" style="width:100%;max-width:300px;display:block;margin:auto"></canvas><div id="r5"></div>`,
+  bau(b, t) {
+    const kc = $("#klein", t).getContext("2d");
+    const d = diagramm(kc, 40, 20, 230, 150, { x0: 0, x1: 10, y0: 0, y1: 1, xs: 2, ys: 0.2, xl: "U in V", yl: "I in A", kurven: [{ pts: [[0, 0], [10, 1]], farbe: "#c62828" }, { pts: [[0, 0], [10, 0.4]], farbe: "#1f5fa8" }] });
+    Z.text(kc, "rot", d.X(7), d.Y(0.85), { g: 13, farbe: "#c62828", fett: 1 }); Z.text(kc, "blau", d.X(8.5), d.Y(0.22), { g: 13, farbe: "#1f5fa8", fett: 1 });
+    raetselMC($("#r5", t), "Welche Kennlinie gehört zum <b>größeren</b> Widerstand?", ["die blaue", "die rote", "beide gleich"], 0, "Blau ist flacher: bei 10 V nur 0.4 A, also R = 25 Ω. Rot: 10 Ω.");
+    const hud = document.createElement("div"); hud.className = "hud"; b.appendChild(hud);
+    const feld = document.createElement("div"); feld.style.cssText = "min-height:330px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7em;padding:1em;border-radius:10px;background:#fbfdff;border:1px solid var(--rand)";
+    b.appendChild(feld);
+    feld.innerHTML = `<div style="font-size:1.1em;color:var(--grau)">Formel: <b>U = R · I</b></div><div id="oA" style="font-size:1.8em;font-weight:700;text-align:center"></div><div id="oO" style="display:grid;grid-template-columns:1fr 1fr;gap:.5em;width:min(460px,100%)"></div>`;
+    let zeit = 0, pkt = 0, serie = 0, anz = 0, richtigW;
+    const sp = spielRahmen(b, "ohm", "⚡ Ohm-Blitzrechnen", "60 Sekunden Zeit! Wählen Sie die richtige Antwort. Jede richtige Antwort gibt 10 Punkte, mehrere hintereinander geben Bonus.", () => { zeit = 60; pkt = 0; serie = 0; anz = 0; sp.laeuft = true; neu(); });
+    function neu() {
+      const R = wahl([5, 10, 20, 25, 50, 100]), I = wahl([0.1, 0.2, 0.4, 0.5, 1, 2]), U = Math.round(R * I * 100) / 100;
+      const typ = ganz(0, 2); let frage, w, e, falsch;
+      if (typ === 0) { frage = `R = ${R} Ω, I = ${fmt(I, I < 1 ? 1 : 0)} A<br>U = ?`; w = U; e = "V"; }
+      else if (typ === 1) { frage = `U = ${fmt(U, U % 1 ? 1 : 0)} V, I = ${fmt(I, I < 1 ? 1 : 0)} A<br>R = ?`; w = R; e = "Ω"; }
+      else { frage = `U = ${fmt(U, U % 1 ? 1 : 0)} V, R = ${R} Ω<br>I = ?`; w = I; e = "A"; }
+      const kand = new Set([w]); const fak = [10, 0.1, 2, 0.5, 5, 0.2];
+      for (const k of mischen(fak)) { if (kand.size >= 4) break; kand.add(Math.round(w * k * 1000) / 1000); }
+      richtigW = w;
+      $("#oA", b).innerHTML = frage;
+      const o = $("#oO", b); o.innerHTML = "";
+      mischen([...kand]).forEach(v => { const bt = knopf(o, fmt(v, v % 1 ? (Math.round(v * 10) === v * 10 ? 1 : 2) : 0) + " " + e, () => antwort(v)); bt.style.fontSize = "1.3em"; bt.style.minHeight = "56px"; });
+    }
+    function antwort(v) {
+      if (!sp.laeuft) return; anz++;
+      if (Math.abs(v - richtigW) < 1e-9) { serie++; const p = 10 + Math.min(serie - 1, 5) * 2; pkt += p; blitz(b, `✅ +${p}`, "gut"); } else { serie = 0; blitz(b, "❌", "schlecht"); }
+      neu();
+    }
+    return { tick(dt) { if (sp.laeuft) { zeit -= dt; if (zeit <= 0) { zeit = 0; sp.ende(pkt, `${anz} Aufgaben bearbeitet`); } } hud.innerHTML = `<span>⏱ ${fmt(Math.max(0, zeit), 0)} s</span><span>Punkte: ${pkt}</span><span>Serie: ${serie} 🔥</span>`; } };
+  }
+});
+
+/* ---------------- Elektromagnet ---------------- */
+kapitel("Elektromagnet", "🧲");
+folie({
+  titel: "Der Elektromagnet", zeit: 2,
+  text: `<p>Fließt Strom durch eine <b>Spule</b>, entsteht ein Magnetfeld – wie bei einem Stabmagneten mit <b>Nordpol</b> (rot) und <b>Südpol</b> (grün).</p>
+    <ul><li>Mehr Strom → stärkerer Magnet.</li><li>Ein <b>Eisenkern</b> verstärkt das Feld sehr stark.</li><li>Strom aus → Magnet aus.</li></ul>
+    <div id="r6"></div>`,
+  bau(b, t) {
+    const f = flaeche(b, 900, 420, 330), c = f.ctx;
+    const leiste = document.createElement("div"); leiste.className = "leiste"; b.appendChild(leiste);
+    let kern = true, an = true, richt = 1, klammern = [];
+    const ri = regler(leiste, "Stromstärke <i>I</i>", 0, 2, 0.1, 1, "A", 1);
+    const kb = knopf(leiste, "Eisenkern: drin", () => { kern = !kern; kb.textContent = "Eisenkern: " + (kern ? "drin" : "raus"); });
+    const sb = knopf(leiste, "Schalter: AN", () => { an = !an; sb.textContent = "Schalter: " + (an ? "AN" : "AUS"); });
+    knopf(leiste, "⇄ Strom umpolen", () => richt = -richt);
+    for (let i = 0; i < 24; i++) klammern.push({ x: 150 + (i % 12) * 26 + zufall(-4, 4), y: 380 + Math.floor(i / 12) * 14, h: 0, ziel: 0 });
+    raetselMC($("#r6", t), "Ein Schrottkran nutzt einen Elektromagneten. Warum keinen Dauermagneten?", ["Man kann ihn ausschalten und den Schrott wieder loslassen.", "Er ist leichter.", "Er zieht auch Holz an."], 0, "Strom aus – Schrott fällt runter.");
+    return {
+      tick(dt) {
+        const I = an ? ri.v : 0, n = Math.round(I * (kern ? 11 : 1.5));
+        f.begin();
+        // Spule
+        const cx = 300, cy = 170;
+        if (kern) Z.rr(c, cx - 150, cy - 26, 300, 52, 6, "#9ea7ad", "#6b7378");
+        const st = I > 0 ? clamp(I / 2, 0.15, 1) * (kern ? 1 : 0.35) : 0;
+        if (st > 0) {
+          c.save(); c.globalAlpha = 0.25 + 0.6 * st; c.strokeStyle = "#1f5fa8"; c.lineWidth = 2;
+          for (let k = 1; k <= 4; k++) { c.beginPath(); c.ellipse(cx, cy, 170 + k * 18, 40 + k * 32, 0, 0, TAU); c.stroke(); }
+          c.restore();
+        }
+        for (let i = 0; i < 12; i++) { const x = cx - 132 + i * 24; c.save(); c.strokeStyle = "#b45f06"; c.lineWidth = 7; c.beginPath(); c.ellipse(x, cy, 9, 46, 0.15, 0, TAU); c.stroke(); c.restore(); }
+        const nordLinks = richt > 0;
+        if (I > 0) { Z.text(c, nordLinks ? "N" : "S", cx - 175, cy, { g: 30, fett: 1, farbe: nordLinks ? "#d32f2f" : "#2e7d32" }); Z.text(c, nordLinks ? "S" : "N", cx + 175, cy, { g: 30, fett: 1, farbe: nordLinks ? "#2e7d32" : "#d32f2f" }); }
+        // Kabel + Batterie
+        Z.linie(c, cx - 140, cy + 46, cx - 140, 300, "#333", 2); Z.linie(c, cx + 140, cy + 46, cx + 140, 300, "#333", 2);
+        Z.linie(c, cx - 140, 300, cx - 30, 300, "#333", 2); Z.linie(c, cx + 30, 300, cx + 140, 300, "#333", 2);
+        Z.rr(c, cx - 30, 286, 60, 28, 4, an ? "#c8e6c9" : "#eee", "#333"); Z.text(c, an ? fmt(I, 1) + " A" : "aus", cx, 300, { g: 13, fett: 1 });
+        // Büroklammern
+        let hoch = 0; klammern.forEach((k, i) => { k.ziel = i < n ? 1 : 0; k.h += (k.ziel - k.h) * Math.min(1, dt * 6); });
+        klammern.forEach((k, i) => {
+          const zx = cx + 160 + (i % 3) * 14, zy = cy + 30 + Math.floor(i / 3) * 12;
+          const x = k.x + (zx + 0 - k.x) * k.h, y = k.y + (zy - k.y) * k.h;
+          if (k.h > 0.5) hoch++;
+          c.save(); c.strokeStyle = "#78909c"; c.lineWidth = 2.5; c.beginPath(); c.ellipse(x, y, 10, 4, 0.2, 0, TAU); c.stroke(); c.restore();
+        });
+        Z.text(c, "Büroklammern angezogen: " + n, cx, 30, { g: 17, fett: 1, hg: "#eef4fb" });
+        // Diagramm
+        const D = diagramm(c, 620, 60, 240, 260, { x0: 0, x1: 2, y0: 0, y1: 25, xs: 0.5, ys: 5, xl: "I in A", yl: "Anzahl", kurven: [{ pts: [[0, 0], [2, 22]], farbe: "#1f5fa8" }, { pts: [[0, 0], [2, 3]], farbe: "#d95f02" }] });
+        Z.kreis(c, D.X(an ? ri.v : 0), D.Y(n), 6, kern ? "#1f5fa8" : "#d95f02", "#fff", 2);
+        Z.text(c, "mit Eisenkern", D.X(1.2), D.Y(17), { g: 13, farbe: "#1f5fa8", fett: 1, hg: "#fff" }); Z.text(c, "ohne", D.X(1.6), D.Y(4.5), { g: 13, farbe: "#d95f02", fett: 1, hg: "#fff" });
+      }
+    };
+  }
+});
+
+folie({
+  titel: "Spiel: Der Schrottkran", zeit: 2,
+  text: `<p>Jetzt sind Sie Kranführerin oder Kranführer auf dem Schrottplatz!</p>
+    <ul><li>Kran mit ◀ ▶ (oder Finger/Maus auf dem Bild) bewegen.</li><li><b>Magnet AN</b> (Leertaste): Eisenteile werden angezogen.</li><li>Über dem Container <b>Magnet AUS</b>: Teile fallen hinein.</li></ul>
+    <div class="merke">Nur <b>Eisen</b> (auch Nickel, Kobalt) wird angezogen. Aluminium, Kupfer und Holz nicht!</div>`,
+  bau(b) {
+    const hud = document.createElement("div"); hud.className = "hud"; b.appendChild(hud);
+    const f = flaeche(b, 900, 460, 330), c = f.ctx;
+    const leiste = document.createElement("div"); leiste.className = "leiste"; b.appendChild(leiste);
+    let x = 300, ziel = 300, an = false, teile = [], zeit = 0, pkt = 0, li = false, re = false;
+    const bl = knopf(leiste, "◀", () => { }); const br = knopf(leiste, "▶", () => { });
+    [bl, br].forEach((bt, i) => { bt.style.fontSize = "1.4em"; bt.style.minWidth = "70px"; bt.onpointerdown = () => i ? re = true : li = true; bt.onpointerup = bt.onpointerleave = () => i ? re = false : li = false; });
+    const bm = knopf(leiste, "🧲 Magnet AN", () => schalt(), "primaer"); bm.style.fontSize = "1.2em";
+    function schalt() { an = !an; bm.textContent = an ? "🧲 Magnet AUS" : "🧲 Magnet AN"; if (!an) teile.forEach(t => { if (t.haengt) { t.haengt = false; t.vy = 0; } }); }
+    const ARTEN = [{ n: "Eisen", f: "#78909c", fe: true }, { n: "Eisen", f: "#5d6d75", fe: true }, { n: "Alu", f: "#cfd8dc", fe: false }, { n: "Holz", f: "#a1887f", fe: false }, { n: "Kupfer", f: "#d9822b", fe: false }];
+    function neuesTeil() { const a = wahl(ARTEN); teile.push({ x: zufall(40, 560), y: 420, w: zufall(26, 44), h: zufall(14, 22), a, vy: 0, haengt: false, weg: false, dx: 0 }); }
+    const sp = spielRahmen(b, "kran", "🏗 Schrottkran", "Bringen Sie in 60 Sekunden so viele <b>Eisenteile</b> wie möglich in den Container. Jedes Eisenteil im Container: 10 Punkte.", () => { teile = []; for (let i = 0; i < 18; i++) neuesTeil(); zeit = 60; pkt = 0; an = true; schalt(); sp.laeuft = true; });
+    f.zeiger(p => ziel = p.x, (p, a) => { if (a) ziel = p.x; });
+    const CX = 690, CW = 180;
+    return {
+      taste(e) { if (e.key === " ") { schalt(); return true; } if (e.key === "ArrowLeft" || e.key === "ArrowRight") { if (e.type === "keydown") { ziel = x + (e.key === "ArrowLeft" ? -60 : 60); } return true; } return false; },
+      tick(dt) {
+        if (li) ziel = x - 40; if (re) ziel = x + 40;
+        ziel = clamp(ziel, 40, 860); x += clamp(ziel - x, -380 * dt, 380 * dt);
+        if (sp.laeuft) { zeit -= dt; if (zeit <= 0) { zeit = 0; sp.ende(pkt, `${pkt / 10} Eisenteile sortiert`); } if (teile.filter(t => !t.weg).length < 14) neuesTeil(); }
+        const my = 250;
+        let haengend = teile.filter(t => t.haengt);
+        for (const t of teile) {
+          if (t.weg) continue;
+          if (an && t.a.fe && !t.haengt && Math.abs(t.x - x) < 70 && t.y - my < 200 && haengend.length < 4) { t.haengt = true; t.dx = (haengend.length - 1.5) * 18; haengend.push(t); }
+          if (t.haengt) { t.x += (x + t.dx - t.x) * Math.min(1, dt * 8); t.y += (my + 40 + Math.abs(t.dx) * 0.3 - t.y) * Math.min(1, dt * 8); }
+          else {
+            const boden = (t.x > CX && t.x < CX + CW) ? 420 : 420;
+            if (t.y < boden) { t.vy += 900 * dt; t.y = Math.min(boden, t.y + t.vy * dt); if (t.y >= boden) { t.vy = 0; if (t.x > CX + 6 && t.x < CX + CW - 6) { t.weg = true; if (t.a.fe && sp.laeuft) { pkt += 10; blitz(b, "+10 Eisen!", "gut"); } } } }
+          }
+        }
+        teile = teile.filter(t => !t.weg);
+        f.begin();
+        c.fillStyle = "#e3f2fd"; c.fillRect(0, 0, 900, 430); c.fillStyle = "#8d7b68"; c.fillRect(0, 430, 900, 30);
+        // Kranbahn
+        Z.rr(c, 0, 40, 900, 16, 2, "#f9a825", "#8d6e00"); for (let k = 0; k < 900; k += 30) Z.linie(c, k, 40, k + 15, 56, "#8d6e00", 2);
+        Z.rr(c, x - 30, 50, 60, 22, 4, "#455a64");
+        Z.linie(c, x, 72, x, my, "#333", 2);
+        Z.rr(c, x - 50, my, 100, 26, 6, an ? "#c62828" : "#78909c", "#333");
+        Z.text(c, an ? "AN" : "AUS", x, my + 13, { g: 13, fett: 1, farbe: "#fff" });
+        if (an) { c.save(); c.globalAlpha = .25; c.strokeStyle = "#1f5fa8"; c.lineWidth = 2; for (let k = 1; k <= 3; k++) { c.beginPath(); c.arc(x, my + 26, k * 22, 0.1, Math.PI - 0.1); c.stroke(); } c.restore(); }
+        // Container
+        Z.rr(c, CX, 360, CW, 70, 4, "#2e7d32", "#1b5e20"); Z.text(c, "Container: nur Eisen", CX + CW / 2, 395, { g: 14, fett: 1, farbe: "#fff" });
+        for (const t of teile) { Z.rr(c, t.x - t.w / 2, t.y - t.h, t.w, t.h, 3, t.a.f, "#444", 1.2); Z.text(c, t.a.n, t.x, t.y - t.h / 2, { g: 9, farbe: t.a.n === "Alu" ? "#333" : "#fff" }); }
+        hud.innerHTML = `<span>⏱ ${fmt(Math.max(0, zeit), 0)} s</span><span>Punkte: ${pkt}</span>`;
+      }
+    };
+  }
+});
+
+/* ===================== TEIL 2: Induktion, Alltag, NFC, Lenz ===================== */
+kapitel("Induktion", "🌀");
+
+folie({
+  titel: "Der magnetische Fluss Φ", zeit: 3,
+  text: `<p>Der <b>magnetische Fluss</b> <i>Φ</i> sagt, wie viele Feldlinien durch eine Fläche gehen.</p>
+    <div class="formel"><i>Φ</i> = <i>B</i> · <i>A</i> · cos <i>φ</i></div>
+    <ul><li><i>B</i>: Stärke des Magnetfelds in Tesla (T)</li><li><i>A</i>: Fläche in m²</li><li><i>φ</i>: Winkel zwischen Feld und Flächen-Pfeil</li></ul>
+    <p>Einheit: 1 T · 1 m² = 1 Wb (Weber).</p>
+    <p class="tipp">Drehen Sie die Leiterschleife mit dem Regler oder ziehen Sie direkt im Bild.</p><div id="r7"></div>`,
+  bau(b, t) {
+    const f = flaeche(b, 900, 430, 330), c = f.ctx;
+    const leiste = document.createElement("div"); leiste.className = "leiste"; b.appendChild(leiste);
+    const rB = regler(leiste, "Magnetfeld <i>B</i>", 0.1, 0.5, 0.05, 0.2, "T", 2);
+    const rA = regler(leiste, "Fläche <i>A</i>", 10, 40, 5, 20, "cm²", 0);
+    const rW = regler(leiste, "Winkel <i>φ</i>", 0, 90, 5, 0, "°", 0);
+    f.zeiger(p => dreh(p), (p, a) => a && dreh(p));
+    function dreh(p) { if (p.x > 520) return; const w = Math.atan2(Math.abs(p.x - 260), 230 - p.y) * 180 / Math.PI; rW.v = clamp(Math.round(w / 5) * 5, 0, 90); }
+    raetselMC($("#r7", t), "Bei welchem Winkel geht <b>keine</b> Feldlinie durch die Schleife (<i>Φ</i> = 0)?", ["0°", "45°", "90°"], 2, "Bei 90° liegt die Schleife parallel zu den Feldlinien, cos 90° = 0.");
+    raetselZahl($("#r7", t), "<i>B</i> = 0.2 T, <i>A</i> = 20 cm² = 0.002 m², <i>φ</i> = 0°. Berechnen Sie <i>Φ</i> in µWb.", 400, 0.5, "µWb", "Φ = 0.2 T · 0.002 m² · 1 = 0.0004 Wb = 400 µWb.");
+    return {
+      tick() {
+        const B = rB.v, A = rA.v, phi = rW.v * Math.PI / 180, Phi = B * A * 1e-4 * Math.cos(phi) * 1e6;
+        f.begin();
+        const cx = 260, cy = 230, L = 70 + A * 4.2;
+        // Feldlinien senkrecht nach oben
+        const abst = 44 - B * 50, n = Math.floor(480 / abst);
+        const hx = L / 2 * Math.cos(phi);
+        let durch = 0;
+        for (let i = 0; i <= n; i++) {
+          const x = 20 + i * abst; const trifft = Math.abs(x - cx) < hx;
+          if (trifft) durch++;
+          Z.pfeil(c, x, 410, x, 30, trifft ? "#1f5fa8" : "#9fbbe0", trifft ? 2.6 : 1.6, 9);
+        }
+        // Schleife (Seitenansicht) und Flächenpfeil
+        const dx = L / 2 * Math.cos(phi), dy = L / 2 * Math.sin(phi);
+        Z.linie(c, cx - dx, cy + dy, cx + dx, cy - dy, "#b45f06", 9);
+        Z.pfeil(c, cx, cy, cx + Math.sin(phi) * 90, cy - Math.cos(phi) * 90, "#7b3fa0", 4, 14);
+        Z.text(c, "A", cx + Math.sin(phi) * 104 + 10, cy - Math.cos(phi) * 104, { g: 18, fett: 1, farbe: "#7b3fa0" }); Z.pfeil(c, cx + Math.sin(phi) * 104 + 3, cy - Math.cos(phi) * 104 - 14, cx + Math.sin(phi) * 104 + 18, cy - Math.cos(phi) * 104 - 14, "#7b3fa0", 1.5, 5);
+        if (phi > 0.05) { c.save(); c.strokeStyle = "#7b3fa0"; c.lineWidth = 2; c.beginPath(); c.arc(cx, cy, 45, -Math.PI / 2, -Math.PI / 2 + phi); c.stroke(); c.restore(); Z.text(c, "φ", cx + 22, cy - 58, { g: 16, farbe: "#7b3fa0", fett: 1 }); }
+        Z.text(c, `Feldlinien durch die Schleife: ${durch}`, cx, 20, { g: 15, fett: 1, hg: "#fff" });
+        // Werte + Diagramm
+        Z.text(c, `Φ = ${fmt(B, 2)} T · ${fmt(A * 1e-4, 4)} m² · cos ${rW.v}° = ${fmt(Phi, 0)} µWb`, 700, 30, { g: 15, fett: 1, hg: "#eef4fb" });
+        const kurve = []; for (let w = 0; w <= 90; w += 2) kurve.push([w, B * A * 1e-4 * Math.cos(w * Math.PI / 180) * 1e6]);
+        const D = diagramm(c, 580, 80, 280, 280, { x0: 0, x1: 90, y0: 0, y1: 2000, xs: 15, ys: 250, xl: "φ in °", yl: "Φ in µWb", kurven: [{ pts: kurve, farbe: "#1f5fa8" }] });
+        Z.kreis(c, D.X(rW.v), D.Y(Phi), 7, "#d95f02", "#fff", 2);
+      }
+    };
+  }
+});
+
+folie({
+  titel: "Induktion: Magnet und Spule", zeit: 3,
+  text: `<p>Ändert sich der magnetische Fluss in einer Spule, entsteht eine <b>Induktionsspannung</b> <i>U</i><sub>i</sub>.</p>
+    <p class="tipp">Ziehen Sie den Magneten in die Spule hinein und wieder heraus. Probieren Sie schnell, langsam und gar nicht bewegen!</p>
+    <div class="merke">Nur wenn sich <i>Φ</i> <b>ändert</b>, gibt es Spannung. Schneller → mehr Spannung. Mehr Windungen → mehr Spannung.</div><div id="r8"></div>`,
+  bau(b, t) {
+    const f = flaeche(b, 900, 440, 330), c = f.ctx;
+    const leiste = document.createElement("div"); leiste.className = "leiste"; b.appendChild(leiste);
+    let N = 400, mx = 140, vx = 0, alt = 140, U = 0, nordRechts = true, zug = false, verlauf = [], zt = 0;
+    auswahl(leiste, ["N = 100", "N = 400", "N = 800"], 1, i => N = [100, 400, 800][i]);
+    knopf(leiste, "⇄ Magnet umdrehen", () => nordRechts = !nordRechts);
+    const sx = 560;
+    const fluss = x => 100e-6 / Math.pow(1 + ((x - sx) / 90) ** 2, 1.5);
+    f.zeiger(p => { if (Math.abs(p.x - mx) < 110 && p.y < 230) zug = true; }, (p, a) => { if (a && zug) mx = clamp(p.x, 80, 860); }, () => zug = false);
+    raetselMC($("#r8", t), "Der Magnet liegt <b>ruhig in der Spule</b>. Was zeigt das Voltmeter?", ["0 V – der Fluss ändert sich nicht.", "Die größte Spannung.", "Eine konstante Spannung."], 0, "Ohne Änderung von Φ keine Induktion.");
+    return {
+      tick(dt) {
+        const v = (mx - alt) / dt; alt = mx; vx += (v - vx) * Math.min(1, dt * 12);
+        const dPhi = (fluss(mx + 1) - fluss(mx - 1)) / 2 * vx * (nordRechts ? 1 : -1);
+        U = -N * dPhi; // Volt (Modell)
+        zt += dt; verlauf.push([zt, U * 1000]); verlauf = verlauf.filter(p => p[0] > zt - 6);
+        f.begin();
+        // Spule
+        for (let i = 0; i < 10; i++) { const x = sx - 90 + i * 20; c.save(); c.strokeStyle = "#b45f06"; c.lineWidth = 6; c.beginPath(); c.ellipse(x, 140, 9, 55, 0.12, 0, TAU); c.stroke(); c.restore(); }
+        Z.text(c, `Spule, N = ${N}`, sx, 60, { g: 14, fett: 1 });
+        // Magnet
+        Z.magnet(c, mx - 90, 122, 180, 36, !nordRechts);
+        Z.text(c, "⇔ ziehen", mx, 180, { g: 12, farbe: "#555" });
+        // Kabel + Voltmeter
+        Z.linie(c, sx - 90, 195, sx - 90, 250, "#333", 2); Z.linie(c, sx + 90, 195, sx + 90, 250, "#333", 2);
+        Z.linie(c, sx - 90, 250, sx - 40, 250, "#333", 2); Z.linie(c, sx + 90, 250, sx + 40, 250, "#333", 2);
+        Z.messgeraet(c, sx, 252, 44, U * 1000 / 100, "mV", `U = ${fmt(U * 1000, 1)} mV`);
+        Z.text(c, `Φ in der Spule: ${fmt(fluss(mx) * 1e6 * (nordRechts ? 1 : -1), 0)} µWb`, 180, 260, { g: 15, fett: 1, hg: "#eef4fb" });
+        const D = diagramm(c, 70, 330, 780, 90, { ohneX: 1, x0: zt - 6, x1: zt, y0: -150, y1: 150, xs: 1, ys: 50, xl: "t", yl: "U in mV", kurven: [{ pts: verlauf, farbe: "#d95f02", b: 2.5 }] });
+      }
+    };
+  }
+});
+
+folie({
+  titel: "Vom Φ(t)-Diagramm zur Induktionsspannung", zeit: 3,
+  text: `<p>Das Induktionsgesetz:</p>
+    <div class="formel"><i>U</i><sub>i</sub> = −<i>N</i> · <i>Φ</i>′ &nbsp;=&nbsp; −<i>N</i> · Δ<i>Φ</i> : Δ<i>t</i></div>
+    <p><i>Φ</i>′ ist die <b>Steigung</b> im <i>Φ</i>(<i>t</i>)-Diagramm.</p>
+    <ul><li><i>Φ</i> steigt → <i>U</i><sub>i</sub> negativ</li><li><i>Φ</i> konstant → <i>U</i><sub>i</sub> = 0</li><li><i>Φ</i> fällt → <i>U</i><sub>i</sub> positiv</li></ul>
+    <p class="tipp">Tippen Sie nacheinander auf die drei Abschnitte im oberen Diagramm.</p><div id="r9"></div>`,
+  bau(b, t) {
+    const f = flaeche(b, 900, 470, 330), c = f.ctx;
+    const N = 250, AB = [[0, 2, 0, 80], [2, 4, 80, 80], [4, 5, 80, 0]];
+    let offen = [false, false, false], wahl1 = -1;
+    const leiste = document.createElement("div"); leiste.className = "leiste"; b.appendChild(leiste);
+    knopf(leiste, "Alles aufdecken", () => offen = [true, true, true]); knopf(leiste, "Zurücksetzen", () => { offen = [false, false, false]; wahl1 = -1; });
+    let D1;
+    f.zeiger(p => { if (!D1) return; const tt = D1.xv(p.x); if (p.y < 240) { const k = AB.findIndex(a => tt >= a[0] && tt < a[1]); if (k >= 0) { offen[k] = true; wahl1 = k; } } });
+    raetselZahl($("#r9", t), "Abschnitt 1: <i>N</i> = 250, <i>Φ</i> steigt in 2 s von 0 auf 80 µWb. Berechnen Sie <i>U</i><sub>i</sub> in mV.", -10, 0.05, "mV", "Steigung 40 µWb/s; U = −250 · 0.00004 Wb/s = −0.01 V = −10 mV.");
+    raetselMC($("#r9", t), "Abschnitt 3 fällt in nur 1 s auf null. Wie groß ist dort <i>U</i><sub>i</sub>?", ["+20 mV", "−20 mV", "+10 mV", "0 mV"], 0, "Doppelt so steil und fallend: +20 mV.");
+    return {
+      tick() {
+        f.begin();
+        const phiPts = [[0, 0], [2, 80], [4, 80], [5, 0], [6, 0]];
+        D1 = diagramm(c, 80, 30, 760, 170, { x0: 0, x1: 6, y0: 0, y1: 100, xs: 1, ys: 20, xl: "t in s", yl: "Φ in µWb", kurven: [{ pts: phiPts, farbe: "#1f5fa8", b: 3 }] });
+        AB.forEach((a, k) => {
+          const farb = k === wahl1 ? "rgba(217,95,2,.15)" : "rgba(31,95,168,.05)";
+          c.fillStyle = farb; c.fillRect(D1.X(a[0]), 30, D1.X(a[1]) - D1.X(a[0]), 170);
+          Z.text(c, "Abschnitt " + (k + 1), (D1.X(a[0]) + D1.X(a[1])) / 2, 44, { g: 13, farbe: "#555", fett: 1 });
+          if (offen[k]) {
+            Z.linie(c, D1.X(a[0]), D1.Y(a[2]), D1.X(a[1]), D1.Y(a[2]), "#d95f02", 2, [5, 4]); Z.linie(c, D1.X(a[1]), D1.Y(a[2]), D1.X(a[1]), D1.Y(a[3]), "#d95f02", 2, [5, 4]);
+            const s = (a[3] - a[2]) / (a[1] - a[0]);
+            Z.text(c, `Δt = ${a[1] - a[0]} s`, (D1.X(a[0]) + D1.X(a[1])) / 2, D1.Y(a[2]) + (a[3] >= a[2] ? 14 : -14), { g: 12, farbe: "#d95f02", hg: "#fff" });
+            if (s) Z.text(c, `ΔΦ = ${a[3] - a[2]} µWb`, D1.X(a[1]) + (s > 0 ? 50 : -50), (D1.Y(a[2]) + D1.Y(a[3])) / 2, { g: 12, farbe: "#d95f02", hg: "#fff" });
+          }
+        });
+        const uPts = []; AB.forEach((a, k) => { if (offen[k]) { const u = -N * (a[3] - a[2]) / (a[1] - a[0]) * 1e-3; uPts.push({ a, u }); } });
+        const D2 = diagramm(c, 80, 260, 760, 180, { x0: 0, x1: 6, y0: -25, y1: 25, xs: 1, ys: 5, xl: "t in s", yl: "Uᵢ in mV", kurven: uPts.map(o => ({ pts: [[o.a[0], o.u], [o.a[1], o.u]], farbe: "#d95f02", b: 4 })) });
+        uPts.forEach(o => Z.text(c, `Uᵢ = ${o.u > 0 ? "+" : ""}${fmt(o.u, 0)} mV`, (D2.X(o.a[0]) + D2.X(o.a[1])) / 2, D2.Y(o.u) + (o.u < 0 ? 16 : -16), { g: 13, fett: 1, farbe: "#d95f02", hg: "#fff" }));
+        if (wahl1 >= 0) { const a = AB[wahl1], s = (a[3] - a[2]) / (a[1] - a[0]); Z.text(c, `Abschnitt ${wahl1 + 1}: Φ′ = ${fmt(s, 0)} µWb/s  →  Uᵢ = −250 · ${fmt(s, 0)} µWb/s = ${fmt(-N * s / 1000, 0)} mV`, 460, 228, { g: 14, fett: 1, hg: "#fff3e0" }); }
+      }
+    };
+  }
+});
+
+folie({
+  titel: "Induktion im Alltag", zeit: 3,
+  text: `<p>Induktion steckt überall:</p>
+    <ul><li><b>Fahrraddynamo</b>: Ein Magnet dreht sich in einer Spule → Wechselspannung für die Lampe.</li>
+    <li><b>Induktionsherd</b>: Wechselstrom in der Spule unter der Glasplatte → im Metalltopf fließen Wirbelströme → Topfboden wird heiß.</li>
+    <li><b>Ampel-Induktionsschleife</b>: Ein Auto mit viel Metall ändert den Fluss in der Schleife im Boden → die Ampel merkt das Auto.</li></ul>
+    <p class="tipp">Wählen Sie oben ein Beispiel und probieren Sie es aus.</p><div id="r10"></div>`,
+  bau(b, t) {
+    const tabs = document.createElement("div"); tabs.className = "tabs"; b.appendChild(tabs);
+    const f = flaeche(b, 900, 420, 360), c = f.ctx;
+    const leiste = document.createElement("div"); leiste.className = "leiste"; b.appendChild(leiste);
+    let modus = 0, w = 0, tt = 0, uPts = [], topf = 0, temp = 20, fahr = null, fx = -200, phiPts = [], ampel = "rot", ampelT = 0;
+    const steuer = [document.createElement("div"), document.createElement("div"), document.createElement("div")];
+    steuer.forEach(s => { s.className = "leiste"; s.style.margin = "0"; s.style.flex = "1"; leiste.appendChild(s); });
+    const rf = regler(steuer[0], "Fahrgeschwindigkeit", 0, 30, 1, 15, "km/h", 0);
+    auswahl(steuer[1], ["Topf aus Stahl", "Topf aus Glas"], 0, i => { topf = i; temp = 20; });
+    const herdAn = { an: true }; const hb = knopf(steuer[1], "Herd: AN", () => { herdAn.an = !herdAn.an; hb.textContent = "Herd: " + (herdAn.an ? "AN" : "AUS"); });
+    knopf(steuer[2], "🚗 Auto fährt vor", () => { fahr = "auto"; fx = -150; ampel = "rot"; });
+    knopf(steuer[2], "🚲 Fahrrad fährt vor", () => { fahr = "rad"; fx = -150; ampel = "rot"; });
+    auswahl(tabs, ["🚲 Fahrraddynamo", "🍳 Induktionsherd", "🚦 Ampelschleife"], 0, i => { modus = i; steuer.forEach((s, k) => s.style.display = k === i ? "flex" : "none"); uPts = []; phiPts = []; tt = 0; });
+    steuer.forEach((s, k) => s.style.display = k === 0 ? "flex" : "none");
+    raetselMC($("#r10", t), "Warum wird ein <b>Glastopf</b> auf dem Induktionsherd nicht warm?", ["Glas leitet keinen Strom – es entstehen keine Wirbelströme.", "Glas ist durchsichtig.", "Die Herdplatte ist zu kalt."], 0, "Ohne Strom im Topfboden keine Wärme.");
+    raetselMC($("#r10", t), "Ein Fahrrad wird von der Ampelschleife oft <b>nicht</b> erkannt. Warum?", ["Es hat zu wenig Metall – der Fluss ändert sich kaum.", "Es ist zu schnell.", "Fahrräder sind nicht magnetisch geladen."], 0, "Radfahrer müssen deshalb oft den Taster drücken.");
+    return {
+      tick(dt) {
+        tt += dt; f.begin();
+        if (modus === 0) {
+          const v = rf.v, fr = v / 30 * 4; w += fr * TAU * dt * 0.5; const U = 1.26 * (v / 15) * Math.sin(w * 2);
+          uPts.push([tt, U]); uPts = uPts.filter(p => p[0] > tt - 4);
+          // Rad
+          c.save(); c.translate(200, 230); c.strokeStyle = "#333"; c.lineWidth = 8; c.beginPath(); c.arc(0, 0, 130, 0, TAU); c.stroke(); c.lineWidth = 2;
+          for (let k = 0; k < 16; k++) { const a = w + k * TAU / 16; Z.linie(c, 0, 0, Math.cos(a) * 126, Math.sin(a) * 126, "#999", 1.5); } c.restore();
+          // Dynamo
+          Z.rr(c, 330, 70, 70, 120, 10, "#cfd8dc", "#555"); Z.rr(c, 350, 50, 30, 24, 4, "#555");
+          Z.text(c, "Dynamo", 365, 205, { g: 13, fett: 1 });
+          // Innenansicht
+          Z.rr(c, 440, 40, 200, 180, 12, "#fff", "#999"); Z.text(c, "Innen:", 470, 55, { g: 12, farbe: "#555" });
+          for (let k = 0; k < 2; k++) { c.save(); c.strokeStyle = "#b45f06"; c.lineWidth = 7; c.strokeRect(470 + k * 120, 90, 20, 90); c.restore(); }
+          c.save(); c.translate(540, 135); c.rotate(w * 2); Z.magnet(c, -55, -14, 110, 28, true); c.restore();
+          Z.lampe(c, 750, 110, 26, clamp(Math.abs(U) / 1.6, 0, 1));
+          Z.linie(c, 640, 110, 724, 110, "#333", 2);
+          diagramm(c, 470, 270, 390, 120, { ohneX: 1, x0: tt - 4, x1: tt, y0: -2.5, y1: 2.5, xs: 1, ys: 1, xl: "t", yl: "U in V", kurven: [{ pts: uPts, farbe: "#d95f02" }] });
+        } else if (modus === 1) {
+          const metall = topf === 0, an = herdAn.an;
+          if (an && metall) temp = Math.min(100, temp + dt * 9); else temp = Math.max(20, temp - dt * 3);
+          // Herd
+          Z.rr(c, 150, 300, 600, 30, 6, "#263238"); Z.text(c, "Glaskeramik", 450, 315, { g: 12, farbe: "#b0bec5" });
+          for (let k = 0; k < 6; k++) { c.save(); c.strokeStyle = "#b45f06"; c.lineWidth = 5; c.beginPath(); c.ellipse(450, 350, 40 + k * 22, 10 + k * 3, 0, 0, TAU); c.stroke(); c.restore(); }
+          Z.text(c, "Spule (Wechselstrom)", 450, 405, { g: 13, fett: 1 });
+          if (an) { const ph = Math.sin(tt * 12); c.save(); c.globalAlpha = 0.3 + 0.4 * Math.abs(ph); c.strokeStyle = "#1f5fa8"; c.lineWidth = 2; for (let k = -2; k <= 2; k++) { c.beginPath(); c.moveTo(450 + k * 55, 340); c.lineTo(450 + k * 55, 180); c.stroke(); Z.pfeil(c, 450 + k * 55, ph > 0 ? 210 : 190, 450 + k * 55, ph > 0 ? 180 : 220, "#1f5fa8", 2, 8); } c.restore(); }
+          // Topf
+          const col = metall ? `rgb(${Math.round(120 + temp)},${Math.round(130 - temp * .6)},${Math.round(140 - temp)})` : "rgba(180,220,255,.6)";
+          Z.rr(c, 290, 160, 320, 140, 10, col, metall ? "#455a64" : "#6ea8d6", 3);
+          Z.rr(c, 300, 175, 300, 110, 6, "rgba(120,180,255,.45)");
+          if (temp > 70) for (let k = 0; k < 10; k++) Z.kreis(c, 320 + ((k * 53 + tt * 30) % 280), 280 - ((tt * 60 + k * 37) % 100), 4, null, "#fff", 1.5);
+          if (an && metall) { c.save(); c.strokeStyle = "#f4b400"; c.lineWidth = 2.5; for (let k = 0; k < 3; k++) { c.beginPath(); c.ellipse(450, 296, 40 + k * 40, 5 + k, 0, tt * 6, tt * 6 + 5); c.stroke(); } c.restore(); Z.text(c, "Wirbelströme im Topfboden", 450, 140, { g: 14, fett: 1, farbe: "#b07a00" }); }
+          Z.text(c, `Wasser: ${fmt(temp, 0)} °C`, 760, 200, { g: 18, fett: 1, hg: "#fff" });
+          if (!metall) Z.text(c, "Glas leitet nicht → kein Strom", 450, 140, { g: 14, fett: 1, farbe: "#555" });
+        } else {
+          let dPhi = 0; const sch = 450;
+          if (fahr) { fx += 220 * dt; const ab = Math.abs(fx - sch); if (ab < 110) dPhi = (fahr === "auto" ? 60 : 2) * (1 - ab / 110); if (fx > 1050) fahr = null; }
+          const Phi = 100 + dPhi; phiPts.push([tt, Phi]); phiPts = phiPts.filter(p => p[0] > tt - 6);
+          if (fahr === "auto" && dPhi > 20 && ampel === "rot") { ampel = "grün"; ampelT = tt; }
+          if (ampel === "grün" && tt - ampelT > 4) ampel = "rot";
+          c.fillStyle = "#cfe8c4"; c.fillRect(0, 0, 900, 420); c.fillStyle = "#666"; c.fillRect(0, 140, 900, 110);
+          for (let x = 0; x < 900; x += 60) Z.linie(c, x, 195, x + 30, 195, "#fff", 3);
+          c.save(); c.strokeStyle = "#f4b400"; c.lineWidth = 3; c.setLineDash([6, 4]); c.strokeRect(sch - 60, 150, 120, 40); c.restore();
+          Z.text(c, "Schleife im Boden", sch, 128, { g: 13, fett: 1 });
+          Z.linie(c, 760, 140, 760, 50, "#333", 6); Z.rr(c, 740, 20, 40, 80, 8, "#222");
+          Z.kreis(c, 760, 42, 12, ampel === "rot" ? "#e53935" : "#4a1a1a"); Z.kreis(c, 760, 78, 12, ampel === "grün" ? "#43a047" : "#1a3a1a");
+          if (fahr) Z.text(c, fahr === "auto" ? "🚗" : "🚲", fx, 172, { g: fahr === "auto" ? 56 : 44 });
+          if (fahr === "rad" && fx > 500 && fx < 900) Z.text(c, "Nicht erkannt – Taster drücken!", 450, 270, { g: 15, fett: 1, farbe: "#c62828", hg: "#fff" });
+          diagramm(c, 90, 290, 760, 100, { ohneX: 1, x0: tt - 6, x1: tt, y0: 80, y1: 180, xs: 1, ys: 20, xl: "t", yl: "Φ in µWb", kurven: [{ pts: phiPts, farbe: "#1f5fa8" }] });
+        }
+      }
+    };
+  }
+});
+
+folie({
+  titel: "NFC: Energie ohne Batterie", zeit: 2,
+  text: `<p>Ein <b>NFC-Tag</b> (Sticker, Bankkarte, Schülerausweis) hat <b>keine Batterie</b>.</p>
+    <ul><li>Das Handy erzeugt mit seiner Spule ein schnell wechselndes Magnetfeld.</li><li>In der Spule des Tags ändert sich der Fluss → <b>Induktionsspannung</b>.</li><li>Ist sie groß genug, startet der Chip und sendet seine Daten.</li></ul>
+    <p class="tipp">Ziehen Sie das Handy näher an den Tag und kippen Sie den Tag.</p><div id="r11"></div>`,
+  bau(b, t) {
+    const f = flaeche(b, 900, 430, 330), c = f.ctx;
+    const leiste = document.createElement("div"); leiste.className = "leiste"; b.appendChild(leiste);
+    let hy = 90, zug = false, kipp = 0, tt = 0, daten = 0;
+    auswahl(leiste, ["Tag flach (0°)", "Tag schräg (45°)", "Tag senkrecht (90°)"], 0, i => kipp = [0, 45, 90][i]);
+    const ty = 330;
+    f.zeiger(p => { if (p.x > 200 && p.x < 520 && Math.abs(p.y - hy) < 60) zug = true; }, (p, a) => { if (a && zug) hy = clamp(p.y, 60, ty - 30); }, () => zug = false);
+    raetselMC($("#r11", t), "Woher bekommt der NFC-Chip seine Energie?", ["Durch Induktion: Das wechselnde Magnetfeld des Handys erzeugt Spannung in der Tag-Spule.", "Aus einer winzigen Batterie.", "Aus dem Licht des Handydisplays."], 0, "");
+    raetselMC($("#r11", t), "Der Tag steht <b>senkrecht</b> zum Handy. Warum klappt es nicht?", ["Die Feldlinien gehen nicht durch die Fläche: φ = 90°, also Φ = 0.", "Der Chip ist zu weit weg.", "Senkrecht ist der Tag ausgeschaltet."], 0, "Φ = B · A · cos 90° = 0.");
+    return {
+      tick(dt) {
+        tt += dt;
+        const d = (ty - 18 - hy) / 40; // cm
+        const U = 5.1 / Math.pow(1 + (d / 2) ** 2, 1.5) * Math.cos(kipp * Math.PI / 180);
+        const aktiv = U >= 1.0; if (aktiv) daten = (daten + dt) % 1.2;
+        f.begin();
+        c.fillStyle = "#f5efe6"; c.fillRect(0, ty + 10, 900, 100);
+        // Feldlinien vom Handy
+        c.save(); c.globalAlpha = .35 + .2 * Math.sin(tt * 20); c.strokeStyle = "#1f5fa8"; c.lineWidth = 2;
+        for (let k = 1; k <= 4; k++) { c.beginPath(); c.ellipse(360, hy + 14, 30 + k * 30, 20 + k * 38, 0, 0, Math.PI); c.stroke(); }
+        c.restore();
+        // Handy
+        Z.rr(c, 250, hy - 40, 220, 54, 14, "#263238"); Z.rr(c, 258, hy - 34, 204, 40, 8, aktiv ? "#c8e6c9" : "#90a4ae");
+        Z.text(c, aktiv ? "📱 Tag gelesen: „Hallo Q2!“" : "📱 suche NFC …", 360, hy - 14, { g: 14, fett: 1 });
+        Z.text(c, "⇕ ziehen", 520, hy - 14, { g: 13, farbe: "#555" });
+        // Tag
+        c.save(); c.translate(360, ty); const sx = Math.cos(kipp * Math.PI / 180);
+        c.scale(sx < 0.05 ? 0.05 : sx, 1);
+        if (kipp === 90) { c.restore(); Z.rr(c, 355, ty - 70, 10, 80, 3, "#fff", "#555"); }
+        else { Z.rr(c, -80, -10, 160, 20, 4, "#fff", "#555"); c.save(); c.strokeStyle = "#b45f06"; c.lineWidth = 2; for (let k = 0; k < 3; k++) c.strokeRect(-70 + k * 6, -6 + k * 1.2, 140 - k * 12, 12 - k * 2.4); c.restore(); Z.rr(c, -8, -5, 16, 10, 2, aktiv ? "#43a047" : "#333"); c.restore(); }
+        if (kipp === 45) Z.text(c, "(schräg)", 360, ty + 30, { g: 12, farbe: "#555" });
+        Z.text(c, `Abstand: ${fmt(Math.max(0, d), 1)} cm`, 150, ty - 20, { g: 15, fett: 1, hg: "#fff" });
+        if (aktiv) { Z.pfeil(c, 330, ty - 24 - daten * 60, 330, ty - 84 - daten * 60, "#43a047", 3, 10); }
+        // Anzeige
+        Z.rr(c, 640, 30, 220, 390, 12, "#fff", "#c9d6e6");
+        Z.text(c, "Spannung an der", 750, 66, { g: 14 }); Z.text(c, "Tag-Spule", 750, 84, { g: 14 });
+        const h = 220, hv = clamp(U / 5.1, 0, 1) * h;
+        Z.rr(c, 720, 110, 60, h, 6, "#eceff1", "#999"); Z.rr(c, 720, 110 + h - hv, 60, hv, 6, aktiv ? "#43a047" : "#ef6c00");
+        const gy = 110 + h - 1.0 / 5.1 * h; Z.linie(c, 705, gy, 795, gy, "#c62828", 2, [5, 3]); Z.text(c, "1.0 V nötig", 800, gy, { g: 12, a: "left", farbe: "#c62828" });
+        Z.text(c, `${fmt(U, 2)} V`, 750, 362, { g: 18, fett: 1 });
+        Z.text(c, aktiv ? "Chip aktiv ✓" : "Chip aus", 750, 394, { g: 15, fett: 1, farbe: aktiv ? "#1e8e3e" : "#c62828" });
+      }
+    };
+  }
+});
+
+kapitel("Lenzsche Regel", "💍");
+folie({
+  titel: "Der Thomsonsche Ringversuch", zeit: 2,
+  text: `<p>Ein Metallring liegt auf einer Spule mit Eisenkern. Beim <b>Einschalten</b> springt der Ring hoch!</p>
+    <div class="merke"><b>Lenzsche Regel:</b> Der Induktionsstrom ist so gerichtet, dass er seiner Ursache <b>entgegenwirkt</b>.</div>
+    <p>Der Ring wird selbst zum Magneten: gleiche Pole gegenüber → <b>Abstoßung</b>.</p>
+    <p class="tipp">Probieren Sie verschiedene Ringe, Gleich- und Wechselspannung.</p><div id="r12"></div>`,
+  bau(b, t) {
+    const f = flaeche(b, 900, 460, 330), c = f.ctx;
+    const leiste = document.createElement("div"); leiste.className = "leiste"; b.appendChild(leiste);
+    let ring = 0, wechsel = false, an = false, h = 0, v = 0, puls = 0, tt = 0;
+    const RINGE = [{ n: "Aluminium", f: "#cfd8dc", dc: 14.8, ac: 9.8, kick: 52 }, { n: "Kupfer", f: "#d9822b", dc: 10.0, ac: 7.9, kick: 35 }, { n: "Alu, geschlitzt", f: "#cfd8dc", dc: 0, ac: 0, kick: 0, schlitz: true }, { n: "Kunststoff", f: "#ffffff", dc: 0, ac: 0, kick: 0 }];
+    auswahl(leiste, RINGE.map(r => r.n), 0, i => { ring = i; an = false; sb.textContent = "Einschalten"; h = 0; v = 0; });
+    auswahl(leiste, ["Gleichspannung", "Wechselspannung"], 0, i => { wechsel = i === 1; an = false; sb.textContent = "Einschalten"; h = 0; v = 0; });
+    const sb = knopf(leiste, "Einschalten", () => {
+      an = !an; sb.textContent = an ? "Ausschalten" : "Einschalten"; const R = RINGE[ring];
+      if (an) { const hh = wechsel ? R.kick : R.dc; if (hh > 0) { v = Math.sqrt(2 * 981 * hh); puls = 1; } }
+    }, "primaer");
+    raetselMC($("#r12", t), "Warum bleibt der <b>geschlitzte</b> Ring liegen?", ["Im geschlitzten Ring kann kein Strom im Kreis fließen.", "Er ist zu schwer.", "Aluminium ist nicht magnetisch."], 0, "Kein Ringstrom → kein Magnetfeld → keine Abstoßung.");
+    return {
+      taste(e) { if (e.key === "e" || e.key === "E") { sb.click(); return true; } return false; },
+      tick(dt) {
+        tt += dt; const R = RINGE[ring]; puls = Math.max(0, puls - dt * 2);
+        // Ring-Höhe h in cm
+        const schwebt = an && wechsel && R.ac > 0;
+        if (h > 0 || v > 0 || schwebt) {
+          let a = -981;
+          if (an && wechsel && R.ac > 0) a = 981 * 0.15 * (R.ac - h) - v * 4;
+          v += a * dt; h += v * dt; if (h <= 0) { h = 0; v = Math.max(0, v); }
+        }
+        f.begin();
+        const by = 410, px = 4; // 1 cm = 4 px
+        c.fillStyle = "#e8e2d6"; c.fillRect(0, by + 20, 900, 40);
+        // Spule und Kern
+        Z.rr(c, 300, by - 110, 160, 130, 8, "#b45f06", "#7a3d00"); for (let k = 0; k < 9; k++) Z.linie(c, 300, by - 100 + k * 13, 460, by - 104 + k * 13, "#8a4a05", 2);
+        Z.rr(c, 362, 60, 36, by - 50, 4, "#9ea7ad", "#6b7378");
+        const ind = an && (wechsel || puls > 0);
+        if (an) { const pol = wechsel ? Math.sin(tt * 8) > 0 : true; Z.text(c, pol ? "N" : "S", 285, by - 92, { g: 22, fett: 1, farbe: pol ? "#d32f2f" : "#2e7d32" }); }
+        // Feldlinien
+        if (an) { c.save(); c.globalAlpha = .3; c.strokeStyle = "#1f5fa8"; c.lineWidth = 2; for (let k = 1; k <= 3; k++) { c.beginPath(); c.ellipse(380, by - 100, 40 + k * 40, 170 + k * 30, 0, Math.PI, TAU); c.stroke(); } c.restore(); }
+        // Ring
+        const ry = by - 118 - h * px;
+        c.save(); c.lineWidth = 12; c.strokeStyle = R.f; c.beginPath(); c.ellipse(380, ry, 52, 13, 0, R.schlitz ? 0.25 : 0, R.schlitz ? TAU - 0.05 : TAU); c.stroke();
+        c.lineWidth = 1.5; c.strokeStyle = "#555"; c.beginPath(); c.ellipse(380, ry, 58, 18, 0, 0, TAU); c.stroke(); c.restore();
+        if (ind && R.kick > 0 && (h > 0.5 || puls > 0)) { Z.text(c, "S", 460, ry - 14, { g: 16, fett: 1, farbe: "#2e7d32" }); Z.text(c, "N", 460, ry + 16, { g: 16, fett: 1, farbe: "#d32f2f" }); Z.text(c, "Ring unten N, Spule oben N: Abstoßung!", 150, 100, { g: 14, fett: 1, farbe: "#c62828", hg: "#fff" }); }
+        // Skala
+        for (let cm = 0; cm <= 70; cm += 10) { const y = by - 118 - cm * px; Z.linie(c, 560, y, 575, y, "#555", 1.5); Z.text(c, cm + " cm", 600, y, { g: 12, a: "left" }); }
+        Z.linie(c, 568, by - 118, 568, by - 118 - 70 * px, "#555", 1.5);
+        Z.text(c, `Höhe: ${fmt(h, 1)} cm`, 760, 40, { g: 16, fett: 1, hg: "#eef4fb" });
+        Z.text(c, R.n + " · " + (wechsel ? "Wechselspannung" : "Gleichspannung"), 150, 40, { g: 14, fett: 1 });
+        if (an && wechsel && R.ac > 0 && Math.abs(v) < 20 && h > 2) Z.text(c, "Der Ring schwebt!", 150, 70, { g: 15, fett: 1, farbe: "#1e8e3e" });
+        if (an && R.kick === 0) Z.text(c, "Der Ring bleibt liegen.", 150, 70, { g: 15, fett: 1, farbe: "#c62828" });
+      }
+    };
+  }
+});
+
+folie({
+  titel: "Wirbelströme: Magnet im Kupferrohr", zeit: 2,
+  text: `<p>Ein starker Magnet fällt durch zwei Rohre: eins aus <b>Kunststoff</b>, eins aus <b>Kupfer</b>.</p>
+    <p>Erst tippen, dann ausprobieren!</p><div id="r13"></div>
+    <div class="merke">Im Kupferrohr entstehen <b>Wirbelströme</b>. Ihr Magnetfeld bremst den Magneten (Lenzsche Regel).<br>Anwendung: <b>Wirbelstrombremse</b> in Zügen und Achterbahnen – bremst ohne Verschleiß.</div>`,
+  bau(b, t) {
+    const f = flaeche(b, 900, 460, 330), c = f.ctx;
+    const leiste = document.createElement("div"); leiste.className = "leiste"; b.appendChild(leiste);
+    let y1 = 0, y2 = 0, v1 = 0, v2 = 0, laeuft = false, zeit = 0, t1 = null, t2 = null;
+    knopf(leiste, "▶ Beide Magnete fallen lassen", () => { y1 = y2 = v1 = v2 = 0; laeuft = true; zeit = 0; t1 = t2 = null; }, "primaer");
+    raetselMC($("#r13", t), "Welcher Magnet ist zuerst unten?", ["der im Kunststoffrohr", "der im Kupferrohr", "beide gleichzeitig"], 0, "Im Kupferrohr bremsen die Wirbelströme: Er braucht viel länger.");
+    const L = 1.0; // m
+    return {
+      tick(dt) {
+        if (laeuft) {
+          zeit += dt;
+          if (y1 < L) { v1 += 9.81 * dt; y1 = Math.min(L, y1 + v1 * dt); if (y1 >= L && t1 === null) t1 = zeit; }
+          if (y2 < L) { v2 += (9.81 - v2 * 40) * dt; y2 = Math.min(L, y2 + v2 * dt); if (y2 >= L && t2 === null) t2 = zeit; }
+          if (y1 >= L && y2 >= L) laeuft = false;
+        }
+        f.begin();
+        const top = 50, hpx = 340;
+        [[250, "Kunststoff", "rgba(200,220,255,.5)", y1, t1], [600, "Kupfer", "rgba(217,130,43,.55)", y2, t2]].forEach(([x, n, col, y, tz], i) => {
+          Z.rr(c, x - 40, top, 80, hpx + 20, 6, col, i ? "#8a4a05" : "#7a9cc6", 2);
+          Z.text(c, n, x, top - 18, { g: 16, fett: 1 });
+          const my = top + 4 + y / L * hpx;
+          Z.magnet(c, x - 16, my, 32, 18, true, false);
+          if (i === 1 && laeuft && y < L) { c.save(); c.strokeStyle = "#f4b400"; c.lineWidth = 2.5; for (const dy of [-14, 30]) { c.beginPath(); c.ellipse(x, my + dy, 42, 8, 0, 0, TAU); c.stroke(); } c.restore(); Z.text(c, "Wirbelströme", x + 110, my + 10, { g: 13, fett: 1, farbe: "#b07a00" }); }
+          Z.text(c, tz !== null ? `unten nach ${fmt(tz, 2)} s` : (laeuft ? `${fmt(zeit, 2)} s` : ""), x, top + hpx + 50, { g: 15, fett: 1, hg: "#fff" });
+        });
+      }
+    };
+  }
+});
+
+/* ===================== TEIL 3: Generator, Transformator, Kondensator ===================== */
+kapitel("Generator", "⚙️");
+
+folie({
+  titel: "Der Generator: Drehen erzeugt Wechselspannung", zeit: 3,
+  text: `<p>Eine Spule dreht sich zwischen <b>Nordpol</b> (rot) und <b>Südpol</b> (grün). Dabei ändert sich der Fluss ständig:</p>
+    <div class="formel"><i>Φ</i> = <i>B</i> · <i>A</i> · cos <i>φ</i></div>
+    <p>→ Es entsteht eine <b>Wechselspannung</b> mit dem Scheitelwert</p>
+    <div class="formel"><i>Û</i> = <i>N</i> · <i>B</i> · <i>A</i> · <i>ω</i>, &nbsp; <i>ω</i> = 2π<i>f</i></div>
+    <p class="tipp">Schneller drehen, mehr Windungen, stärkerer Magnet → höhere Spannung.</p><div id="r14"></div>`,
+  bau(b, t) {
+    const f = flaeche(b, 900, 440, 380), c = f.ctx;
+    const leiste = document.createElement("div"); leiste.className = "leiste"; b.appendChild(leiste);
+    let w = 0, tt = 0, laeuft = true, phiPts = [], uPts = [], ziel = null;
+    const rf = regler(leiste, "Drehfrequenz <i>f</i>", 0.25, 4, 0.25, 1, "Hz", 2);
+    const rn = regler(leiste, "Windungen <i>N</i>", 200, 2000, 100, 1000, "", 0);
+    const rb = regler(leiste, "Magnetfeld <i>B</i>", 0.05, 0.5, 0.05, 0.2, "T", 2);
+    const l2 = document.createElement("div"); l2.className = "leiste"; b.appendChild(l2);
+    const pb = knopf(l2, "⏸ Pause", () => { laeuft = !laeuft; ziel = null; pb.textContent = laeuft ? "⏸ Pause" : "▶ Weiter"; });
+    knopf(l2, "↻ 45° weiterdrehen", () => { laeuft = false; pb.textContent = "▶ Weiter"; ziel = (Math.round(w / (Math.PI / 4)) + 1) * Math.PI / 4; });
+    raetselMC($("#r14", t), "In welcher Stellung ist die Induktionsspannung <b>am größten</b>?", ["Wenn die Spule parallel zu den Feldlinien steht (Φ = 0, aber Φ ändert sich am schnellsten).", "Wenn die meisten Feldlinien durch die Spule gehen.", "Die Spannung ist immer gleich groß."], 0, "U hängt von der Änderung Φ′ ab, nicht von Φ selbst.");
+    raetselZahl($("#r14", t), "Das Diagramm einer Wechselspannung wiederholt sich alle <i>T</i> = 0.5 s. Wie groß ist <i>f</i>?", 2, 0.01, "Hz", "f = 1 : T = 1 : 0.5 s = 2 Hz.");
+    return {
+      tick(dt) {
+        const fr = rf.v, N = rn.v, B = rb.v, A = 10e-4, om = TAU * fr, alt = w;
+        if (laeuft) w += om * dt; else if (ziel !== null) { w = Math.min(ziel, w + om * dt); if (w >= ziel) ziel = null; }
+        const dw = w - alt; tt += dt;
+        const Phi = B * A * Math.cos(w), U = dw > 0 || laeuft ? N * B * A * om * Math.sin(w) : 0;
+        if (laeuft || ziel !== null) { phiPts.push([tt, Phi * 1e3]); uPts.push([tt, U]); }
+        phiPts = phiPts.filter(p => p[0] > tt - 4); uPts = uPts.filter(p => p[0] > tt - 4);
+        f.begin();
+        // Pole
+        const cx = 200, cy = 180;
+        Z.rr(c, 20, 90, 70, 180, 6, "#d32f2f"); Z.text(c, "N", 55, 180, { g: 30, fett: 1, farbe: "#fff" });
+        Z.rr(c, 310, 90, 70, 180, 6, "#2e7d32"); Z.text(c, "S", 345, 180, { g: 30, fett: 1, farbe: "#fff" });
+        c.save(); c.globalAlpha = .35; for (let k = 0; k < 6; k++) Z.pfeil(c, 92, 110 + k * 28, 306, 110 + k * 28, "#1f5fa8", 1.6, 8); c.restore();
+        // Spule (dreht um senkrechte Achse): Breite ∝ |sin w| bei Blick von vorn
+        const bw = 90 * Math.abs(Math.sin(w)) + 4;
+        c.save(); c.strokeStyle = Math.sin(w) >= 0 ? "#b45f06" : "#8a4a05"; c.lineWidth = 8; c.strokeRect(cx - bw, cy - 70, 2 * bw, 140); c.restore();
+        Z.linie(c, cx, cy - 100, cx, cy + 120, "#555", 3);
+        // Schleifringe + Lampe
+        Z.rr(c, cx - 14, cy + 110, 28, 10, 3, "#c9a227"); Z.rr(c, cx - 14, cy + 126, 28, 10, 3, "#c9a227");
+        Z.linie(c, cx + 14, cy + 115, 280, cy + 115, "#333", 2); Z.linie(c, cx + 14, cy + 131, 280, cy + 131, "#333", 2);
+        Z.lampe(c, 300, cy + 123, 16, clamp(Math.abs(U) / 2, 0, 1));
+        Z.text(c, `Û = ${N} · ${fmt(B, 2)} T · 0.001 m² · 2π · ${fmt(fr, 2)} Hz = ${fmt(N * B * A * om, 2)} V`, 200, 26, { g: 13, fett: 1, hg: "#eef4fb" });
+        // Draufsicht
+        c.save(); c.translate(200, 360); Z.kreis(c, 0, 0, 44, "#fafafa", "#ccc", 1);
+        Z.linie(c, -40 * Math.sin(w), -40 * Math.cos(w), 40 * Math.sin(w), 40 * Math.cos(w), "#b45f06", 6);
+        Z.pfeil(c, 0, 0, 52 * Math.cos(w), -52 * Math.sin(w), "#7b3fa0", 3, 9); c.restore();
+        Z.text(c, "von oben:", 110, 360, { g: 12, farbe: "#555" }); Z.text(c, `φ = ${fmt(((w * 180 / Math.PI) % 360 + 360) % 360, 0)}°`, 290, 360, { g: 14, fett: 1 });
+        Z.text(c, "A", 270, 330, { g: 13, farbe: "#7b3fa0", fett: 1 }); Z.pfeil(c, 264, 319, 278, 319, "#7b3fa0", 1.2, 4);
+        // Diagramme
+        diagramm(c, 470, 40, 390, 150, { ohneX: 1, x0: tt - 4, x1: tt, y0: -1, y1: 1, xs: 1, ys: 0.5, xl: "t", yl: "Φ in mWb", kurven: [{ pts: phiPts, farbe: "#1f5fa8" }] });
+        const um = Math.max(2, Math.ceil(N * B * A * TAU * 4 / 5) * 5);
+        diagramm(c, 470, 250, 390, 150, { ohneX: 1, x0: tt - 4, x1: tt, y0: -um, y1: um, xl: "t", yl: "Uᵢ in V", kurven: [{ pts: uPts, farbe: "#d95f02" }] });
+      }
+    };
+  }
+});
+
+folie({
+  titel: "Spiel: Kurbel-Dynamo", zeit: 2,
+  text: `<p>Sie kurbeln an einem Generator. Je schneller Sie kurbeln, desto größer die Frequenz <i>f</i> – und desto größer die Spannung <i>Û</i>.</p>
+    <ul><li>Tippen Sie schnell auf <b>Kurbeln</b> (oder Leertaste).</li><li>Halten Sie die Spannung im <b>grünen Bereich</b>.</li><li>Über 9 V brennt die Lampe durch!</li></ul>
+    <div class="merke"><i>Û</i> ist proportional zu <i>f</i>: doppelt so schnell → doppelte Spannung.</div>`,
+  bau(b) {
+    const hud = document.createElement("div"); hud.className = "hud"; b.appendChild(hud);
+    const f = flaeche(b, 900, 400, 380), c = f.ctx;
+    const leiste = document.createElement("div"); leiste.className = "leiste"; b.appendChild(leiste);
+    const kb = knopf(leiste, "🔄 KURBELN", () => kurbel(), "primaer"); kb.style.cssText += "font-size:1.5em;flex:1;min-height:70px";
+    let fr = 0, w = 0, zeit = 0, pkt = 0, zielU = 4, wechselT = 0, kaputt = 0, uPts = [], tt = 0;
+    function kurbel() { if (sp.laeuft && kaputt <= 0) fr += 0.6; }
+    const sp = spielRahmen(b, "dynamo", "🔄 Kurbel-Dynamo", "40 Sekunden: Halten Sie die Spannung im grünen Bereich. Pro Sekunde im Ziel gibt es 10 Punkte. Das Ziel ändert sich immer wieder!", () => { fr = 0; zeit = 40; pkt = 0; zielU = 4; wechselT = 7; kaputt = 0; sp.laeuft = true; });
+    return {
+      taste(e) { if (e.key === " ") { if (!e.repeat) kurbel(); return true; } return false; },
+      tick(dt) {
+        tt += dt;
+        fr = Math.max(0, fr - 0.35 * fr * dt - 0.05 * dt);
+        const U = 1.26 * fr;
+        if (sp.laeuft) {
+          zeit -= dt; wechselT -= dt;
+          if (wechselT <= 0) { zielU = wahl([2, 3, 4, 5, 6, 7].filter(x => x !== zielU)); wechselT = 7; blitz(b, `Neues Ziel: ${zielU} V`, "info"); }
+          if (kaputt > 0) kaputt -= dt; else if (U > 9) { kaputt = 2; fr = 0; pkt = Math.max(0, pkt - 20); blitz(b, "💥 Lampe durchgebrannt! −20", "schlecht"); }
+          if (Math.abs(U - zielU) <= 0.6 && kaputt <= 0) pkt += 10 * dt;
+          if (zeit <= 0) { zeit = 0; sp.ende(pkt, "Gut gekurbelt!"); }
+        }
+        w += TAU * fr * dt; uPts.push([tt, U * Math.sin(w)]); uPts = uPts.filter(p => p[0] > tt - 3);
+        f.begin();
+        // Kurbel
+        c.save(); c.translate(150, 180); Z.kreis(c, 0, 0, 60, "#cfd8dc", "#555", 3); Z.linie(c, 0, 0, 80 * Math.cos(w), 80 * Math.sin(w), "#555", 8); Z.kreis(c, 80 * Math.cos(w), 80 * Math.sin(w), 12, "#c62828"); c.restore();
+        Z.text(c, `f = ${fmt(fr, 1)} Hz`, 150, 300, { g: 17, fett: 1 });
+        Z.lampe(c, 340, 120, 30, kaputt > 0 ? 0 : clamp(U / 7, 0, 1));
+        if (kaputt > 0) Z.text(c, "💥", 340, 120, { g: 40 });
+        // Spannungsbalken
+        const bx = 440, by = 40, bh = 300, max = 10;
+        Z.rr(c, bx, by, 60, bh, 6, "#eceff1", "#999");
+        const yv = u => by + bh - u / max * bh;
+        c.fillStyle = "rgba(30,142,62,.35)"; c.fillRect(bx, yv(zielU + 0.6), 60, yv(zielU - 0.6) - yv(zielU + 0.6));
+        c.fillStyle = "rgba(198,40,40,.25)"; c.fillRect(bx, by, 60, yv(9) - by);
+        Z.rr(c, bx + 18, yv(Math.min(U, max)), 24, by + bh - yv(Math.min(U, max)), 4, "#d95f02");
+        for (let u = 0; u <= 10; u += 2) Z.text(c, u + " V", bx - 8, yv(u), { g: 12, a: "right" });
+        Z.text(c, `Û = ${fmt(U, 1)} V`, bx + 30, by + bh + 22, { g: 16, fett: 1 });
+        Z.text(c, `Ziel: ${zielU} V`, bx + 30, by - 14, { g: 15, fett: 1, farbe: "#1e8e3e" });
+        diagramm(c, 560, 60, 300, 260, { ohneX: 1, x0: tt - 3, x1: tt, y0: -10, y1: 10, xs: 1, ys: 2, xl: "t", yl: "U in V", kurven: [{ pts: uPts, farbe: "#d95f02", b: 2 }] });
+        hud.innerHTML = `<span>⏱ ${fmt(Math.max(0, zeit), 0)} s</span><span>Punkte: ${Math.round(pkt)}</span>`;
+      }
+    };
+  }
+});
+
+kapitel("Transformator", "🔌");
+folie({
+  titel: "Der Transformator", zeit: 3,
+  text: `<p>Zwei Spulen auf einem gemeinsamen <b>Eisenkern</b>:</p>
+    <ol><li>Wechselspannung an der Primärspule (<i>N</i><sub>p</sub>)</li><li>→ wechselndes Magnetfeld</li><li>→ Eisenkern leitet den Fluss zur Sekundärspule</li><li>→ dort Induktion: <i>U</i><sub>s</sub></li></ol>
+    <div class="formel"><i>U</i><sub>s</sub> : <i>U</i><sub>p</sub> = <i>N</i><sub>s</sub> : <i>N</i><sub>p</sub></div>
+    <p class="tipp">Testen Sie auch Gleichspannung und den Trafo ohne Eisenkern!</p><div id="r15"></div>`,
+  bau(b, t) {
+    const f = flaeche(b, 900, 430, 380), c = f.ctx;
+    const leiste = document.createElement("div"); leiste.className = "leiste"; b.appendChild(leiste);
+    let wechsel = true, kern = 0, tt = 0, pPts = [], sPts = [];
+    const ru = regler(leiste, "<i>U</i><sub>p</sub>", 0, 12, 0.5, 5, "V", 1);
+    const rp = regler(leiste, "<i>N</i><sub>p</sub>", 50, 2000, 50, 500, "", 0);
+    const rs = regler(leiste, "<i>N</i><sub>s</sub>", 50, 2000, 50, 500, "", 0);
+    const l2 = document.createElement("div"); l2.className = "leiste"; b.appendChild(l2);
+    auswahl(l2, ["~ Wechselspannung", "= Gleichspannung"], 0, i => wechsel = i === 0);
+    auswahl(l2, ["Eisenkern geschlossen", "ohne Joch", "kein Kern"], 0, i => kern = i);
+    raetselZahl($("#r15", t), "Modelleisenbahn: <i>U</i><sub>p</sub> = 230 V, <i>N</i><sub>p</sub> = 1150, <i>N</i><sub>s</sub> = 60. Wie groß ist <i>U</i><sub>s</sub>?", 12, 0.05, "V", "U_s = 230 V · 60 : 1150 = 12 V.");
+    raetselMC($("#r15", t), "Warum funktioniert ein Trafo <b>nicht</b> mit Gleichspannung?", ["Das Magnetfeld ändert sich nicht – also keine Induktion.", "Gleichspannung ist zu schwach.", "Der Eisenkern blockiert Gleichstrom."], 0, "");
+    return {
+      tick(dt) {
+        tt += dt;
+        const Up = ru.v, Np = rp.v, Ns = rs.v, fak = [1, 0.3, 0.05][kern];
+        const Us = wechsel ? Up * Ns / Np * fak : 0;
+        const up = wechsel ? Up * Math.sin(tt * 6) : Up, us = wechsel ? -Us * Math.sin(tt * 6) : 0;
+        pPts.push([tt, up]); sPts.push([tt, us]); pPts = pPts.filter(p => p[0] > tt - 3); sPts = sPts.filter(p => p[0] > tt - 3);
+        f.begin();
+        // Kern
+        const kx = 140, ky = 50, kw = 300, kh = 220, d = 34;
+        if (kern < 2) { c.fillStyle = "#9ea7ad"; c.fillRect(kx, ky + (kern === 1 ? d : 0), d, kh - (kern === 1 ? d : 0)); c.fillRect(kx + kw - d, ky + (kern === 1 ? d : 0), d, kh - (kern === 1 ? d : 0)); c.fillRect(kx, ky + kh - d, kw, d); if (kern === 0) c.fillRect(kx, ky, kw, d); }
+        // Fluss im Kern
+        if (wechsel && Up > 0 && kern < 2) { c.save(); c.globalAlpha = .5 * Math.abs(Math.sin(tt * 6)); c.strokeStyle = "#1f5fa8"; c.lineWidth = 3; c.setLineDash([10, 8]); c.lineDashOffset = -tt * 60 * Math.sign(Math.cos(tt * 6)); c.strokeRect(kx + d / 2, ky + d / 2, kw - d, kh - d); c.restore(); }
+        // Spulen
+        const spule = (x, n, farbe) => { const k = clamp(Math.round(n / 100), 1, 20); for (let i = 0; i < k; i++) { const y = ky + 50 + i * (130 / k); c.save(); c.strokeStyle = farbe; c.lineWidth = 4; c.beginPath(); c.ellipse(x, y, 30, 6, 0, 0, TAU); c.stroke(); c.restore(); } };
+        spule(kx + d / 2, Np, "#b45f06"); spule(kx + kw - d / 2, Ns, "#d95f02");
+        Z.text(c, `Nₚ = ${Np}`, kx + d / 2, ky + kh + 20, { g: 14, fett: 1 }); Z.text(c, `Nₛ = ${Ns}`, kx + kw - d / 2, ky + kh + 20, { g: 14, fett: 1 });
+        // Netzgerät + Lampe
+        Z.rr(c, 20, 120, 70, 70, 8, "#cfd8dc", "#607d8b"); Z.text(c, wechsel ? "~" : "=", 55, 142, { g: 22, fett: 1 }); Z.text(c, fmt(Up, 1) + " V", 55, 172, { g: 13, fett: 1 });
+        Z.linie(c, 90, 140, kx - 14, 140, "#333", 2); Z.linie(c, 90, 170, kx - 14, 170, "#333", 2);
+        Z.linie(c, kx + kw + 14, 140, 520, 140, "#333", 2); Z.linie(c, kx + kw + 14, 170, 520, 170, "#333", 2);
+        Z.lampe(c, 520, 155, 20, clamp(Us / 6, 0, 1));
+        Z.text(c, `Uₛ = ${fmt(Us, 2)} V`, 520, 205, { g: 16, fett: 1, hg: "#fff3e0" });
+        if (!wechsel) Z.text(c, "Gleichspannung: Fluss ändert sich nicht → Uₛ = 0", 300, 20, { g: 14, fett: 1, farbe: "#c62828" });
+        else Z.text(c, `Uₛ = ${fmt(Up, 1)} V · ${Ns} : ${Np}${kern ? " (Kern unvollständig: viel weniger!)" : ""} = ${fmt(Us, 2)} V`, 300, 20, { g: 14, fett: 1, hg: "#eef4fb" });
+        diagramm(c, 620, 60, 240, 300, { ohneX: 1, x0: tt - 3, x1: tt, y0: -12, y1: 12, xs: 1, ys: 4, xl: "t", yl: "U in V", kurven: [{ pts: pPts, farbe: "#1f5fa8" }, { pts: sPts, farbe: "#d95f02" }] });
+        Z.text(c, "Uₚ", 640, 390, { g: 14, fett: 1, farbe: "#1f5fa8" }); Z.text(c, "Uₛ", 690, 390, { g: 14, fett: 1, farbe: "#d95f02" });
+      }
+    };
+  }
+});
+
+folie({
+  titel: "Spiel: Trafo-Baumeister", zeit: 2,
+  text: `<p>Jedes Gerät braucht die richtige Spannung. Bauen Sie den passenden Trafo!</p>
+    <div class="formel"><i>N</i><sub>s</sub> = <i>N</i><sub>p</sub> · <i>U</i><sub>s</sub> : <i>U</i><sub>p</sub></div>
+    <p>Beispiel: 230 V → 12 V mit <i>N</i><sub>p</sub> = 1150:<br><i>N</i><sub>s</sub> = 1150 · 12 : 230 = 60</p>
+    <p class="tipp">Ein Taschenrechner ist erlaubt.</p>`,
+  bau(b) {
+    const T = [[230, 1150, "🚂 Modelleisenbahn", 12], [230, 2300, "📱 Handy-Ladegerät", 5], [230, 1150, "🔔 Türklingel", 8], [230, 2300, "💡 Halogenlampe", 12], [230, 460, "💻 Laptop-Netzteil", 20],
+    [10, 500, "💡 kleine Glühlampe", 5], [10, 500, "⚙️ Spielzeugmotor", 16], [12, 60, "🏠 Haushaltsgerät", 230], [6, 200, "🔊 Lautsprecher", 24], [230, 920, "🚗 Spielzeugauto-Lader", 6]];
+    const hud = document.createElement("div"); hud.className = "hud"; b.appendChild(hud);
+    const feld = document.createElement("div"); feld.style.cssText = "min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6em;padding:1em;border-radius:10px;background:#fbfdff;border:1px solid var(--rand);text-align:center";
+    b.appendChild(feld);
+    feld.innerHTML = `<div id="tG" style="font-size:1.6em;font-weight:700"></div><div id="tD" style="font-size:1.15em"></div>
+      <div style="font-size:2.4em;font-weight:800;color:var(--orange)" id="tN"></div>
+      <div id="tK" style="display:flex;gap:.4em;flex-wrap:wrap;justify-content:center"></div>
+      <button class="primaer" id="tOk" style="font-size:1.2em">🔧 Trafo einbauen</button>`;
+    let runden = [], nr = 0, Ns = 100, pkt = 0, rz = 0;
+    [-100, -10, -1, 1, 10, 100].forEach(d => { const bt = knopf($("#tK", b), (d > 0 ? "+" : "−") + Math.abs(d), () => { Ns = clamp(Ns + d, 1, 5000); zeige(); }); bt.style.minWidth = "64px"; bt.style.fontSize = "1.1em"; });
+    const sp = spielRahmen(b, "trafo", "🔌 Trafo-Baumeister", "5 Geräte, 5 Trafos. Stellen Sie die richtige Windungszahl der Sekundärspule ein. Genau richtig: 100 Punkte plus Zeitbonus.", () => { runden = mischen(T).slice(0, 5); nr = 0; pkt = 0; Ns = 100; rz = 0; sp.laeuft = true; zeige(); });
+    function zeige() {
+      const r = runden[nr]; if (!r) return;
+      $("#tG", b).textContent = r[2] + " braucht " + r[3] + " V";
+      $("#tD", b).innerHTML = `Steckdose/Netzgerät: <i>U</i><sub>p</sub> = ${r[0]} V &nbsp;·&nbsp; Primärspule: <i>N</i><sub>p</sub> = ${r[1]}`;
+      $("#tN", b).innerHTML = `<i>N</i><sub>s</sub> = ${Ns}`;
+    }
+    $("#tOk", b).onclick = () => {
+      if (!sp.laeuft) return;
+      const r = runden[nr], soll = r[1] * r[3] / r[0], us = r[0] * Ns / r[1];
+      if (Ns === soll) { const p = 100 + Math.max(0, Math.round(50 - 3 * rz)); pkt += p; blitz(b, `✅ Perfekt! ${fmt(us, 1)} V · +${p}`, "gut"); }
+      else if (Math.abs(us - r[3]) / r[3] <= 0.1) { pkt += 40; blitz(b, `🙂 Fast: ${fmt(us, 1)} V (richtig: Nₛ = ${soll}) · +40`, "info"); }
+      else blitz(b, `❌ ${fmt(us, 1)} V! Richtig: Nₛ = ${r[1]} · ${r[3]} : ${r[0]} = ${soll}`, "schlecht");
+      nr++; rz = 0;
+      if (nr >= runden.length) { setTimeout(() => sp.ende(pkt, ""), 1400); sp.laeuft = false; } else zeige();
+    };
+    return { tick(dt) { if (sp.laeuft) rz += dt; hud.innerHTML = `<span>Gerät ${Math.min(nr + 1, 5)} / 5</span><span>Punkte: ${pkt}</span><span>⏱ ${fmt(rz, 0)} s</span>`; } };
+  }
+});
+
+kapitel("Kondensator", "🔋");
+folie({
+  titel: "Kondensator: Laden und Entladen", zeit: 3,
+  text: `<p>Ein <b>Kondensator</b> speichert elektrische Ladung – wie beim Fahrradrücklicht, das an der Ampel weiterleuchtet.</p>
+    <div class="formel"><i>Q</i> = <i>C</i> · <i>U</i></div>
+    <ul><li><b>Laden:</b> Strom am Anfang groß, dann immer kleiner. Die Spannung steigt bis 5 V.</li><li><b>Entladen:</b> Die Lampe leuchtet, Strom und Spannung werden immer kleiner.</li></ul>
+    <p>Wie schnell das geht, sagt die Zeitkonstante <i>τ</i> = <i>R</i> · <i>C</i>.</p><div id="r16"></div>`,
+  bau(b, t) {
+    const f = flaeche(b, 900, 440, 380), c = f.ctx;
+    const leiste = document.createElement("div"); leiste.className = "leiste"; b.appendChild(leiste);
+    let laden = true, q = 0, ts = 0, iPts = [], uPts = [], R = 50, C = 1, schnell = 10;
+    const U0 = 5;
+    const sb = auswahl(leiste, ["⚡ Laden", "💡 Entladen"], 0, i => { laden = i === 0; ts = 0; iPts = []; uPts = []; });
+    auswahl(leiste, ["R = 25 Ω", "R = 50 Ω", "R = 100 Ω"], 1, i => { R = [25, 50, 100][i]; });
+    auswahl(leiste, ["C = 0.5 F", "C = 1 F", "C = 2 F"], 1, i => { C = [0.5, 1, 2][i]; q = Math.min(q, C * U0); });
+    raetselZahl($("#r16", t), "Der Kondensator (<i>C</i> = 1 F) ist auf <i>U</i> = 5 V geladen. Wie viel Ladung <i>Q</i> speichert er?", 5, 0.01, "C", "Q = 1 F · 5 V = 5 C (Coulomb).");
+    return {
+      tick(dt) {
+        const h = dt * schnell;
+        if (ts < 300) {
+          for (let k = 0; k < 10; k++) { const uc = q / C; const I = laden ? (U0 - uc) / R : uc / R; q += (laden ? I : -I) * h / 10; }
+          ts = Math.min(300, ts + h);
+          const uc = q / C, I = laden ? (U0 - uc) / R : uc / R;
+          iPts.push([ts, I * 1000]); uPts.push([ts, uc]);
+        }
+        const uc = q / C, I = laden ? (U0 - uc) / R : uc / R;
+        f.begin();
+        // Schaltung
+        const L = 40, T = 60, Rr = 400, B = 330;
+        Z.rr(c, L - 30, 150, 60, 80, 6, laden ? "#c8e6c9" : "#eceff1", "#607d8b"); Z.text(c, "5 V", L, 190, { g: 15, fett: 1 });
+        Z.linie(c, L, 150, L, T, "#333", 2.5); Z.linie(c, L, T, 200, T, "#333", 2.5); Z.linie(c, L, 230, L, B, "#333", 2.5); Z.linie(c, L, B, Rr, B, "#333", 2.5);
+        // Umschalter
+        Z.kreis(c, 200, T, 5, "#333"); Z.linie(c, 200, T, laden ? 260 : 255, laden ? T : T + 40, "#c62828", 4);
+        Z.kreis(c, 262, T, 5, "#333"); Z.linie(c, 262, T, Rr, T, "#333", 2.5);
+        Z.kreis(c, 257, T + 45, 5, "#333"); Z.linie(c, 257, T + 45, 257, 120, "#333", 2.5); Z.linie(c, 257, 120, 160, 120, "#333", 2.5); Z.linie(c, 160, 120, 160, B, "#333", 2.5);
+        Z.lampe(c, 160, 230, 18, laden ? 0 : clamp(I / 0.1, 0, 1));
+        Z.text(c, laden ? "Laden" : "Entladen", 230, 30, { g: 15, fett: 1, farbe: "#c62828" });
+        // Widerstand
+        Z.rr(c, Rr - 14, 90, 28, 70, 3, "#fff", "#333", 2.5); Z.text(c, R + " Ω", Rr + 42, 125, { g: 14, fett: 1 });
+        Z.linie(c, Rr, T, Rr, 90, "#333", 2.5); Z.linie(c, Rr, 160, Rr, 210, "#333", 2.5);
+        // Kondensator mit Ladungen
+        Z.linie(c, Rr - 50, 210, Rr + 50, 210, "#333", 5); Z.linie(c, Rr - 50, 232, Rr + 50, 232, "#333", 5); Z.linie(c, Rr, 232, Rr, B, "#333", 2.5);
+        const n = Math.round(q * 2);
+        for (let k = 0; k < n; k++) { const x = Rr - 46 + (k % 10) * 10, z = Math.floor(k / 10); Z.kreis(c, x, 202 - z * 9, 4, "#e53935"); Z.kreis(c, x, 240 + z * 9, 4, "#f4b400"); }
+        Z.text(c, "+", Rr - 64, 200, { g: 18, fett: 1, farbe: "#e53935" }); Z.text(c, "−", Rr - 64, 244, { g: 20, fett: 1, farbe: "#b07a00" });
+        Z.text(c, `C = ${fmt(C, 1)} F`, Rr + 66, 221, { g: 14, fett: 1 });
+        // Speicherbalken
+        const pr = q / (C * U0);
+        Z.rr(c, 530, 70, 30, 200, 5, "#eceff1", "#999"); Z.rr(c, 530, 70 + 200 * (1 - pr), 30, 200 * pr, 5, "#43a047");
+        Z.text(c, "Speicher", 545, 288, { g: 12 }); Z.text(c, fmt(pr * 100, 0) + " %", 545, 54, { g: 13, fett: 1 });
+        Z.text(c, `I = ${fmt(I * 1000, 1)} mA   U = ${fmt(uc, 2)} V   Q = ${fmt(q, 2)} C   τ = R·C = ${fmt(R * C, 0)} s`, 260, 380, { g: 14, fett: 1, hg: "#eef4fb" });
+        Z.text(c, `t = ${fmt(ts, 0)} s (10-fach schneller)`, 260, 410, { g: 12, farbe: "#555" });
+        diagramm(c, 600, 40, 260, 140, { x0: 0, x1: 300, y0: 0, y1: 200, xs: 50, ys: 50, xl: "t in s", yl: "I in mA", kurven: [{ pts: iPts, farbe: "#1e8e3e" }] });
+        diagramm(c, 600, 250, 260, 140, { x0: 0, x1: 300, y0: 0, y1: 6, xs: 50, ys: 1, xl: "t in s", yl: "U in V", kurven: [{ pts: uPts, farbe: "#d95f02" }] });
+      }
+    };
+  }
+});
+
+folie({
+  titel: "Entladekurve und Halbwertszeit", zeit: 2,
+  text: `<p>Beim Entladen (5 V, 50 Ω, 1 F) sinkt die Stromstärke von 100 mA immer langsamer.</p>
+    <div class="merke"><b>Halbwertszeit</b> <i>t</i><sub>H</sub>: Zeit, nach der sich die Stromstärke <b>halbiert</b> hat. Sie ist immer gleich lang!<br><i>t</i><sub>H</sub> ≈ 0.69 · <i>τ</i></div>
+    <p class="tipp">Ziehen Sie die Ablesehilfe und drücken Sie „Halbieren zeigen“.</p><div id="r17"></div>`,
+  bau(b, t) {
+    const f = flaeche(b, 900, 440, 330), c = f.ctx;
+    const leiste = document.createElement("div"); leiste.className = "leiste"; b.appendChild(leiste);
+    let xa = 25, halb = 0, D;
+    knopf(leiste, "½ Halbieren zeigen", () => halb = (halb + 1) % 5);
+    const I = x => 100 * Math.exp(-x / 50);
+    const kurve = []; for (let x = 0; x <= 300; x += 2) kurve.push([x, I(x)]);
+    f.zeiger(p => { if (D) xa = clamp(Math.round(D.xv(p.x) / 5) * 5, 0, 300); }, (p, a) => { if (a && D) xa = clamp(Math.round(D.xv(p.x) / 5) * 5, 0, 300); });
+    raetselZahl($("#r17", t), "Lesen Sie ab: Nach wie vielen Sekunden ist die Stromstärke von 100 mA auf 50 mA gesunken?", 35, 3, "s", "t_H ≈ 35 s (genau: 0.69 · 50 s = 34.7 s).");
+    raetselMC($("#r17", t), "Statt 1 F nimmt man 2 F. Was passiert mit der Entladezeit?", ["Sie wird doppelt so lang.", "Sie wird halb so lang.", "Sie bleibt gleich."], 0, "τ = R · C: doppeltes C → doppeltes τ.");
+    return {
+      tick() {
+        f.begin();
+        D = diagramm(c, 80, 40, 760, 330, { x0: 0, x1: 300, y0: 0, y1: 110, xs: 25, ys: 10, xl: "t in s", yl: "I in mA", kurven: [{ pts: kurve, farbe: "#1e8e3e", b: 3 }] });
+        const y = I(xa);
+        Z.linie(c, D.X(xa), D.Y(0), D.X(xa), D.Y(y), "#1f5fa8", 2, [6, 5]); Z.linie(c, D.X(xa), D.Y(y), D.X(0), D.Y(y), "#1f5fa8", 2, [6, 5]);
+        Z.kreis(c, D.X(xa), D.Y(y), 7, "#1f5fa8", "#fff", 2); Z.text(c, "⇔ ziehen", D.X(xa) + 50, D.Y(y) - 16, { g: 13, farbe: "#1f5fa8", fett: 1, hg: "#fff" });
+        const th = 50 * Math.LN2;
+        for (let k = 1; k <= halb; k++) {
+          const x0 = (k - 1) * th, x1 = k * th, y0 = 100 / 2 ** (k - 1), y1 = 100 / 2 ** k;
+          Z.linie(c, D.X(x0), D.Y(y0), D.X(x1), D.Y(y0), "#d95f02", 2.5); Z.linie(c, D.X(x1), D.Y(y0), D.X(x1), D.Y(y1), "#d95f02", 2.5);
+          Z.text(c, `${fmt(y1, y1 % 1 ? 1 : 0)} mA`, D.X(x1) + 34, D.Y(y1) - 10, { g: 13, fett: 1, farbe: "#d95f02", hg: "#fff" });
+          Z.text(c, `+${fmt(th, 0)} s`, (D.X(x0) + D.X(x1)) / 2, D.Y(y0) - 12, { g: 12, farbe: "#d95f02", hg: "#fff" });
+        }
+        Z.linie(c, D.X(0), D.Y(5), D.X(300), D.Y(5), "#c62828", 1.5, [3, 4]); Z.text(c, "5 mA: Rücklicht geht aus (nach ≈ 150 s)", D.X(220), D.Y(5) - 12, { g: 12, farbe: "#c62828", hg: "#fff" });
+      }
+    };
+  }
+});
+
+/* ===================== TEIL 4: Atombau, Abschlussquiz, Ende ===================== */
+kapitel("Atombau", "⚛️");
+
+folie({
+  titel: "Atommodelle: Wie sieht ein Atom aus?", zeit: 2,
+  text: `<p>Niemand kann ein Atom direkt sehen. Deshalb haben Forscher <b>Modelle</b> entwickelt – und immer wieder verbessert.</p>
+    <p class="tipp">Tippen Sie auf die Stationen des Zeitstrahls. Bei Rutherford können Sie den Streuversuch starten.</p><div id="r18"></div>`,
+  bau(b, t) {
+    const M = [
+      { n: "Demokrit", j: "ca. 400 v. Chr.", txt: ["Alles besteht aus winzigen, unteilbaren Teilchen:", "„atomos“ = unteilbar."] },
+      { n: "Dalton", j: "1803", txt: ["Atome sind massive Kugeln.", "Jedes Element hat eigene Atome."] },
+      { n: "Thomson", j: "1897", txt: ["Entdeckt das Elektron.", "„Rosinenkuchen“: Elektronen in positiver Masse."] },
+      { n: "Rutherford", j: "1911", txt: ["Streuversuch mit Goldfolie: Atom ist fast leer!", "Winziger positiver Kern, Elektronen außen herum."] },
+      { n: "Bohr", j: "1913", txt: ["Elektronen kreisen auf bestimmten", "Bahnen (Schalen) um den Kern."] },
+      { n: "Heute", j: "seit ca. 1930", txt: ["Kern aus Protonen (+) und Neutronen.", "Elektronen (−) bilden eine „Wolke“ in der Hülle."] }
+    ];
+    const f = flaeche(b, 900, 440, 330), c = f.ctx;
+    const leiste = document.createElement("div"); leiste.className = "leiste"; b.appendChild(leiste);
+    let wahl = 0, tt = 0, alpha = [], streu = false;
+    const sb = knopf(leiste, "▶ Streuversuch starten", () => { streu = !streu; alpha = []; sb.textContent = streu ? "⏸ Streuversuch stoppen" : "▶ Streuversuch starten"; });
+    sb.style.display = "none";
+    f.zeiger(p => { if (p.y > 360) { const k = Math.floor((p.x - 30) / 140); if (k >= 0 && k < M.length) { wahl = k; sb.style.display = k === 3 ? "" : "none"; if (k !== 3) { streu = false; sb.textContent = "▶ Streuversuch starten"; } } } });
+    // Sortier-Rätsel
+    const id = "r" + (++RAETSEL_NR); STERNE_GESAMT++;
+    const d = document.createElement("div"); d.className = "raetsel"; $("#r18", t).appendChild(d);
+    let ord = ["Bohr", "Demokrit", "Rutherford", "Thomson"];
+    const richtig = ["Demokrit", "Thomson", "Rutherford", "Bohr"];
+    const zeigS = () => {
+      d.innerHTML = `<div class="rk">🧩 Rätsel</div><div>Bringen Sie die Modelle in die richtige zeitliche Reihenfolge (ältestes oben).</div><div class="sortliste"></div><div class="zeile"><button>Prüfen</button></div><div class="rm"></div>`;
+      const l = $(".sortliste", d);
+      ord.forEach((n, i) => { const z = document.createElement("div"); z.className = "sk"; z.innerHTML = `<span class="t">${i + 1}. ${n}</span>`; const up = knopf(z, "▲", () => { if (i) { [ord[i - 1], ord[i]] = [ord[i], ord[i - 1]]; zeigS(); } }); const dn = knopf(z, "▼", () => { if (i < 3) { [ord[i + 1], ord[i]] = [ord[i], ord[i + 1]]; zeigS(); } }); l.appendChild(z); });
+      $(".zeile button", d).onclick = () => { if (ord.join() === richtig.join()) { d.classList.add("geloest"); $(".rm", d).innerHTML = "✅ Richtig! Demokrit → Thomson → Rutherford → Bohr."; stern(id); } else $(".rm", d).innerHTML = "❌ Noch nicht. Schauen Sie auf die Jahreszahlen im Zeitstrahl!"; };
+      if (STERNE.has(id)) { d.classList.add("geloest"); }
+    };
+    zeigS();
+    raetselMC($("#r18", t), "Was zeigte Rutherfords Streuversuch?", ["Fast alle α-Teilchen fliegen durch: Das Atom ist fast leer, mit einem winzigen Kern.", "Alle α-Teilchen prallen ab: Das Atom ist massiv.", "Atome sind unteilbar."], 0, "");
+    function zeichne(k, cx, cy) {
+      if (k === 0) { Z.kreis(c, cx, cy, 70, "#9e9e9e", "#616161", 3); Z.text(c, "unteilbar", cx, cy, { g: 15, farbe: "#fff", fett: 1 }); }
+      else if (k === 1) { const g = c.createRadialGradient(cx - 25, cy - 25, 10, cx, cy, 80); g.addColorStop(0, "#90caf9"); g.addColorStop(1, "#1565c0"); Z.kreis(c, cx, cy, 70, g); }
+      else if (k === 2) { Z.kreis(c, cx, cy, 80, "rgba(239,83,80,.35)", "#c62828", 2); Z.text(c, "+", cx - 40, cy - 40, { g: 22, farbe: "#c62828" }); Z.text(c, "+", cx + 35, cy + 30, { g: 22, farbe: "#c62828" }); for (let i = 0; i < 8; i++) { const a = i * 0.8 + 0.3, r = 25 + (i * 17) % 45; Z.kreis(c, cx + Math.cos(a) * r, cy + Math.sin(a) * r, 8, "#f4b400", "#9a7300"); Z.text(c, "−", cx + Math.cos(a) * r, cy + Math.sin(a) * r, { g: 13, fett: 1 }); } }
+      else if (k === 3) {
+        if (streu) {
+          if (Math.random() < 0.5) alpha.push({ x: cx - 260, y: cy + zufall(-90, 90), vx: 260, vy: 0 });
+          alpha.forEach(a => { const dx = a.x - cx, dy = a.y - cy, r2 = dx * dx + dy * dy; if (r2 > 30) { const F = 900000 / (r2 * Math.sqrt(r2)); a.vx += F * dx * 0.016; a.vy += F * dy * 0.016; } a.x += a.vx * 0.016; a.y += a.vy * 0.016; });
+          alpha = alpha.filter(a => a.x > cx - 280 && a.x < cx + 300 && Math.abs(a.y - cy) < 180);
+          alpha.forEach(a => Z.kreis(c, a.x, a.y, 3.5, "#7b3fa0"));
+          Z.text(c, "α-Teilchen →", cx - 210, cy - 120, { g: 13, farbe: "#7b3fa0", fett: 1 });
+        }
+        Z.kreis(c, cx, cy, 80, null, "#bbb", 1); Z.kreis(c, cx, cy, 6, "#c62828"); for (let i = 0; i < 3; i++) { const a = tt * (1 + i * .3) + i * 2; Z.kreis(c, cx + Math.cos(a) * 72, cy + Math.sin(a) * 72, 5, "#f4b400"); }
+        Z.text(c, "Kern (winzig!)", cx + 60, cy + 100, { g: 12, farbe: "#c62828" });
+      }
+      else if (k === 4) { for (const r of [40, 75]) Z.kreis(c, cx, cy, r, null, "#90a4ae", 1.5); Z.kreis(c, cx, cy, 12, "#c62828"); for (let i = 0; i < 2; i++) { const a = tt * 1.5 + i * Math.PI; Z.kreis(c, cx + Math.cos(a) * 40, cy + Math.sin(a) * 40, 6, "#f4b400"); } for (let i = 0; i < 4; i++) { const a = -tt + i * Math.PI / 2; Z.kreis(c, cx + Math.cos(a) * 75, cy + Math.sin(a) * 75, 6, "#f4b400"); } }
+      else { const g = c.createRadialGradient(cx, cy, 5, cx, cy, 90); g.addColorStop(0, "rgba(244,180,0,.5)"); g.addColorStop(1, "rgba(244,180,0,0)"); Z.kreis(c, cx, cy, 90, g); [[0, 0, 1], [6, 3, 0], [-5, 4, 1], [2, -6, 0], [-3, -3, 1], [5, -2, 0]].forEach(([x, y, p]) => Z.kreis(c, cx + x, cy + y, 5.5, p ? "#e53935" : "#9e9e9e", "#fff", 1)); Z.text(c, "Elektronenwolke", cx, cy + 110, { g: 12, farbe: "#b07a00" }); }
+    }
+    return {
+      tick(dt) {
+        tt += dt; f.begin();
+        zeichne(wahl, wahl === 3 ? 330 : 230, 170);
+        const m = M[wahl];
+        Z.text(c, m.n, 640, 90, { g: 28, fett: 1, farbe: "#1f5fa8" }); Z.text(c, m.j, 640, 122, { g: 16, farbe: "#555" });
+        m.txt.forEach((z, i) => Z.text(c, z, 640, 170 + i * 26, { g: 15 }));
+        Z.linie(c, 30, 395, 870, 395, "#999", 3);
+        M.forEach((mm, k) => { const x = 100 + k * 140; Z.rr(c, x - 62, 368, 124, 54, 10, k === wahl ? "#1f5fa8" : "#fff", "#1f5fa8", 2); Z.text(c, mm.n, x, 386, { g: 14, fett: 1, farbe: k === wahl ? "#fff" : "#1f5fa8" }); Z.text(c, mm.j, x, 406, { g: 11, farbe: k === wahl ? "#dbe8f7" : "#555" }); });
+      }
+    };
+  }
+});
+
+const ELEM = ["", "H Wasserstoff", "He Helium", "Li Lithium", "Be Beryllium", "B Bor", "C Kohlenstoff", "N Stickstoff", "O Sauerstoff", "F Fluor", "Ne Neon"];
+const STABIL = new Set(["1,0", "1,1", "2,1", "2,2", "3,3", "3,4", "4,5", "5,5", "5,6", "6,6", "6,7", "7,7", "7,8", "8,8", "8,9", "8,10", "9,10", "10,10", "10,11", "10,12"]);
+folie({
+  titel: "Baue ein Atom", zeit: 3,
+  text: `<p>Ein Atom besteht aus</p>
+    <ul><li><b style="color:#e53935">Protonen</b> (+) und <b style="color:#757575">Neutronen</b> im <b>Kern</b>,</li><li><b style="color:#b07a00">Elektronen</b> (−) in der <b>Hülle</b>.</li></ul>
+    <div class="merke">Die <b>Protonenzahl</b> bestimmt das Element.<br><b>Massenzahl</b> = Protonen + Neutronen.<br>Gleiches Element, andere Neutronenzahl = <b>Isotop</b>.<br>Mehr oder weniger Elektronen als Protonen = <b>Ion</b>.</div>
+    <p class="tipp">Manche Kerne sind <b>instabil</b>: Sie zerfallen – das ist <b>Radioaktivität</b>. Darum geht es als Nächstes!</p><div id="r19"></div>`,
+  bau(b, t) {
+    const f = flaeche(b, 900, 400, 400), c = f.ctx;
+    let p = 1, n = 0, e = 1, tt = 0;
+    const leiste = document.createElement("div"); leiste.className = "leiste"; b.appendChild(leiste);
+    const teil = (name, farbe, get, set, max) => { const g = document.createElement("div"); g.className = "gruppe"; g.innerHTML = `<b style="color:${farbe};min-width:6.5em">${name}</b>`; leiste.appendChild(g); knopf(g, "−", () => { set(Math.max(0, get() - 1)); pruefe(); }).style.minWidth = "48px"; knopf(g, "+", () => { set(Math.min(max, get() + 1)); pruefe(); }).style.minWidth = "48px"; };
+    teil("Protonen", "#e53935", () => p, v => p = v, 10); teil("Neutronen", "#757575", () => n, v => n = v, 12); teil("Elektronen", "#b07a00", () => e, v => e = v, 12);
+    const hud = document.createElement("div"); hud.className = "hud"; b.insertBefore(hud, b.firstChild);
+    const ZIELE = [[6, 6, 6, "Kohlenstoff-12 (neutral)"], [2, 2, 2, "Helium-4 (neutral)"], [1, 1, 1, "Wasserstoff-2 (Deuterium)"], [6, 8, 6, "Kohlenstoff-14 (radioaktiv!)"], [8, 8, 8, "Sauerstoff-16 (neutral)"], [3, 4, 2, "Lithium-7-Ion Li⁺"], [8, 8, 10, "Sauerstoff-16-Ion O²⁻"], [7, 7, 7, "Stickstoff-14 (neutral)"], [10, 10, 10, "Neon-20 (neutral)"], [9, 10, 10, "Fluor-19-Ion F⁻"]];
+    let ziele = [], zi = 0, zeit = 0, spielt = false;
+    const l2 = document.createElement("div"); l2.className = "leiste"; b.appendChild(l2);
+    const spB = knopf(l2, "🎮 Spiel: Atom-Baumeister starten", () => { ziele = mischen(ZIELE).slice(0, 6); zi = 0; zeit = 0; spielt = true; p = n = e = 0; spB.disabled = true; });
+    const tafel = document.createElement("div"); tafel.className = "tipp"; l2.appendChild(tafel);
+    const zeigTafel = (neu = -1) => { const l = HS.liste("atom"); tafel.innerHTML = l.length ? "🏆 Bestenliste: " + l.map((x, i) => `${i === neu ? "<b>" : ""}${i + 1}. ${esc(x.n)} ${x.p}${i === neu ? "</b>" : ""}`).join(" · ") : "🏆 Noch keine Einträge."; };
+    zeigTafel();
+    function pruefe() {
+      if (!spielt) return;
+      const z = ziele[zi];
+      if (p === z[0] && n === z[1] && e === z[2]) {
+        blitz(b, "✅ " + z[3] + " gebaut!", "gut"); zi++;
+        if (zi >= ziele.length) { spielt = false; spB.disabled = false; const pk = 600 + Math.max(0, Math.round(400 - 4 * zeit)); const pl = HS.eintragen("atom", pk); zeigTafel(pl); blitz(b, `🏆 Fertig: ${pk} Punkte (${fmt(zeit, 0)} s)`, "info"); }
+      }
+    }
+    raetselMC($("#r19", t), "Ein Atom hat 6 Protonen, 8 Neutronen und 6 Elektronen. Was ist es?", ["Kohlenstoff-14", "Sauerstoff-14", "Kohlenstoff-8", "Stickstoff-14"], 0, "6 Protonen = Kohlenstoff, Massenzahl 6 + 8 = 14.");
+    raetselMC($("#r19", t), "Was ändert sich bei einem <b>Isotop</b>?", ["die Zahl der Neutronen", "die Zahl der Protonen", "die Zahl der Elektronen"], 0, "Z. B. C-12 und C-14: beide 6 Protonen.");
+    return {
+      tick(dt) {
+        tt += dt; if (spielt) zeit += dt;
+        hud.innerHTML = spielt ? `<span>🎯 Baue: ${ziele[zi][3]}</span><span>${zi + 1} / ${ziele.length}</span><span>⏱ ${fmt(zeit, 0)} s</span>` : "";
+        f.begin();
+        const cx = 260, cy = 200;
+        for (const r of [70, 130]) Z.kreis(c, cx, cy, r, null, "#cfd8dc", 1.5);
+        // Kern
+        const kern = []; { let pp = p, nn = n; while (pp || nn) { if (pp) { kern.push(1); pp--; } if (nn) { kern.push(0); nn--; } } }
+        kern.forEach((x, i) => { const a = i * 2.4, r = 7 * Math.sqrt(i); Z.kreis(c, cx + Math.cos(a) * r, cy + Math.sin(a) * r, 8, x ? "#e53935" : "#9e9e9e", "#fff", 1.2); });
+        // Elektronen
+        for (let i = 0; i < e; i++) { const sch = i < 2 ? 0 : 1, nn = sch ? Math.min(e - 2, 10) : Math.min(e, 2), k = sch ? i - 2 : i; const r = sch ? 130 : 70, a = tt * (sch ? .6 : 1) + k * TAU / nn; Z.kreis(c, cx + Math.cos(a) * r, cy + Math.sin(a) * r, 7, "#f4b400", "#9a7300", 1.2); }
+        // Info
+        const el = ELEM[p] || "", sym = el.split(" ")[0] || "?", A = p + n, q = p - e;
+        Z.rr(c, 520, 30, 340, 340, 14, "#fff", "#c9d6e6");
+        Z.text(c, p ? el.split(" ")[1] : "kein Element", 690, 64, { g: 24, fett: 1, farbe: "#1f5fa8" });
+        if (p) {
+          Z.text(c, sym, 690, 160, { g: 80, fett: 1 }); Z.text(c, String(A), 690 - 30 - sym.length * 20, 112, { g: 26, a: "right" }); Z.text(c, String(p), 690 - 30 - sym.length * 20, 200, { g: 26, a: "right" });
+          if (q) Z.text(c, (Math.abs(q) > 1 ? Math.abs(q) : "") + (q > 0 ? "+" : "−"), 690 + 30 + sym.length * 20, 112, { g: 24, a: "left", fett: 1, farbe: q > 0 ? "#c62828" : "#1565c0" });
+        }
+        Z.text(c, `Massenzahl: ${A}`, 690, 250, { g: 16 });
+        Z.text(c, q === 0 ? "Ladung: neutral" : `Ladung: ${q > 0 ? "+" : "−"}${Math.abs(q)} → Ion`, 690, 278, { g: 16, farbe: q ? "#c62828" : "#1e8e3e", fett: 1 });
+        if (p) { const st = STABIL.has(p + "," + n); Z.text(c, st ? "Kern: stabil ✓" : "Kern: instabil – radioaktiv ☢", 690, 312, { g: 16, fett: 1, farbe: st ? "#1e8e3e" : "#c62828" }); }
+        Z.text(c, `${p} p · ${n} n · ${e} e`, 690, 345, { g: 14, farbe: "#555" });
+      }
+    };
+  }
+});
+
+/* ---------------- Abschlussquiz ---------------- */
+kapitel("Abschluss", "🏁");
+folie({
+  titel: "Das große Abschlussquiz", zeit: 4, breit: true,
+  bau(b) {
+    const F = [
+      ["Ein Kabel hat eine kaputte Isolierung. Was tun Sie?", ["Nicht benutzen und der Lehrkraft melden.", "Mit Klebeband umwickeln und weiter.", "Vorsichtig benutzen.", "Mit nassen Händen anfassen."]],
+      ["350 mA sind …", ["0.35 A", "3.5 A", "35 A", "0.035 A"]],
+      ["U = 12 V, R = 60 Ω. Wie groß ist I?", ["0.2 A", "5 A", "720 A", "72 A"]],
+      ["Die Messpunkte liegen auf einer Geraden durch den Ursprung. Dann sind die Größen …", ["proportional", "gleich groß", "unabhängig", "umgekehrt"]],
+      ["Was macht einen Elektromagneten viel stärker?", ["ein Eisenkern", "ein Kupferkern", "ein Holzkern", "weniger Strom"]],
+      ["Φ = B · A · cos φ. Wie groß ist Φ bei φ = 90°?", ["0", "B · A", "doppelt so groß", "unendlich"]],
+      ["Wann entsteht eine Induktionsspannung?", ["wenn sich der magnetische Fluss ändert", "wenn ein Magnet ruhig in der Spule liegt", "nur bei Gleichstrom", "immer, wenn Strom fließt"]],
+      ["Der Fluss Φ steigt gleichmäßig an. Dann ist Uᵢ = −N · Φ′ …", ["negativ und konstant", "positiv und konstant", "null", "immer größer"]],
+      ["Woher bekommt ein NFC-Tag seine Energie?", ["durch Induktion vom Handy", "aus einer Batterie", "aus Sonnenlicht", "aus Wärme"]],
+      ["Warum springt der Aluring beim Einschalten hoch?", ["Der Ringstrom macht den Ring zum Magneten, gleiche Pole stoßen sich ab.", "Aluminium ist magnetisch.", "Die Spule wird heiß.", "Luft drückt den Ring hoch."]],
+      ["Ein Generator dreht sich doppelt so schnell. Die Spannung Û …", ["verdoppelt sich", "halbiert sich", "bleibt gleich", "wird null"]],
+      ["Trafo: Uₚ = 230 V, Nₚ = 1000, Nₛ = 100. Uₛ = ?", ["23 V", "2300 V", "230 V", "10 V"]],
+      ["Warum braucht ein Trafo Wechselspannung?", ["Nur ein sich änderndes Magnetfeld induziert Spannung.", "Gleichspannung ist zu gefährlich.", "Der Eisenkern schmilzt sonst.", "Das stimmt nicht."]],
+      ["Kondensator: R = 50 Ω, C = 2 F. Wie groß ist τ = R · C?", ["100 s", "25 s", "52 s", "0.04 s"]],
+      ["Die Stromstärke startet bei 100 mA. Wie groß ist sie nach zwei Halbwertszeiten?", ["25 mA", "50 mA", "0 mA", "12.5 mA"]],
+      ["Was entdeckte Rutherford?", ["einen winzigen, positiven Atomkern", "das Elektron", "dass Atome unteilbar sind", "Elektronenschalen"]],
+      ["Kohlenstoff-14 hat 6 Protonen. Wie viele Neutronen?", ["8", "6", "14", "20"]]
+    ];
+    b.innerHTML = `<div class="hud" id="qH"></div><div class="spiel" id="qS" style="min-height:420px;padding:1.2em;background:#fbfdff;border:1px solid var(--rand);border-radius:10px">
+      <div id="qF" style="font-size:1.45em;font-weight:700;margin:.3em 0 .8em;min-height:2.6em"></div>
+      <div id="qO" style="display:grid;grid-template-columns:1fr 1fr;gap:.6em"></div>
+      <div style="height:10px;background:#e3e8ef;border-radius:5px;margin-top:1em"><div id="qT" style="height:100%;width:100%;background:var(--gelb);border-radius:5px"></div></div></div>`;
+    const S = $("#qS", b);
+    let nr = 0, pkt = 0, rest = 20, warte = 0, richtigAnz = 0;
+    const sp = spielRahmen(S, "quiz", "🏁 Abschlussquiz", `${F.length} Fragen quer durch die Rundfahrt. Pro Frage 20 Sekunden. Richtig: 50 Punkte + 5 Punkte für jede übrige Sekunde.`, () => { nr = 0; pkt = 0; richtigAnz = 0; sp.laeuft = true; zeige(); });
+    function zeige() {
+      const q = F[nr]; rest = 20; warte = 0;
+      $("#qF", b).innerHTML = `<span style="color:var(--grau);font-size:.7em">Frage ${nr + 1} von ${F.length}</span><br>${q[0]}`;
+      const o = $("#qO", b); o.innerHTML = "";
+      mischen([0, 1, 2, 3]).forEach(i => { const bt = knopf(o, q[1][i], () => antwort(i, bt)); bt.style.cssText += "font-size:1.15em;min-height:64px;text-align:left"; bt.dataset.i = i; });
+    }
+    function antwort(i, bt) {
+      if (!sp.laeuft || warte > 0) return;
+      $$("#qO button", b).forEach(x => { if (x.dataset.i === "0") { x.style.background = "#e3f4e8"; x.style.borderColor = "#1e8e3e"; } });
+      if (i === 0) { const p = 50 + Math.round(rest) * 5; pkt += p; richtigAnz++; blitz(S, `✅ +${p}`, "gut"); }
+      else { if (bt) { bt.style.background = "#fdeaea"; bt.style.borderColor = "#c62828"; } blitz(S, i < 0 ? "⏱ Zeit um!" : "❌ Leider falsch", "schlecht"); }
+      warte = 1.6;
+    }
+    return {
+      tick(dt) {
+        if (sp.laeuft) {
+          if (warte > 0) { warte -= dt; if (warte <= 0) { nr++; if (nr >= F.length) { sp.ende(pkt, `${richtigAnz} von ${F.length} richtig`); } else zeige(); } }
+          else { rest -= dt; if (rest <= 0) { rest = 0; antwort(-1, null); } }
+        }
+        $("#qT", b).style.width = (rest / 20 * 100) + "%";
+        $("#qH", b).innerHTML = `<span>Punkte: ${pkt}</span><span>Richtig: ${richtigAnz}</span><span>⏱ ${fmt(Math.max(0, rest), 0)} s</span>`;
+      }
+    };
+  }
+});
+
+folie({
+  titel: "Geschafft! Das war die Rundfahrt", zeit: 1, breit: true,
+  bau(b) {
+    const SPIELE = [["sicherheit", "🦺 Gefahren-Suche"], ["einheiten", "📏 Einheiten-Sprint"], ["ohm", "⚡ Ohm-Blitzrechnen"], ["kran", "🏗 Schrottkran"], ["dynamo", "🔄 Kurbel-Dynamo"], ["trafo", "🔌 Trafo-Baumeister"], ["atom", "⚛️ Atom-Baumeister"], ["quiz", "🏁 Abschlussquiz"]];
+    const zeig = () => {
+      b.innerHTML = `<div class="reihe">
+        <div class="karte2" style="flex:1 1 320px"><h3 style="margin-top:0;color:var(--blau)">Das haben wir gelernt</h3>
+        <ul style="line-height:1.55;margin:0;padding-left:1.2em">
+          <li>🦺 Sicher experimentieren, Einheiten umrechnen, Diagramme lesen und zeichnen</li>
+          <li>💡 <i>U</i> = <i>R</i> · <i>I</i> und Kennlinien</li>
+          <li>🧲 Elektromagnet: Strom erzeugt Magnetfeld</li>
+          <li>🌀 Induktion: <i>Φ</i> = <i>B</i> · <i>A</i> · cos <i>φ</i> und <i>U</i><sub>i</sub> = −<i>N</i> · <i>Φ</i>′</li>
+          <li>📱 Dynamo, Induktionsherd, Ampelschleife, NFC</li>
+          <li>💍 Lenzsche Regel und Wirbelströme</li>
+          <li>⚙️ Generator: <i>Û</i> = <i>N</i> · <i>B</i> · <i>A</i> · <i>ω</i></li>
+          <li>🔌 Trafo: <i>U</i><sub>s</sub> : <i>U</i><sub>p</sub> = <i>N</i><sub>s</sub> : <i>N</i><sub>p</sub></li>
+          <li>🔋 Kondensator: <i>Q</i> = <i>C</i> · <i>U</i>, <i>τ</i> = <i>R</i> · <i>C</i>, Halbwertszeit</li>
+          <li>⚛️ Atommodelle, Protonen, Neutronen, Elektronen, Isotope</li>
+        </ul>
+        <p style="font-size:1.3em;margin:.7em 0 0"><b>⭐ ${STERNE.size} von ${STERNE_GESAMT} Rätseln gelöst</b></p>
+        <p class="tipp">Als Nächstes: Radioaktivität – warum manche Kerne zerfallen.</p></div>
+        <div class="karte2" style="flex:1 1 360px"><h3 style="margin-top:0;color:var(--blau)">🏆 Ihre Bestwerte</h3>
+        <table style="width:100%;border-collapse:collapse">${SPIELE.map(([id, n]) => { const l = HS.liste(id); return `<tr style="border-bottom:1px solid #e3e8ef"><td style="padding:.35em 0">${n}</td><td style="text-align:right"><b>${l.length ? l[0].p : "–"}</b></td><td style="text-align:right;color:var(--grau);font-size:.85em;padding-left:.5em">${l.length ? esc(l[0].n) : ""}</td></tr>`; }).join("")}</table>
+        <div class="leiste" style="margin-top:1em"><button id="reset">Alles zurücksetzen</button><span id="resetInfo" class="tipp"></span></div></div></div>`;
+      let sicher = false;
+      $("#reset", b).onclick = () => {
+        if (!sicher) { sicher = true; $("#resetInfo", b).textContent = "Nochmal tippen: Sterne und Bestenlisten werden gelöscht."; return; }
+        try { Object.keys(localStorage).filter(k => k.startsWith("q2rf-") && k !== "q2rf-name").forEach(k => localStorage.removeItem(k)); } catch (e) { }
+        SP._m = {}; STERNE.clear(); BESUCHT.clear(); sterneAnzeigen(); zeig();
+      };
+    };
+    return { hin: zeig };
+  }
+});
+
+start();
+</script></body></html>
