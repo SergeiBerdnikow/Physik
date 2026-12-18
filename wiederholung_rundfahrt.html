@@ -1,0 +1,1965 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wiederholungs-Rundfahrt Physik Q2</title>
+<style>
+:root{
+  --fs: clamp(15px, 0.55vw + 9.5px, 21px);
+  --akzent:#1f5c99; --akzent2:#e8f0fa; --hg:#f4f6f9; --karte:#fff; --rand:#d5dbe3;
+  --text:#1b2430; --text2:#5a6675; --gut:#1e8a4c; --gutbg:#e3f5ea; --schlecht:#c0392b; --schlechtbg:#fbe9e7;
+  --gelb:#f5b301; --orange:#e67e22; --blau:#2471a3; --violett:#7d3c98;
+}
+*{box-sizing:border-box}
+html{font-size:var(--fs);-webkit-text-size-adjust:100%}
+html.gross{font-size:calc(var(--fs) * 1.25)}
+body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;background:var(--hg);color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.35;overflow:hidden}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+input{font:inherit}
+/* Kopfzeile */
+header{background:var(--akzent);color:#fff;display:flex;align-items:center;gap:.6rem;padding:.35rem .7rem;flex-wrap:nowrap}
+header .titel{font-weight:700;white-space:nowrap}
+nav{display:flex;gap:.3rem;overflow-x:auto;flex:1;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:999px;
+  padding:.25rem .7rem;white-space:nowrap;font-size:.9rem}
+nav button.akt{background:#fff;color:var(--akzent);font-weight:700}
+.kopfinfo{white-space:nowrap;font-weight:700;display:flex;gap:.7rem;align-items:center}
+.kopfinfo .nm{font-weight:400;opacity:.9;max-width:10rem;overflow:hidden;text-overflow:ellipsis}
+/* Folien */
+main{flex:1;min-height:0;position:relative;overflow:hidden}
+.folie{position:absolute;inset:0;display:none;flex-direction:column;padding:.5rem .9rem .6rem;overflow:auto;gap:.4rem}
+.folie.aktiv{display:flex}
+.fkopf{display:flex;align-items:baseline;gap:.8rem;flex-wrap:wrap}
+.fkopf h2{margin:0;font-size:1.45rem;color:var(--akzent)}
+.zeit{background:#fff3cd;color:#7a5a00;border:1px solid #f0d58a;border-radius:999px;padding:.05rem .6rem;font-size:.85rem;white-space:nowrap}
+.auftrag{margin:0;font-size:1.05rem}
+.finhalt{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:.7rem}
+.finhalt.eins{grid-template-columns:minmax(0,1fr)}
+.buehne{display:flex;flex-direction:column;background:var(--karte);border:1px solid var(--rand);border-radius:12px;min-height:16rem;overflow:hidden}
+.zeichen{position:relative;flex:1;min-height:12rem}
+.zeichen canvas,.zeichen svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.steuer{display:flex;flex-wrap:wrap;gap:.4rem .8rem;align-items:center;padding:.45rem .6rem;border-top:1px solid var(--rand);background:#fafbfd}
+.aufgaben{overflow:auto;display:flex;flex-direction:column;gap:.55rem;min-height:0;padding-bottom:.3rem}
+@media (max-width: 900px), (orientation: portrait){
+  .finhalt{grid-template-columns:minmax(0,1fr);flex:none}
+  .buehne{min-height:0}
+  .zeichen{flex:none;height:46vh;min-height:15rem}
+  .aufgaben{overflow:visible}
+}
+/* Bausteine */
+.btn{background:var(--akzent);color:#fff;border:0;border-radius:10px;padding:.5rem .95rem;min-height:2.6rem;font-weight:600}
+.btn.hell{background:var(--akzent2);color:var(--akzent);border:1px solid #c6d7ec}
+.btn.gross{font-size:1.15rem;padding:.7rem 1.3rem}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.an{background:var(--orange);color:#fff}
+.regler{display:flex;align-items:center;gap:.5rem;min-width:13rem;flex:1}
+.regler label{white-space:nowrap}
+.regler input[type=range]{flex:1;min-width:6rem;height:2.2rem;accent-color:var(--akzent)}
+.regler .wert{min-width:5.2rem;font-weight:700;text-align:right;white-space:nowrap}
+.info{font-size:1.02rem}
+.info b{color:var(--akzent)}
+.aufgabe{background:var(--karte);border:1px solid var(--rand);border-left:5px solid var(--rand);border-radius:10px;padding:.5rem .65rem}
+.aufgabe.geloest{border-left-color:var(--gelb)}
+.akopf{font-weight:600;margin-bottom:.35rem}
+.akopf .stern{font-size:1.15rem;margin-right:.15rem}
+.optionen{display:flex;flex-wrap:wrap;gap:.4rem}
+.opt{background:#fff;border:2px solid #c6d0dc;border-radius:10px;padding:.45rem .8rem;min-height:2.6rem;color:var(--text);text-align:left}
+.opt.richtig{border-color:var(--gut);background:var(--gutbg)}
+.opt.falsch{border-color:var(--schlecht);background:var(--schlechtbg)}
+.rm{margin-top:.35rem;min-height:1.2em;font-size:.95rem}
+.rm.gut{color:var(--gut);font-weight:600}
+.rm.schlecht{color:var(--schlecht)}
+.eingabe{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap}
+.eingabe input{width:6.5rem;padding:.45rem .5rem;border:2px solid #c6d0dc;border-radius:8px;font-size:1.05rem}
+.eingabe input.richtig{border-color:var(--gut);background:var(--gutbg)}
+.eingabe input.falsch{border-color:var(--schlecht);background:var(--schlechtbg)}
+.lt{margin:.1rem 0 .4rem;line-height:2.2}
+.luecke{display:inline-block;min-width:6.5rem;border:0;border-bottom:2px solid #8a96a6;background:#f2f5f9;border-radius:6px 6px 0 0;padding:.1rem .4rem;margin:0 .15rem;color:var(--text);line-height:1.5;vertical-align:baseline}
+.luecke.gewaehlt{outline:3px solid #f5b301}
+.luecke.richtig{border-bottom-color:var(--gut);background:var(--gutbg)}
+.luecke.falsch{border-bottom-color:var(--schlecht);background:var(--schlechtbg)}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.35rem}
+.chip{background:#fff7e0;border:2px solid #f0d58a;border-radius:999px;padding:.3rem .75rem;color:var(--text)}
+.chip.weg{visibility:hidden}
+.merke{background:#eef6ff;border:1px solid #c6d7ec;border-radius:10px;padding:.45rem .65rem}
+.merke b{color:var(--akzent)}
+.hs{background:#fffdf3;border:1px solid #f0d58a;border-radius:10px;padding:.45rem .65rem}
+.hs h3{margin:0 0 .25rem;font-size:1rem}
+.hs ol{margin:0;padding-left:1.4rem}
+.hs li.neu{font-weight:700;color:var(--orange)}
+.spielkopf{display:flex;gap:1rem;align-items:center;font-weight:700;flex-wrap:wrap}
+.zeitbalken{flex:1;min-width:6rem;height:.7rem;background:#e3e8ef;border-radius:999px;overflow:hidden}
+.zeitbalken div{height:100%;width:100%;background:var(--orange)}
+.gfrage{font-size:1.5rem;font-weight:700;text-align:center;margin:.3rem 0}
+.goptionen{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap}
+.goptionen .opt{font-size:1.25rem;min-width:7rem;text-align:center;font-weight:600}
+.mitte{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;padding:1rem;text-align:center;height:100%}
+.klein{font-size:.88rem;color:var(--text2)}
+/* Fußzeile */
+footer{display:flex;align-items:center;gap:.6rem;padding:.35rem .7rem;background:#fff;border-top:1px solid var(--rand)}
+footer .fort{flex:1;display:flex;align-items:center;gap:.6rem;min-width:0}
+.fortbalken{flex:1;height:.55rem;background:#e3e8ef;border-radius:999px;overflow:hidden}
+.fortbalken div{height:100%;background:var(--akzent);width:0}
+footer .nr{white-space:nowrap;color:var(--text2);font-size:.9rem}
+.taste{background:#fff;border:1px solid var(--rand);border-radius:8px;padding:.3rem .55rem;color:var(--text2);min-height:2.3rem}
+#toast{position:fixed;left:50%;top:4.2rem;transform:translateX(-50%);background:#1b2430;color:#fff;padding:.5rem 1rem;border-radius:999px;
+  font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;z-index:50}
+#toast.zeigen{opacity:.95}
+.sternflug{position:fixed;font-size:2.4rem;z-index:60;pointer-events:none;transition:all .8s cubic-bezier(.3,.7,.4,1)}
+/* Start und Übersicht */
+.start{max-width:46rem;margin:0 auto;display:flex;flex-direction:column;gap:.8rem;align-items:stretch;padding-top:.5rem}
+.start h1{margin:0;color:var(--akzent);font-size:2.1rem;text-align:center}
+.start .zeile{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center}
+.start input{padding:.6rem .8rem;border:2px solid #c6d0dc;border-radius:10px;font-size:1.2rem;min-width:14rem}
+.kacheln{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:.5rem}
+.kachel{background:#fff;border:1px solid var(--rand);border-radius:10px;padding:.5rem .7rem}
+table.ueb{border-collapse:collapse;width:100%;background:#fff;border-radius:10px;overflow:hidden}
+table.ueb td,table.ueb th{padding:.35rem .55rem;border-bottom:1px solid #e3e8ef;text-align:left}
+table.ueb th{background:var(--akzent2);color:var(--akzent)}
+.balken{height:.7rem;background:#e3e8ef;border-radius:999px;overflow:hidden;min-width:5rem}
+.balken div{height:100%;background:var(--gelb)}
+.quizkarte{max-width:44rem;width:100%;margin:0 auto;background:#fff;border:1px solid var(--rand);border-radius:12px;padding:1rem}
+.quizkarte .gfrage{text-align:left;font-size:1.3rem}
+.quizkarte .goptionen{justify-content:flex-start;flex-direction:column}
+.quizkarte .goptionen .opt{text-align:left;font-size:1.1rem}
+svg .ding{cursor:pointer}
+svg .ding:hover .ring{stroke:#f5b301}
+</style>
+</head>
+<body>
+<header>
+  <span class="titel">🚌 Rundfahrt</span>
+  <nav id="kapitel"></nav>
+  <span class="kopfinfo"><span id="sterneAnz">⭐ 0</span><span class="nm" id="nameAnz"></span></span>
+</header>
+<main id="folien"></main>
+<footer>
+  <button class="btn hell" id="zurueck" aria-label="Zurück">◀ Zurück</button>
+  <div class="fort"><div class="fortbalken"><div id="fortbalken"></div></div><span class="nr" id="nr"></span></div>
+  <button class="taste" id="tasteG" title="Große Schrift (G)">A+</button>
+  <button class="taste" id="tasteF" title="Vollbild (F)">⛶</button>
+  <button class="btn" id="weiter" aria-label="Weiter">Weiter ▶</button>
+</footer>
+<div id="toast"></div>
+<script>
+"use strict";
+/* =====================================================================
+   KERN: Speicher, Sterne, Bausteine, Zeichenhilfen
+   ===================================================================== */
+const KEY = "rundfahrt_q2_";
+const Store = (function () {
+  const mem = {};
+  let ls = null;
+  try {
+    ls = window.localStorage;
+    ls.setItem(KEY + "_t", "1");
+    ls.removeItem(KEY + "_t");
+  } catch (e) { ls = null; }
+  return {
+    ok: function () { return !!ls; },
+    get: function (k, def) {
+      if (ls) {
+        try { const v = ls.getItem(KEY + k); if (v !== null) return JSON.parse(v); } catch (e) { /* weiter mit Speicher */ }
+      }
+      return (k in mem) ? mem[k] : def;
+    },
+    set: function (k, v) {
+      mem[k] = v;
+      if (ls) { try { ls.setItem(KEY + k, JSON.stringify(v)); } catch (e) { /* nur im Speicher */ } }
+    },
+    del: function (k) {
+      delete mem[k];
+      if (ls) { try { ls.removeItem(KEY + k); } catch (e) { /* egal */ } }
+    }
+  };
+})();
+
+const state = { name: Store.get("name", ""), sterne: Store.get("sterne", {}) };
+if (typeof state.sterne !== "object" || state.sterne === null) state.sterne = {};
+const sternKapitel = {};   // Stern-ID -> Kapitel
+let bauKapitel = "start";
+
+function el(tag, props) {
+  const e = document.createElement(tag);
+  if (props) {
+    for (const k in props) {
+      const v = props[k];
+      if (k === "class") e.className = v;
+      else if (k === "html") e.innerHTML = v;
+      else if (k === "text") e.textContent = v;
+      else if (k === "style") e.style.cssText = v;
+      else if (k.slice(0, 2) === "on") e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v);
+    }
+  }
+  for (let i = 2; i < arguments.length; i++) {
+    const c = arguments[i];
+    if (c === null || c === undefined) continue;
+    e.append(c.nodeType ? c : document.createTextNode(String(c)));
+  }
+  return e;
+}
+function mischen(a) {
+  const b = a.slice();
+  for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = b[i]; b[i] = b[j]; b[j] = t; }
+  return b;
+}
+function zufall(a) { return a[Math.floor(Math.random() * a.length)]; }
+/* Zahl mit Dezimalpunkt, ohne überflüssige Nullen */
+function zahl(x, st) {
+  if (st === undefined) st = 3;
+  let s = (Math.round(x * Math.pow(10, st)) / Math.pow(10, st)).toFixed(st);
+  if (s.indexOf(".") >= 0) s = s.replace(/0+$/, "").replace(/\.$/, "");
+  if (s === "-0") s = "0";
+  return s;
+}
+function fest(x, st) { const s = x.toFixed(st); return s === "-" + (0).toFixed(st) ? (0).toFixed(st) : s; }
+function leseZahl(s) {
+  s = String(s).trim().replace(/\s/g, "").replace(",", ".");
+  if (s === "" || !/^[-+]?(\d+\.?\d*|\.\d+)$/.test(s)) return NaN;
+  return parseFloat(s);
+}
+
+/* ---------- Rückmeldungen ---------- */
+let toastTimer = null;
+function toast(t, ms) {
+  const d = document.getElementById("toast");
+  d.textContent = t; d.classList.add("zeigen");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { d.classList.remove("zeigen"); }, ms || 1600);
+}
+function sternFlug() {
+  const z = document.getElementById("sterneAnz").getBoundingClientRect();
+  const s = el("div", { class: "sternflug", text: "⭐" });
+  s.style.left = (window.innerWidth / 2 - 20) + "px";
+  s.style.top = (window.innerHeight / 2 - 20) + "px";
+  document.body.append(s);
+  requestAnimationFrame(function () {
+    requestAnimationFrame(function () {
+      s.style.left = z.left + "px"; s.style.top = z.top + "px"; s.style.fontSize = "1rem"; s.style.opacity = ".3";
+    });
+  });
+  setTimeout(function () { s.remove(); }, 900);
+}
+function zeigeSterne() {
+  let n = 0;
+  for (const id in sternKapitel) if (state.sterne[id]) n++;
+  document.getElementById("sterneAnz").textContent = "⭐ " + n;
+}
+function regStern(id) { sternKapitel[id] = bauKapitel; }
+function geloest(id) {
+  document.querySelectorAll('.aufgabe[data-id="' + id + '"]').forEach(function (b) {
+    b.classList.add("geloest");
+    const s = b.querySelector(".stern"); if (s) s.textContent = "⭐";
+  });
+  if (!state.sterne[id]) {
+    state.sterne[id] = true;
+    Store.set("sterne", state.sterne);
+    sternFlug(); toast("⭐ Stern gewonnen!");
+    zeigeSterne();
+  }
+}
+
+/* ---------- Aufgaben-Bausteine ---------- */
+function box(parent, id, titel) {
+  regStern(id);
+  const b = el("div", { class: "aufgabe" + (state.sterne[id] ? " geloest" : ""), "data-id": id });
+  b.append(el("div", { class: "akopf", html: '<span class="stern">' + (state.sterne[id] ? "⭐" : "☆") + "</span> " + titel }));
+  parent.append(b);
+  return b;
+}
+/* Auswahlaufgabe: opts = Liste, ok = Index der richtigen Antwort */
+function mc(parent, id, frage, opts, ok, tipp) {
+  const b = box(parent, id, frage);
+  const row = el("div", { class: "optionen" });
+  const fb = el("div", { class: "rm" });
+  opts.forEach(function (o, i) {
+    const bt = el("button", { class: "opt", type: "button", html: o });
+    bt.addEventListener("click", function () {
+      row.querySelectorAll(".opt").forEach(function (x) { x.classList.remove("falsch"); });
+      if (i === ok) {
+        bt.classList.add("richtig"); fb.className = "rm gut"; fb.textContent = "Richtig!"; geloest(id);
+      } else {
+        bt.classList.add("falsch"); fb.className = "rm schlecht";
+        fb.innerHTML = tipp ? "Noch nicht. Tipp: " + tipp : "Noch nicht – versuch es nochmal.";
+      }
+    });
+    row.append(bt);
+  });
+  b.append(row, fb);
+  return b;
+}
+/* Zahl eintippen */
+function num(parent, id, frage, loes, tol, einheit, tipp) {
+  const b = box(parent, id, frage);
+  const inp = el("input", { type: "text", inputmode: "decimal", autocomplete: "off", "aria-label": "Ergebnis" });
+  const bt = el("button", { class: "btn", type: "button", text: "Prüfen" });
+  const fb = el("div", { class: "rm" });
+  function pruefen() {
+    const v = leseZahl(inp.value);
+    inp.classList.remove("richtig", "falsch");
+    if (isNaN(v)) { fb.className = "rm schlecht"; fb.textContent = "Bitte eine Zahl eingeben (mit Punkt, z. B. 1.5)."; return; }
+    const komma = inp.value.indexOf(",") >= 0 ? " Denk dran: Wir schreiben 1.5 mit Punkt." : "";
+    if (Math.abs(v - loes) <= tol + 1e-9) {
+      inp.classList.add("richtig"); fb.className = "rm gut";
+      fb.textContent = "Richtig! " + zahl(loes) + " " + einheit + komma; geloest(id);
+    } else {
+      inp.classList.add("falsch"); fb.className = "rm schlecht";
+      fb.innerHTML = "Noch nicht." + (tipp ? " Tipp: " + tipp : "") + komma;
+    }
+  }
+  bt.addEventListener("click", pruefen);
+  inp.addEventListener("keydown", function (e) { if (e.key === "Enter") pruefen(); });
+  b.append(el("div", { class: "eingabe" }, inp, el("span", { html: einheit }), bt), fb);
+  return b;
+}
+/* Lückentext mit Wortspeicher: teile = Text oder {g:"Wort"} */
+function luecken(parent, id, titel, teile, extra) {
+  const b = box(parent, id, titel || "Lückentext");
+  const chips = el("div", { class: "chips" });
+  const txt = el("p", { class: "lt" });
+  const fb = el("div", { class: "rm" });
+  const gaps = [];
+  let gewaehlt = null;
+  function waehle(g) {
+    gaps.forEach(function (x) { x.classList.remove("gewaehlt"); });
+    gewaehlt = g; if (g) g.classList.add("gewaehlt");
+  }
+  function leeren(g) {
+    const c = g._chip; if (c) c.classList.remove("weg");
+    g._chip = null; g.dataset.ist = ""; g.innerHTML = "&nbsp;"; g.classList.remove("richtig", "falsch");
+  }
+  teile.forEach(function (t) {
+    if (typeof t === "string") { txt.append(document.createTextNode(t)); return; }
+    const g = el("button", { class: "luecke", type: "button", html: "&nbsp;" });
+    g.dataset.soll = t.g; g.dataset.ist = "";
+    g.addEventListener("click", function () { if (g.dataset.ist) { leeren(g); waehle(g); } else waehle(g); });
+    gaps.push(g); txt.append(g);
+  });
+  mischen(gaps.map(function (g) { return g.dataset.soll; }).concat(extra || [])).forEach(function (w) {
+    const c = el("button", { class: "chip", type: "button", text: w });
+    c.addEventListener("click", function () {
+      let g = gewaehlt && !gewaehlt.dataset.ist ? gewaehlt : gaps.find(function (x) { return !x.dataset.ist; });
+      if (!g) return;
+      g.dataset.ist = w; g.textContent = w; g._chip = c; c.classList.add("weg"); g.classList.remove("richtig", "falsch");
+      waehle(gaps.find(function (x) { return !x.dataset.ist; }) || null);
+    });
+    chips.append(c);
+  });
+  const bt = el("button", { class: "btn", type: "button", text: "Prüfen" });
+  bt.addEventListener("click", function () {
+    let alle = true, leer = false;
+    gaps.forEach(function (g) {
+      g.classList.remove("richtig", "falsch");
+      if (!g.dataset.ist) { leer = true; alle = false; return; }
+      if (g.dataset.ist === g.dataset.soll) g.classList.add("richtig"); else { g.classList.add("falsch"); alle = false; }
+    });
+    if (alle) { fb.className = "rm gut"; fb.textContent = "Alles richtig!"; geloest(id); }
+    else { fb.className = "rm schlecht"; fb.textContent = leer ? "Fülle zuerst alle Lücken." : "Rote Lücken antippen und neu füllen."; }
+  });
+  b.append(chips, txt, bt, fb);
+  return b;
+}
+function merke(parent, html) { const m = el("div", { class: "merke", html: html }); parent.append(m); return m; }
+function regler(parent, name, min, max, step, wert, format, onInput) {
+  const r = el("div", { class: "regler" });
+  const inp = el("input", { type: "range", min: String(min), max: String(max), step: String(step), value: String(wert), "aria-label": name.replace(/<[^>]+>/g, "") });
+  const w = el("span", { class: "wert" });
+  function upd() { w.innerHTML = format(parseFloat(inp.value)); if (onInput) onInput(parseFloat(inp.value)); }
+  inp.addEventListener("input", upd);
+  r.append(el("label", { html: name }), inp, w);
+  parent.append(r);
+  w.innerHTML = format(parseFloat(inp.value));
+  r.setze = function (v) { inp.value = String(v); upd(); };
+  r.wert = function () { return parseFloat(inp.value); };
+  return r;
+}
+function knopf(parent, text, fn, cls) {
+  const b = el("button", { class: "btn" + (cls ? " " + cls : ""), type: "button", html: text });
+  b.addEventListener("click", fn); parent.append(b); return b;
+}
+
+/* ---------- Bestenliste (pro Gerät) ---------- */
+const SPIELE = {};
+const hsRender = {};
+function hsListe(key) { const l = Store.get("hs_" + key, []); return Array.isArray(l) ? l : []; }
+function hsEintragen(key, punkte) {
+  const l = hsListe(key);
+  const e = { n: state.name || "Ohne Namen", s: punkte, t: Date.now() };
+  l.push(e);
+  l.sort(function (a, b) { return b.s - a.s || a.t - b.t; });
+  const top = l.slice(0, 5);
+  Store.set("hs_" + key, top);
+  const platz = top.findIndex(function (x) { return x.t === e.t && x.s === e.s; });
+  if (hsRender[key]) hsRender[key](e.t);
+  return platz;   // -1 = nicht in den Top 5
+}
+function hsBox(parent, key, titel, einheit) {
+  SPIELE[key] = { titel: titel, einheit: einheit };
+  const d = el("div", { class: "hs" });
+  parent.append(d);
+  function render(neuT) {
+    const l = hsListe(key);
+    let h = "<h3>🏆 Bestenliste (dieses Gerät)</h3>";
+    if (!l.length) h += '<div class="klein">Noch keine Einträge – sei die oder der Erste!</div>';
+    else {
+      h += "<ol>";
+      l.forEach(function (x) {
+        h += '<li class="' + (x.t === neuT ? "neu" : "") + '">' + esc(x.n) + ": <b>" + zahl(x.s) + "</b> " + einheit + "</li>";
+      });
+      h += "</ol>";
+    }
+    d.innerHTML = h;
+  }
+  hsRender[key] = render; render();
+  return d;
+}
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+/* ---------- Zeichnen ---------- */
+let basisFs = 16;
+function messeFs() { basisFs = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16; }
+function F(k) { return basisFs * (k === undefined ? 1 : k); }
+function font(k, fett) { return (fett ? "700 " : "") + Math.round(F(k)) + 'px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif'; }
+const FARBE = { y: "#2471a3", v: "#e67e22", rot: "#c0392b", gruen: "#1e8a4c", grau: "#9aa5b1", gitter: "#e6ebf1", achse: "#33404f", ziel: "#c0392b" };
+
+function leinwand(parent, draw) {
+  const cv = el("canvas");
+  parent.append(cv);
+  const ctx = cv.getContext("2d");
+  const o = { cv: cv, ctx: ctx, w: 0, h: 0, d: 0 };
+  o.render = function () {
+    const r = parent.getBoundingClientRect();
+    const w = Math.max(10, Math.floor(r.width)), h = Math.max(10, Math.floor(r.height));
+    const d = window.devicePixelRatio || 1;
+    if (w !== o.w || h !== o.h || d !== o.d) {
+      o.w = w; o.h = h; o.d = d; cv.width = Math.round(w * d); cv.height = Math.round(h * d);
+    }
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    draw(ctx, w, h);
+  };
+  o.pos = function (e) { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  return o;
+}
+/* Diagrammrahmen; liefert Umrechnungen */
+function rahmen(w, h, extraL) {
+  const l = F(3.4) + (extraL || 0), r = F(2.6), t = F(1.7), b = F(2.5);
+  return { x: l, y: t, w: Math.max(20, w - l - r), h: Math.max(20, h - t - b) };
+}
+function achsen(ctx, bx, o) {
+  const X = function (v) { return bx.x + (v - o.xmin) / (o.xmax - o.xmin) * bx.w; };
+  const Y = function (v) { return bx.y + bx.h - (v - o.ymin) / (o.ymax - o.ymin) * bx.h; };
+  ctx.save();
+  ctx.lineWidth = 1;
+  const fx = o.fx || o.dx, fy = o.fy || o.dy;
+  ctx.strokeStyle = FARBE.gitter;
+  ctx.beginPath();
+  for (let v = Math.ceil(o.xmin / fx - 1e-9) * fx; v <= o.xmax + 1e-9; v += fx) { ctx.moveTo(X(v), bx.y); ctx.lineTo(X(v), bx.y + bx.h); }
+  for (let v = Math.ceil(o.ymin / fy - 1e-9) * fy; v <= o.ymax + 1e-9; v += fy) { ctx.moveTo(bx.x, Y(v)); ctx.lineTo(bx.x + bx.w, Y(v)); }
+  ctx.stroke();
+  if (o.fx || o.fy) {
+    ctx.strokeStyle = "#d3dae3"; ctx.beginPath();
+    for (let v = Math.ceil(o.xmin / o.dx - 1e-9) * o.dx; v <= o.xmax + 1e-9; v += o.dx) { ctx.moveTo(X(v), bx.y); ctx.lineTo(X(v), bx.y + bx.h); }
+    for (let v = Math.ceil(o.ymin / o.dy - 1e-9) * o.dy; v <= o.ymax + 1e-9; v += o.dy) { ctx.moveTo(bx.x, Y(v)); ctx.lineTo(bx.x + bx.w, Y(v)); }
+    ctx.stroke();
+  }
+  const y0 = (o.ymin <= 0 && o.ymax >= 0) ? Y(0) : bx.y + bx.h;
+  ctx.strokeStyle = FARBE.achse; ctx.fillStyle = FARBE.achse; ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(bx.x, y0); ctx.lineTo(bx.x + bx.w + F(0.9), y0);
+  ctx.moveTo(bx.x, bx.y + bx.h); ctx.lineTo(bx.x, bx.y - F(0.7));
+  ctx.stroke();
+  pfeilspitze(ctx, bx.x + bx.w + F(0.9), y0, 0);
+  pfeilspitze(ctx, bx.x, bx.y - F(0.7), -Math.PI / 2);
+  ctx.font = font(0.78);
+  ctx.textAlign = "center"; ctx.textBaseline = "top";
+  const lx = o.lx || o.dx, ly = o.ly || o.dy;
+  const xf = o.xfmt || function (v) { return zahl(v); };
+  const yf = o.yfmt || function (v) { return zahl(v); };
+  for (let v = Math.ceil(o.xmin / lx - 1e-9) * lx; v <= o.xmax + 1e-9; v += lx) {
+    if ((Math.abs(v) < 1e-9 || Math.abs(v - o.xmin) < 1e-9) && o.ymin < 0) continue;
+    ctx.fillText(xf(v), X(v), y0 + F(0.25));
+  }
+  ctx.textAlign = "right"; ctx.textBaseline = "middle";
+  for (let v = Math.ceil(o.ymin / ly - 1e-9) * ly; v <= o.ymax + 1e-9; v += ly) ctx.fillText(yf(v), bx.x - F(0.3), Y(v));
+  ctx.font = font(0.85, true);
+  ctx.textAlign = "right"; ctx.textBaseline = "bottom";
+  ctx.fillText(o.xlab, bx.x + bx.w + F(1.0), y0 - F(0.3));
+  ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  ctx.fillText(o.ylab, bx.x + F(0.5), bx.y - F(0.9));
+  ctx.restore();
+  return {
+    X: X, Y: Y,
+    iX: function (px) { return o.xmin + (px - bx.x) / bx.w * (o.xmax - o.xmin); },
+    iY: function (py) { return o.ymin + (bx.y + bx.h - py) / bx.h * (o.ymax - o.ymin); }
+  };
+}
+function pfeilspitze(ctx, x, y, w, g) {
+  g = g || F(0.55);
+  ctx.save(); ctx.translate(x, y); ctx.rotate(w);
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-g, -g * 0.5); ctx.lineTo(-g, g * 0.5); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+function pfeil(ctx, x1, y1, x2, y2, farbe, dick, beidseitig) {
+  ctx.save(); ctx.strokeStyle = farbe; ctx.fillStyle = farbe; ctx.lineWidth = dick || 3;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  const w = Math.atan2(y2 - y1, x2 - x1);
+  pfeilspitze(ctx, x2, y2, w, F(0.6));
+  if (beidseitig) pfeilspitze(ctx, x1, y1, w + Math.PI, F(0.6));
+  ctx.restore();
+}
+function text(ctx, t, x, y, k, farbe, ausr, basis, fett) {
+  ctx.save(); ctx.font = font(k || 1, fett); ctx.fillStyle = farbe || FARBE.achse;
+  ctx.textAlign = ausr || "center"; ctx.textBaseline = basis || "middle"; ctx.fillText(t, x, y); ctx.restore();
+}
+function kurve(ctx, A, fn, x0, x1, farbe, dick, gestrichelt) {
+  ctx.save(); ctx.strokeStyle = farbe; ctx.lineWidth = dick || 3; if (gestrichelt) ctx.setLineDash(gestrichelt);
+  ctx.beginPath();
+  const n = 300;
+  for (let i = 0; i <= n; i++) {
+    const x = x0 + (x1 - x0) * i / n; const px = A.X(x), py = A.Y(fn(x));
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke(); ctx.restore();
+}
+function punkt(ctx, x, y, r, farbe) { ctx.save(); ctx.fillStyle = farbe; ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fill(); ctx.restore(); }
+function strich(ctx, x1, y1, x2, y2, farbe, dick, dash) {
+  ctx.save(); ctx.strokeStyle = farbe; ctx.lineWidth = dick || 1.5; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+}
+/* Feder (Zickzack) senkrecht */
+function feder(ctx, x, y1, y2, breite, windungen) {
+  ctx.save(); ctx.strokeStyle = "#566573"; ctx.lineWidth = 2.2; ctx.beginPath();
+  const n = windungen * 2, ende = F(0.6);
+  ctx.moveTo(x, y1); ctx.lineTo(x, y1 + ende);
+  for (let i = 1; i <= n; i++) {
+    const yy = y1 + ende + (y2 - y1 - 2 * ende) * (i - 0.5) / n;
+    ctx.lineTo(x + (i % 2 ? breite : -breite), yy);
+  }
+  ctx.lineTo(x, y2 - ende); ctx.lineTo(x, y2); ctx.stroke(); ctx.restore();
+}
+/* Schaukel: Drehpunkt (px,py), Länge L in px, Winkel phi (vorn = rechts positiv) */
+function schaukel(ctx, px, py, L, phi, farbe, grau) {
+  const sx = px + L * Math.sin(phi), sy = py + L * Math.cos(phi);
+  ctx.save();
+  ctx.strokeStyle = grau ? "#c3cad3" : "#6e4b2a"; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(sx, sy); ctx.stroke();
+  const b = Math.min(L * 0.2, F(2.6));
+  ctx.translate(sx, sy); ctx.rotate(-phi);
+  ctx.fillStyle = grau ? "#d5dbe3" : "#8e5b2f";
+  ctx.fillRect(-b * 0.55, -b * 0.08, b * 1.1, b * 0.16);
+  if (!grau) {
+    ctx.strokeStyle = farbe; ctx.lineWidth = Math.max(3, b * 0.16); ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(-b * 0.15, -b * 0.12); ctx.lineTo(-b * 0.32, -b * 0.95); ctx.stroke();       // Rumpf
+    ctx.beginPath(); ctx.moveTo(-b * 0.15, -b * 0.12); ctx.lineTo(b * 0.45, -b * 0.16); ctx.lineTo(b * 0.55, b * 0.45); ctx.stroke(); // Beine
+    ctx.beginPath(); ctx.moveTo(-b * 0.28, -b * 0.75); ctx.lineTo(0, -b * 0.62); ctx.stroke(); // Arm zum Seil
+    ctx.fillStyle = "#f2c9a0"; ctx.beginPath(); ctx.arc(-b * 0.36, -b * 1.22, b * 0.28, 0, 2 * Math.PI); ctx.fill();
+  }
+  ctx.restore();
+  return { x: sx, y: sy };
+}
+function gestell(ctx, px, py, L, breite) {
+  ctx.save(); ctx.strokeStyle = "#7b8794"; ctx.lineWidth = 5; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(px - breite, py); ctx.lineTo(px + breite, py); ctx.stroke();
+  ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(px - breite * 0.9, py); ctx.lineTo(px - breite * 1.3, py + L * 1.12);
+  ctx.moveTo(px + breite * 0.9, py); ctx.lineTo(px + breite * 1.3, py + L * 1.12); ctx.stroke();
+  ctx.fillStyle = "#cfe8c4"; ctx.fillRect(px - breite * 2.2, py + L * 1.12, breite * 4.4, F(0.5));
+  ctx.restore();
+}
+
+/* =====================================================================
+   FOLIEN – Kapitel Start und 1 (Einstieg)
+   ===================================================================== */
+const KAPITEL = [
+  { k: "start", n: "Start" }, { k: "k1", n: "1 Einstieg" }, { k: "k2", n: "2 Sinus" },
+  { k: "k3", n: "3 Schwingungen" }, { k: "k4", n: "4 Wellen" }, { k: "k5", n: "5 Wellenformel" }, { k: "ende", n: "Abschluss" }
+];
+const FOLIEN = [];
+function folie(def) { FOLIEN.push(def); }
+
+/* ---------- Startfolie ---------- */
+folie({
+  kap: "start", titel: "Willkommen zur Rundfahrt!", min: 1, layout: "eins",
+  auftrag: "",
+  bau: function (f) {
+    const s = el("div", { class: "start" });
+    s.append(el("h1", { text: "🚌 Wiederholungs-Rundfahrt Physik" }));
+    s.append(el("p", { style: "text-align:center;margin:0", html: "Sicherheit · Einheiten · Diagramme · Sinus · Schwingungen · Wellen · <b>c = λ · f</b>" }));
+    const inp = el("input", { type: "text", maxlength: "24", placeholder: "Dein Vorname", "aria-label": "Dein Vorname", value: state.name });
+    const los = el("button", { class: "btn gross", type: "button", text: "Los geht's ▶" });
+    function start() {
+      state.name = inp.value.trim().slice(0, 24); Store.set("name", state.name);
+      document.getElementById("nameAnz").textContent = state.name;
+      gehe(1);
+    }
+    los.addEventListener("click", start);
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") start(); });
+    s.append(el("div", { class: "zeile" }, inp, los));
+    const weiter = el("div", { class: "zeile" });
+    s.append(weiter);
+    const k = el("div", { class: "kacheln" });
+    [["⏱", "Du hast <b>67.5 Minuten</b>. Auf jeder Folie steht, wie lange du ungefähr brauchst."],
+     ["👆", "Probiere alles aus: <b>Regler</b>, <b>Knöpfe</b>, <b>Ziehen</b> und <b>Antippen</b>."],
+     ["⭐", "Für jedes gelöste Rätsel bekommst du <b>einen Stern</b>."],
+     ["🏆", "5 kleine <b>Spiele</b> mit Bestenliste auf diesem Gerät."],
+     ["⌨️", "<b>← →</b> oder wischen: blättern · <b>F</b> Vollbild · <b>G</b> große Schrift"],
+     ["✏️", "Dezimalzahlen schreiben wir mit <b>Punkt</b>: 1.5 statt 1,5"]].forEach(function (z) {
+      k.append(el("div", { class: "kachel", html: '<span style="font-size:1.4rem">' + z[0] + "</span> " + z[1] }));
+    });
+    s.append(k);
+    if (!Store.ok()) s.append(el("p", { class: "klein", style: "text-align:center", text: "Hinweis: In dieser Ansicht kann nichts gespeichert werden. Sterne und Bestwerte gelten nur, bis die Seite geschlossen wird." }));
+    f.inhalt.append(s);
+    return {
+      show: function () {
+        inp.value = state.name;
+        weiter.innerHTML = "";
+        const z = Store.get("folie", 0);
+        if (z > 1 && z < FOLIEN.length) {
+          const b = el("button", { class: "btn hell", type: "button", text: "Weiter bei Folie " + (z + 1) + ": " + FOLIEN[z].titel });
+          b.addEventListener("click", function () { gehe(z); });
+          weiter.append(b);
+        }
+      }
+    };
+  }
+});
+
+/* ---------- 1.1 Sicherheit: Raumbild ---------- */
+folie({
+  kap: "k1", titel: "Sicherheit im Physikraum", min: 4,
+  auftrag: "Tippe auf die Dinge im Raum. Entscheide: <b>Gefahr</b> oder <b>keine Gefahr</b>?",
+  bau: function (f) {
+    const DINGE = [
+      { id: "jacke", n: "Jacke auf dem Netzgerät", g: true, w: "Lüftungsschlitze frei lassen – sonst überhitzt das Gerät (Brandgefahr)." },
+      { id: "kabel", n: "Kabel mit kaputter Isolierung", g: true, w: "Defekte Kabel nicht benutzen und der Lehrkraft melden (Stromschlag)." },
+      { id: "becher", n: "Getränk neben dem Netzgerät", g: true, w: "Im Physikraum wird nicht gegessen und getrunken – Flüssigkeit und Strom!" },
+      { id: "stativ", n: "Stativ an der Tischkante", g: true, w: "Stativ standsicher aufstellen – sonst kippt es um." },
+      { id: "rucksack", n: "Rucksack im Gang", g: true, w: "Taschen an ihren Platz – Fluchtwege frei halten." },
+      { id: "rennen", n: "Jemand rennt durch den Raum", g: true, w: "Im Physikraum nicht rennen – Stolper- und Unfallgefahr." },
+      { id: "loescher", n: "Feuerlöscher an der Wand", g: false, w: "Gut sichtbar und erreichbar – so soll es sein." },
+      { id: "notaus", n: "Not-Aus-Schalter", g: false, w: "Im Notfall drücken – er schaltet den Strom ab." },
+      { id: "ausgang", n: "Notausgang ist frei", g: false, w: "Der Fluchtweg ist frei und gut markiert." },
+      { id: "brille", n: "Schutzbrille liegt bereit", g: false, w: "Schützt die Augen, z. B. vor einer zurückschnellenden Feder." },
+      { id: "hilfe", n: "Erste-Hilfe-Kasten", g: false, w: "Gut zu wissen, wo er hängt." }
+    ];
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 800 450"); svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+    svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "Physikraum");
+    svg.innerHTML =
+      '<rect x="0" y="0" width="800" height="300" fill="#eaf1f8"/>' +
+      '<rect x="0" y="300" width="800" height="150" fill="#dccdae"/>' +
+      '<line x1="0" y1="300" x2="800" y2="300" stroke="#b9a684" stroke-width="3"/>' +
+      '<rect x="190" y="35" width="150" height="105" fill="#cfe6fb" stroke="#8aa4bd" stroke-width="5"/>' +
+      '<line x1="265" y1="35" x2="265" y2="140" stroke="#8aa4bd" stroke-width="4"/>' +
+      '<rect x="360" y="40" width="200" height="80" rx="4" fill="#2e4d3a"/>' +
+      '<text x="460" y="88" fill="#eef" font-size="22" text-anchor="middle" font-family="system-ui,sans-serif">T = 2π√(m/D)</text>' +
+      /* Tisch */
+      '<rect x="170" y="236" width="440" height="16" rx="3" fill="#a07a52"/>' +
+      '<rect x="185" y="252" width="12" height="110" fill="#8a6644"/><rect x="583" y="252" width="12" height="110" fill="#8a6644"/>';
+    function g(id, inner, hit) {
+      const e = document.createElementNS(ns, "g");
+      e.setAttribute("class", "ding"); e.setAttribute("data-id", id);
+      e.innerHTML = inner + '<rect class="ring" x="' + hit[0] + '" y="' + hit[1] + '" width="' + hit[2] + '" height="' + hit[3] +
+        '" rx="10" fill="rgba(255,255,255,0.01)" stroke="transparent" stroke-width="4" stroke-dasharray="8 5"/>' +
+        '<text class="mk" x="' + (hit[0] + hit[2] - 4) + '" y="' + (hit[1] + 4) + '" font-size="30" text-anchor="middle" dominant-baseline="middle"></text>';
+      svg.append(e); return e;
+    }
+    const E = function (t, x, y, s) { return '<text x="' + x + '" y="' + y + '" font-size="' + s + '" text-anchor="middle" dominant-baseline="middle">' + t + "</text>"; };
+    g("jacke", '<rect x="225" y="196" width="95" height="40" rx="4" fill="#4d5866"/><circle cx="245" cy="216" r="6" fill="#e74c3c"/><circle cx="265" cy="216" r="6" fill="#222"/>' + E("🧥", 290, 192, 46), [218, 160, 110, 80]);
+    g("becher", E("🥤", 345, 214, 36), [326, 188, 40, 50]);
+    g("kabel", '<path d="M320 228 C 360 260, 380 200, 420 232 S 470 226, 480 236" stroke="#d35400" stroke-width="5" fill="none"/>' +
+      '<path d="M395 214 l8 10 l-7 3 l9 12" stroke="#f1c40f" stroke-width="3" fill="none"/>' + E("⚡", 410, 205, 22), [370, 190, 115, 52]);
+    g("brille", E("🥽", 520, 222, 34), [497, 198, 48, 44]);
+    g("stativ", '<g transform="rotate(14 600 236)"><rect x="575" y="230" width="50" height="9" fill="#555"/><rect x="597" y="110" width="6" height="122" fill="#777"/>' +
+      '<rect x="597" y="122" width="34" height="5" fill="#777"/><line x1="628" y1="127" x2="628" y2="150" stroke="#555" stroke-width="2"/><rect x="619" y="150" width="18" height="16" fill="#8e44ad"/></g>', [565, 100, 80, 145]);
+    g("rucksack", E("🎒", 400, 392, 52), [370, 360, 62, 66]);
+    g("rennen", E("🏃", 95, 372, 74), [50, 325, 92, 95]);
+    g("notaus", '<rect x="70" y="170" width="54" height="54" rx="6" fill="#f4d03f"/><circle cx="97" cy="197" r="18" fill="#c0392b"/>' +
+      '<text x="97" y="240" font-size="15" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700" fill="#333">NOT-AUS</text>', [60, 160, 74, 90]);
+    g("hilfe", '<rect x="610" y="50" width="62" height="52" rx="6" fill="#27ae60"/><rect x="634" y="60" width="14" height="32" fill="#fff"/><rect x="625" y="69" width="32" height="14" fill="#fff"/>', [602, 42, 78, 68]);
+    g("loescher", E("🧯", 652, 262, 46), [628, 232, 50, 64]);
+    g("ausgang", '<rect x="690" y="130" width="90" height="170" fill="#b8c4cf" stroke="#7f8c99" stroke-width="4"/><circle cx="765" cy="215" r="5" fill="#555"/>' +
+      '<rect x="688" y="98" width="94" height="26" rx="3" fill="#1e8a4c"/><text x="735" y="116" font-size="12.5" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif" font-weight="700">NOTAUSGANG</text>', [684, 92, 102, 212]);
+    f.zeichen.append(svg);
+    f.steuer.append(el("span", { class: "info", html: "Geprüft: <b><span class='zz'>0</span> von " + DINGE.length + "</b>" }));
+    const zz = f.steuer.querySelector(".zz");
+
+    const wahl = el("div", { class: "aufgabe" });
+    wahl.innerHTML = '<div class="akopf">👆 Tippe im Bild auf etwas.</div>';
+    f.aufgaben.append(wahl);
+    const raum = box(f.aufgaben, "si_raum", "Alle " + DINGE.length + " Dinge richtig eingeordnet");
+    raum.append(el("div", { class: "klein", text: "Der Stern kommt, wenn alle Dinge richtig eingeordnet sind." }));
+    mc(f.aufgaben, "si_feuer", "Feueralarm während eines Versuchs! Was machst du zuerst?",
+      ["Rucksack packen", "Netzgerät ausschalten, alles liegen lassen", "Aus dem Fenster schauen"], 1,
+      "Erst den Versuch beenden: Strom aus! Dann über den Fluchtweg zum Sammelplatz.");
+
+    const ok = {};
+    function markiere(id, gut) {
+      const e = svg.querySelector('.ding[data-id="' + id + '"]');
+      e.querySelector(".mk").textContent = gut ? "✅" : "❌";
+    }
+    function waehle(id) {
+      svg.querySelectorAll(".ring").forEach(function (r) { r.setAttribute("stroke", "transparent"); });
+      const e = svg.querySelector('.ding[data-id="' + id + '"]');
+      e.querySelector(".ring").setAttribute("stroke", "#f5b301");
+      const d = DINGE.find(function (x) { return x.id === id; });
+      wahl.innerHTML = "";
+      wahl.append(el("div", { class: "akopf", text: d.n }));
+      const row = el("div", { class: "optionen" });
+      const fb = el("div", { class: "rm" });
+      [["⚠️ Gefahr", true], ["✅ Keine Gefahr", false]].forEach(function (o) {
+        const b = el("button", { class: "opt", type: "button", text: o[0] });
+        b.addEventListener("click", function () {
+          row.querySelectorAll(".opt").forEach(function (x) { x.classList.remove("richtig", "falsch"); });
+          const richtig = o[1] === d.g;
+          b.classList.add(richtig ? "richtig" : "falsch");
+          fb.className = "rm " + (richtig ? "gut" : "schlecht");
+          fb.textContent = richtig ? (d.g ? "Richtig, Gefahr! " : "Richtig! ") + d.w : "Schau nochmal genau hin.";
+          if (richtig) { ok[id] = true; markiere(id, true); } else if (!ok[id]) markiere(id, false);
+          const n = Object.keys(ok).length; zz.textContent = n;
+          if (n === DINGE.length) geloest("si_raum");
+        });
+        row.append(b);
+      });
+      wahl.append(row, fb);
+    }
+    svg.addEventListener("click", function (e) {
+      const d = e.target.closest ? e.target.closest(".ding") : null;
+      if (d) waehle(d.getAttribute("data-id"));
+    });
+    return {};
+  }
+});
+
+/* ---------- 1.2 Einheiten-Blitz (Spiel) ---------- */
+folie({
+  kap: "k1", titel: "Spiel: Einheiten-Blitz", min: 4,
+  auftrag: "Rechne in die neue Einheit um. Du hast <b>60 Sekunden</b>. Ab 8 Punkten gibt es einen Stern.",
+  bau: function (f) {
+    const POOL = [
+      ["36 km/h", "m/s", 10], ["72 km/h", "m/s", 20], ["25 m/s", "km/h", 90], ["750 g", "kg", 0.75], ["450 g", "kg", 0.45],
+      ["1.2 min", "s", 72], ["2.5 min", "s", 150], ["4.5 cm", "m", 0.045], ["3.5 cm", "m", 0.035], ["800 ms", "s", 0.8],
+      ["1.5 kN", "N", 1500], ["0.5 h", "s", 1800], ["224 cm", "m", 2.24], ["500 ms", "s", 0.5], ["1.7 kHz", "Hz", 1700],
+      ["20 cm", "m", 0.2], ["15 mm", "m", 0.015], ["80 cm", "m", 0.8], ["400 ms", "s", 0.4], ["0.85 kHz", "Hz", 850],
+      ["200 g", "kg", 0.2], ["2 h", "min", 120], ["60 cm", "m", 0.6], ["3 km", "m", 3000]
+    ];
+    const FAKT = [10, 0.1, 100, 0.01, 1000, 0.001];
+    const z = f.zeichen;
+    z.style.overflow = "auto";
+    const feld = el("div", { class: "mitte" });
+    z.append(feld);
+    const kopf = el("div", { class: "spielkopf", style: "width:100%;max-width:36rem" });
+    const pAnz = el("span", { text: "Punkte: 0" });
+    const tAnz = el("span", { text: "60 s" });
+    const balken = el("div", { class: "zeitbalken" }, el("div"));
+    kopf.append(pAnz, balken, tAnz);
+    const frage = el("div", { class: "gfrage", text: "Bereit?" });
+    const opts = el("div", { class: "goptionen" });
+    const fb = el("div", { class: "rm", style: "font-size:1.1rem" });
+    const startBt = el("button", { class: "btn gross", type: "button", text: "▶ Spiel starten" });
+    feld.append(kopf, frage, opts, fb, startBt);
+    merke(f.aufgaben, "<b>So geht's:</b> k = 1000 · c = 0.01 · m = 0.001<br>1 kg = 1000 g · 1 min = 60 s · 1 h = 3600 s<br>m/s → km/h: <b>· 3.6</b> &nbsp; km/h → m/s: <b>: 3.6</b>");
+    const st = box(f.aufgaben, "eh_8", "Erreiche mindestens 8 Punkte");
+    st.append(el("div", { class: "klein", text: "Jede richtige Antwort gibt 1 Punkt." }));
+    hsBox(f.aufgaben, "einheiten", "Einheiten-Blitz", "Punkte");
+    let lauf = false, zeit = 60, punkte = 0, sperre = 0, letzte = -1, aktP = null;
+    function neueFrage() {
+      let i; do { i = Math.floor(Math.random() * POOL.length); } while (i === letzte);
+      letzte = i;
+      const p = POOL[i]; aktP = p;
+      frage.innerHTML = p[0] + " = <span style='color:#e67e22'>?</span> " + p[1];
+      const set = [p[2]];
+      const kand = mischen(FAKT.concat(p[1] === "km/h" || p[1] === "m/s" ? [3.6, 1 / 3.6] : []));
+      for (const k of kand) {
+        const v = parseFloat((p[2] * k).toPrecision(6));
+        if (set.every(function (s) { return Math.abs(s - v) > 1e-9; })) set.push(v);
+        if (set.length === 3) break;
+      }
+      opts.innerHTML = "";
+      mischen(set).forEach(function (v) {
+        const b = el("button", { class: "opt", type: "button", text: zahl(v, 4) + " " + p[1] });
+        b.addEventListener("click", function () {
+          if (!lauf || sperre > 0) return;
+          if (Math.abs(v - p[2]) < 1e-9) {
+            punkte++; pAnz.textContent = "Punkte: " + punkte; b.classList.add("richtig"); fb.className = "rm gut"; fb.textContent = "Richtig!";
+            sperre = 0.35;
+          } else {
+            b.classList.add("falsch"); fb.className = "rm schlecht"; fb.textContent = "Falsch – richtig ist " + zahl(p[2], 4) + " " + p[1];
+            sperre = 1.3;
+          }
+        });
+        opts.append(b);
+      });
+    }
+    function starten() {
+      lauf = true; zeit = 60; punkte = 0; sperre = 0; pAnz.textContent = "Punkte: 0"; fb.textContent = "";
+      startBt.style.display = "none"; neueFrage();
+    }
+    function ende(abbruch) {
+      lauf = false; startBt.style.display = ""; startBt.textContent = "↻ Nochmal spielen"; opts.innerHTML = "";
+      if (abbruch) { frage.textContent = "Spiel abgebrochen."; return; }
+      frage.textContent = "Zeit um! " + punkte + " Punkte";
+      const pl = hsEintragen("einheiten", punkte);
+      fb.className = "rm gut"; fb.textContent = pl === 0 ? "🏆 Neuer Rekord auf diesem Gerät!" : pl > 0 ? "Platz " + (pl + 1) + " in der Bestenliste!" : "";
+      if (punkte >= 8) geloest("eh_8");
+    }
+    startBt.addEventListener("click", starten);
+    return {
+      tick: function (dt) {
+        if (!lauf) return;
+        zeit -= dt; balken.firstChild.style.width = Math.max(0, zeit / 60 * 100) + "%"; tAnz.textContent = Math.max(0, Math.ceil(zeit)) + " s";
+        if (sperre > 0) { sperre -= dt; if (sperre <= 0) { fb.textContent = ""; neueFrage(); } }
+        if (zeit <= 0) ende(false);
+      },
+      hide: function () { if (lauf) ende(true); },
+      test: { starten: starten, ok: function () { return aktP ? zahl(aktP[2], 4) + " " + aktP[1] : null; }, zustand: function () { return { lauf: lauf, punkte: punkte }; }, setzeZeit: function (t) { zeit = t; } }
+    };
+  }
+});
+
+/* ---------- Daten Federversuch (klausur_final A1) ---------- */
+const FS_DATEN = [[0, 0], [0.4, 2.0], [0.8, 4.1], [1.2, 5.9], [1.6, 8.0], [2.0, 10.0], [2.4, 10.0], [2.8, 10.0]];
+function sVonF(Fk) {
+  for (let i = 1; i < FS_DATEN.length; i++) {
+    const a = FS_DATEN[i - 1], b = FS_DATEN[i];
+    if (Fk <= b[0]) return a[1] + (b[1] - a[1]) * (Fk - a[0]) / (b[0] - a[0]);
+  }
+  return 10;
+}
+function fsDiagramm(ctx, w, h) {
+  const bx = rahmen(w, h);
+  return achsen(ctx, bx, { xmin: 0, xmax: 3.0, ymin: 0, ymax: 12, dx: 0.4, dy: 2, fx: 0.2, fy: 1, xlab: "F in N", ylab: "s in cm" });
+}
+function fsKurve(ctx, A, farbe) {
+  ctx.save(); ctx.strokeStyle = farbe || FARBE.y; ctx.lineWidth = 3; ctx.beginPath();
+  FS_DATEN.forEach(function (p, i) { if (i === 0) ctx.moveTo(A.X(p[0]), A.Y(p[1])); else ctx.lineTo(A.X(p[0]), A.Y(p[1])); });
+  ctx.stroke();
+  FS_DATEN.forEach(function (p) { punkt(ctx, A.X(p[0]), A.Y(p[1]), 4.5, farbe || FARBE.y); });
+  ctx.restore();
+}
+
+/* ---------- 1.3 Werte ablesen ---------- */
+folie({
+  kap: "k1", titel: "Diagramme: Werte ablesen", min: 3,
+  auftrag: "Daria und Ömer hängen Massestücke an eine Feder. <b>Ziehe</b> im Diagramm die Ablese-Linie.",
+  bau: function (f) {
+    let Fk = 1.2;
+    const L = leinwand(f.zeichen, function (ctx, w, h) {
+      const A = fsDiagramm(ctx, w, h);
+      fsKurve(ctx, A);
+      const s = sVonF(Fk);
+      strich(ctx, A.X(Fk), A.Y(0), A.X(Fk), A.Y(s), FARBE.rot, 2.5, [7, 5]);
+      strich(ctx, A.X(Fk), A.Y(s), A.X(0), A.Y(s), FARBE.rot, 2.5, [7, 5]);
+      punkt(ctx, A.X(Fk), A.Y(s), 7, FARBE.rot);
+      punkt(ctx, A.X(Fk), A.Y(0), 9, FARBE.rot);
+      text(ctx, "↔ ziehen", A.X(Fk), A.Y(0) - F(1.1), 0.8, FARBE.rot);
+      L.A = A;
+    });
+    let zieh = false;
+    function setz(e) { if (!L.A) return; const p = L.pos(e); Fk = Math.max(0, Math.min(2.8, Math.round(L.A.iX(p.x) * 10) / 10)); }
+    L.cv.addEventListener("pointerdown", function (e) { zieh = true; L.cv.setPointerCapture(e.pointerId); setz(e); });
+    L.cv.addEventListener("pointermove", function (e) { if (zieh) setz(e); });
+    L.cv.addEventListener("pointerup", function () { zieh = false; });
+    f.steuer.append(el("span", { class: "info", html: "Tipp: Erst <b>senkrecht</b> hoch zur Kurve, dann <b>waagerecht</b> zur Achse." }));
+    num(f.aufgaben, "ab_1", "Bei <i>F</i> = 1.2 N ist die Dehnung <i>s</i> = …", 6, 0.3, "cm", "Linie bei 1.2 N, dann waagerecht nach links schauen.");
+    num(f.aufgaben, "ab_2", "Für <i>s</i> = 8 cm braucht man die Kraft <i>F</i> = …", 1.6, 0.05, "N", "Diesmal von der s-Achse (8 cm) waagerecht zur Kurve, dann nach unten.");
+    mc(f.aufgaben, "ab_3", "Ab welcher Kraft bleibt die Dehnung gleich?", ["1.0 N", "2.0 N", "2.8 N"], 1, "Wo wird die Kurve waagerecht?");
+    return { tick: function () { L.render(); } };
+  }
+});
+
+/* ---------- 1.4 Punkte eintragen ---------- */
+folie({
+  kap: "k1", titel: "Diagramme: Punkte eintragen", min: 3,
+  auftrag: "Ben und Ayla haben gemessen. <b>Tippe</b> jeden Messpunkt ins Diagramm. Nochmal tippen = löschen.",
+  bau: function (f) {
+    const TAB = [[0.4, 1.0], [0.8, 2.0], [1.2, 3.0], [1.6, 4.0], [2.0, 5.0]];
+    let pkte = [];
+    const L = leinwand(f.zeichen, function (ctx, w, h) {
+      const bx = rahmen(w, h);
+      const A = achsen(ctx, bx, { xmin: 0, xmax: 2.4, ymin: 0, ymax: 6, dx: 0.4, dy: 1, fx: 0.2, fy: 0.5, xlab: "F in N", ylab: "s in cm" });
+      L.A = A;
+      pkte.forEach(function (p) {
+        const gut = TAB.some(function (t) { return Math.abs(t[0] - p[0]) < 1e-6 && Math.abs(t[1] - p[1]) < 1e-6; });
+        const c = gut ? FARBE.gruen : FARBE.rot;
+        ctx.save(); ctx.strokeStyle = c; ctx.lineWidth = 3.5;
+        const x = A.X(p[0]), y = A.Y(p[1]), r = F(0.5);
+        ctx.beginPath(); ctx.moveTo(x - r, y - r); ctx.lineTo(x + r, y + r); ctx.moveTo(x + r, y - r); ctx.lineTo(x - r, y + r); ctx.stroke(); ctx.restore();
+      });
+    });
+    const tab = el("table", { class: "ueb" });
+    tab.innerHTML = "<tr><th><i>F</i> in N</th>" + TAB.map(function (t) { return "<td>" + zahl(t[0]) + "</td>"; }).join("") + "</tr>" +
+      "<tr><th><i>s</i> in cm</th>" + TAB.map(function (t) { return "<td>" + zahl(t[1]) + "</td>"; }).join("") + "</tr>";
+    f.aufgaben.append(tab);
+    const st = box(f.aufgaben, "pe_1", "Alle 5 Punkte richtig eingetragen");
+    const fb = el("div", { class: "rm", text: "Grün = richtig, rot = falsch." });
+    st.append(fb);
+    mc(f.aufgaben, "pe_2", "Die Punkte liegen auf …", ["einer Sinuskurve", "einer waagerechten Linie", "einer Geraden durch den Ursprung"], 2,
+      "Lege gedanklich ein Lineal an. Wo fängt die Linie an?");
+    L.cv.addEventListener("pointerdown", function (e) {
+      if (!L.A) return;
+      const p = L.pos(e);
+      const x = Math.round(L.A.iX(p.x) / 0.2) * 0.2, y = Math.round(L.A.iY(p.y) / 0.5) * 0.5;
+      if (x < -1e-6 || x > 2.4 + 1e-6 || y < -1e-6 || y > 6 + 1e-6) return;
+      const xr = Math.round(x * 10) / 10, yr = Math.round(y * 10) / 10;
+      const i = pkte.findIndex(function (q) { return Math.abs(q[0] - xr) < 1e-6 && Math.abs(q[1] - yr) < 1e-6; });
+      if (i >= 0) pkte.splice(i, 1); else pkte.push([xr, yr]);
+      const gut = pkte.filter(function (q) { return TAB.some(function (t) { return Math.abs(t[0] - q[0]) < 1e-6 && Math.abs(t[1] - q[1]) < 1e-6; }); }).length;
+      const schlecht = pkte.length - gut;
+      fb.className = "rm" + (schlecht ? " schlecht" : "");
+      fb.textContent = gut + " von 5 richtig" + (schlecht ? ", " + schlecht + " falsch (antippen zum Löschen)" : "");
+      if (gut === 5 && schlecht === 0) { fb.className = "rm gut"; fb.textContent = "Super, alle 5 Punkte stimmen!"; geloest("pe_1"); }
+    });
+    return { tick: function () { L.render(); } };
+  }
+});
+
+/* ---------- 1.5 Diagramm beschreiben ---------- */
+folie({
+  kap: "k1", titel: "Diagramme: beschreiben", min: 2.5,
+  auftrag: "Schau dir die zwei Abschnitte an. Fülle dann den Lückentext.",
+  bau: function (f) {
+    let abschnitt = 0;
+    const L = leinwand(f.zeichen, function (ctx, w, h) {
+      const A = fsDiagramm(ctx, w, h);
+      if (abschnitt === 1) { ctx.save(); ctx.fillStyle = "rgba(36,113,163,.12)"; ctx.fillRect(A.X(0), A.Y(12), A.X(2.0) - A.X(0), A.Y(0) - A.Y(12)); ctx.restore(); }
+      if (abschnitt === 2) { ctx.save(); ctx.fillStyle = "rgba(230,126,34,.15)"; ctx.fillRect(A.X(2.0), A.Y(12), A.X(2.8) - A.X(2.0), A.Y(0) - A.Y(12)); ctx.restore(); }
+      fsKurve(ctx, A);
+      if (abschnitt === 1) text(ctx, "steigt gleichmäßig", A.X(0.9), A.Y(7.5), 1, FARBE.y, "center", "middle", true);
+      if (abschnitt === 2) text(ctx, "bleibt konstant", A.X(2.4), A.Y(11.2), 1, FARBE.v, "center", "middle", true);
+    });
+    knopf(f.steuer, "Abschnitt 1", function () { abschnitt = 1; }, "hell");
+    knopf(f.steuer, "Abschnitt 2", function () { abschnitt = 2; }, "hell");
+    luecken(f.aufgaben, "db_1", "Beschreibe das Diagramm", [
+      "Das Diagramm zeigt die ", { g: "Dehnung" }, " s in Abhängigkeit von der ", { g: "Kraft" }, " F. Bis 2.0 N ",
+      { g: "steigt" }, " die Kurve gleichmäßig an: doppelte Kraft – ", { g: "doppelte" }, " Dehnung. Ab 2.0 N bleibt die Dehnung ",
+      { g: "konstant" }, " bei 10 cm."], ["Zeit", "fällt", "halbe"]);
+    merke(f.aufgaben, "Warum konstant? Bei 10 cm <b>setzt der Massehalter auf dem Tisch auf</b>.");
+    return { tick: function () { L.render(); } };
+  }
+});
+
+/* =====================================================================
+   FOLIEN – Kapitel 2 (Sinus) und 3 (Schwingungen)
+   ===================================================================== */
+
+/* ---------- 2.1 Sinus am Einheitskreis ---------- */
+folie({
+  kap: "k2", titel: "Die Sinusfunktion", min: 3,
+  auftrag: "Drücke ▶ oder <b>ziehe</b> den roten Punkt auf dem Kreis. Beobachte die Höhe.",
+  bau: function (f) {
+    let phi = 0.8, laeuft = false;
+    const L = leinwand(f.zeichen, function (ctx, w, h) {
+      const r = Math.min(h * 0.36, w * 0.19);
+      const cx = F(1.2) + r, cy = h / 2;
+      const x0 = cx + r + F(2.2), x1 = w - F(2.2);
+      const X = function (p) { return x0 + p / (2 * Math.PI) * (x1 - x0); };
+      const Y = function (v) { return cy - v * r; };
+      L.geo = { r: r, cx: cx, cy: cy, x0: x0, x1: x1 };
+      // Kreis
+      ctx.save(); ctx.strokeStyle = "#c6d0dc"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(cx - r - F(0.6), cy); ctx.lineTo(cx + r + F(0.6), cy); ctx.moveTo(cx, cy - r - F(0.6)); ctx.lineTo(cx, cy + r + F(0.6)); ctx.stroke();
+      ctx.strokeStyle = FARBE.achse; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.stroke();
+      ctx.strokeStyle = FARBE.v; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, r * 0.25, 0, -phi, true); ctx.stroke();
+      ctx.restore();
+      const px = cx + r * Math.cos(phi), py = cy - r * Math.sin(phi);
+      strich(ctx, cx, cy, px, py, FARBE.achse, 3);
+      strich(ctx, px, cy, px, py, FARBE.rot, 5);
+      text(ctx, "φ", cx + r * 0.38 * Math.cos(phi / 2), cy - r * 0.38 * Math.sin(phi / 2), 0.95, FARBE.v, "center", "middle", true);
+      text(ctx, "r = 1", cx - r * 0.55, cy + r + F(0.9), 0.8, FARBE.text2);
+      // Achsen rechts
+      ctx.save(); ctx.strokeStyle = FARBE.gitter; ctx.lineWidth = 1; ctx.beginPath();
+      [-1, -0.5, 0.5, 1].forEach(function (v) { ctx.moveTo(x0, Y(v)); ctx.lineTo(x1, Y(v)); });
+      for (let k = 1; k <= 4; k++) { ctx.moveTo(X(k * Math.PI / 2), Y(1.15)); ctx.lineTo(X(k * Math.PI / 2), Y(-1.15)); }
+      ctx.stroke(); ctx.restore();
+      strich(ctx, x0, cy, x1 + F(0.8), cy, FARBE.achse, 1.6); ctx.fillStyle = FARBE.achse; pfeilspitze(ctx, x1 + F(0.8), cy, 0);
+      strich(ctx, x0, Y(1.3), x0, Y(-1.3), FARBE.achse, 1.6); pfeilspitze(ctx, x0, Y(1.3) - 2, -Math.PI / 2);
+      ["1.57", "3.14", "4.71", "6.28"].forEach(function (t, k) {
+        text(ctx, t, X((k + 1) * Math.PI / 2), cy + F(0.8), 0.78);
+        text(ctx, ["(90°)", "(180°)", "(270°)", "(360°)"][k], X((k + 1) * Math.PI / 2), cy + F(1.75), 0.7, "#7f8c99");
+      });
+      [1, -1].forEach(function (v) { text(ctx, String(v), x0 - F(0.4), Y(v), 0.8, FARBE.achse, "right"); });
+      text(ctx, "φ", x1 + F(0.9), cy - F(0.8), 0.9, FARBE.achse, "right", "middle", true);
+      text(ctx, "sin(φ)", x0 + F(0.5), Y(1.3), 0.9, FARBE.achse, "left", "middle", true);
+      kurve(ctx, { X: X, Y: Y }, Math.sin, 0, 2 * Math.PI, "#c6d0dc", 2, [6, 5]);
+      kurve(ctx, { X: X, Y: Y }, Math.sin, 0, phi, FARBE.y, 3.5);
+      strich(ctx, px, py, X(phi), py, FARBE.rot, 1.5, [5, 5]);
+      strich(ctx, X(phi), cy, X(phi), py, FARBE.rot, 5);
+      punkt(ctx, X(phi), py, 6, FARBE.rot);
+      punkt(ctx, px, py, F(0.55), FARBE.rot);
+    });
+    const info = el("span", { class: "info" });
+    const play = knopf(f.steuer, "▶ Drehen", function () { laeuft = !laeuft; play.innerHTML = laeuft ? "⏸ Pause" : "▶ Drehen"; });
+    f.steuer.append(info);
+    let zieh = false;
+    function setz(e) {
+      const g = L.geo; if (!g) return; const p = L.pos(e);
+      if (p.x > g.x0) phi = Math.max(0, Math.min(2 * Math.PI, (p.x - g.x0) / (g.x1 - g.x0) * 2 * Math.PI));
+      else { phi = Math.atan2(-(p.y - g.cy), p.x - g.cx); if (phi < 0) phi += 2 * Math.PI; }
+    }
+    L.cv.addEventListener("pointerdown", function (e) { zieh = true; laeuft = false; play.innerHTML = "▶ Drehen"; L.cv.setPointerCapture(e.pointerId); setz(e); });
+    L.cv.addEventListener("pointermove", function (e) { if (zieh) setz(e); });
+    L.cv.addEventListener("pointerup", function () { zieh = false; });
+    mc(f.aufgaben, "sin_1", "Was ist der größte Wert von sin(φ)?", ["90", "1", "6.28"], 1, "Wie hoch kommt der rote Strich höchstens? Der Radius ist 1.");
+    mc(f.aufgaben, "sin_2", "Nach welchem Winkel wiederholt sich die Kurve?", ["φ = 1", "φ = 3.14", "φ = 6.28 (eine volle Runde)"], 2, "Eine ganze Runde auf dem Kreis.");
+    mc(f.aufgaben, "sin_3", "Für sin(ω·t) in der Physik stellst du den Taschenrechner auf …", ["DEG", "RAD"], 1, "Wir rechnen im Bogenmaß.");
+    return {
+      tick: function (dt) {
+        if (laeuft) { phi += dt * 0.9; if (phi > 2 * Math.PI) phi -= 2 * Math.PI; }
+        info.innerHTML = "φ = <b>" + fest(phi, 2) + "</b> (" + Math.round(phi * 180 / Math.PI) + "°) → sin(φ) = <b>" + fest(Math.sin(phi), 2) + "</b>";
+        L.render();
+      }
+    };
+  }
+});
+
+/* ---------- 2.2 Kurven-Treffer (Spiel) ---------- */
+folie({
+  kap: "k2", titel: "Spiel: Kurven-Treffer", min: 4,
+  auftrag: "Stelle <b>A</b> und <b>T</b> so ein, dass deine blaue Kurve genau auf der roten Zielkurve liegt.",
+  bau: function (f) {
+    let A = 0.6, T = 3, lauf = false, zeit = 60, punkte = 0, ziel = null, blitz = 0;
+    const L = leinwand(f.zeichen, function (ctx, w, h) {
+      const bx = rahmen(w, h);
+      const D = achsen(ctx, bx, { xmin: 0, xmax: 8, ymin: -1.2, ymax: 1.2, dx: 1, dy: 0.2, ly: 0.4, fx: 0.5, xlab: "t in s", ylab: "y in m" });
+      if (ziel) kurve(ctx, D, function (t) { return ziel.A * Math.sin(2 * Math.PI / ziel.T * t); }, 0, 8, FARBE.ziel, 5, [10, 7]);
+      kurve(ctx, D, function (t) { return A * Math.sin(2 * Math.PI / T * t); }, 0, 8, FARBE.y, 3.5);
+      if (blitz > 0) text(ctx, "Treffer! 🎯", bx.x + bx.w / 2, bx.y + F(1.4), 1.6, FARBE.gruen, "center", "middle", true);
+      if (lauf) text(ctx, "Punkte: " + punkte + "   ⏱ " + Math.max(0, Math.ceil(zeit)) + " s", bx.x + bx.w, bx.y + bx.h + F(0.2) - F(3.6) + F(5), 0.9, FARBE.v, "right", "bottom", true);
+    });
+    const rA = regler(f.steuer, "<i>A</i>", 0.1, 1, 0.1, A, function (v) { return zahl(v) + " m"; }, function (v) { A = v; pruefe(); });
+    const rT = regler(f.steuer, "<i>T</i>", 1, 5, 0.5, T, function (v) { return zahl(v) + " s"; }, function (v) { T = v; pruefe(); });
+    const info = el("div", { class: "info", style: "width:100%" });
+    f.steuer.append(info);
+    const startBt = knopf(f.steuer, "▶ Spiel starten (60 s)", starten);
+    merke(f.aufgaben, "<b>y(t) = A · sin(ω · t)</b> mit <b>ω = 2π / T</b><br><i>A</i> = Amplitude (größte Auslenkung)<br><i>T</i> = Schwingungsdauer (Zeit für eine ganze Schwingung)");
+    const st = box(f.aufgaben, "kt_4", "Triff mindestens 4 Zielkurven in 60 s");
+    st.append(el("div", { class: "klein", text: "Lies A und T an der roten Kurve ab!" }));
+    mc(f.aufgaben, "kt_a", "Die rote Kurve geht bis 0.8 m hoch. Dann ist …", ["A = 0.8 m", "T = 0.8 s", "ω = 0.8"], 0, "Die größte Auslenkung heißt Amplitude.");
+    hsBox(f.aufgaben, "kurven", "Kurven-Treffer", "Treffer");
+    function neuesZiel() {
+      let a, t;
+      do { a = Math.round((0.2 + Math.random() * 0.8) * 10) / 10; t = 1 + 0.5 * Math.floor(Math.random() * 9); }
+      while ((Math.abs(a - A) < 1e-6 && Math.abs(t - T) < 1e-6) || (ziel && Math.abs(a - ziel.A) < 1e-6 && Math.abs(t - ziel.T) < 1e-6));
+      ziel = { A: a, T: t };
+    }
+    function pruefe() {
+      if (!lauf || !ziel) return;
+      if (Math.abs(A - ziel.A) < 1e-6 && Math.abs(T - ziel.T) < 1e-6) { punkte++; blitz = 0.8; neuesZiel(); }
+    }
+    function starten() { lauf = true; zeit = 60; punkte = 0; startBt.style.display = "none"; neuesZiel(); }
+    function ende(abbruch) {
+      lauf = false; startBt.style.display = ""; startBt.innerHTML = "↻ Nochmal (60 s)"; ziel = null;
+      if (abbruch) return;
+      const pl = hsEintragen("kurven", punkte);
+      toast("Zeit um! " + punkte + " Treffer" + (pl === 0 ? " – Rekord! 🏆" : ""), 2500);
+      if (punkte >= 4) geloest("kt_4");
+    }
+    return {
+      tick: function (dt) {
+        if (lauf) { zeit -= dt; if (zeit <= 0) ende(false); }
+        if (blitz > 0) blitz -= dt;
+        info.innerHTML = "y(t) = <b>" + zahl(A) + " m</b> · sin(<b>" + fest(2 * Math.PI / T, 2) + "</b> · t) &nbsp; (ω = 2π / " + zahl(T) + " s ≈ " + fest(2 * Math.PI / T, 2) + " 1/s)";
+        L.render();
+      },
+      hide: function () { if (lauf) ende(true); },
+      test: { starten: starten, ziel: function () { return ziel; }, setze: function (a, t) { rA.setze(a); rT.setze(t); }, punkte: function () { return punkte; }, setzeZeit: function (t) { zeit = t; } }
+    };
+  }
+});
+
+/* ---------- 3.1 Fachbegriffe am Wackeldackel ---------- */
+folie({
+  kap: "k3", titel: "Schwingungen: Fachbegriffe", min: 3,
+  auftrag: "Mias Wackeldackel in Zeitlupe. <b>Tippe</b> im linken Bild auf den gesuchten Begriff.",
+  bau: function (f) {
+    const Acm = 2, Tdauer = 0.4;
+    let t = 0, frageNr = 0;
+    const FRAGEN = ["Ruhelage", "Umkehrpunkt", "Amplitude A"];
+    const L = leinwand(f.zeichen, function (ctx, w, h) {
+      const links = Math.min(w * 0.36, F(15));
+      const cx = links * 0.42, y0 = h * 0.55, s = h * 0.13;  // s = px pro cm
+      const y = Acm * Math.sin(2 * Math.PI / Tdauer * t);
+      L.geo = { cx: cx, y0: y0, s: s, links: links };
+      ctx.fillStyle = "#7b8794"; ctx.fillRect(cx - F(3), F(0.6), F(6), F(0.5));
+      const my = y0 - y * s;
+      feder(ctx, cx, F(1.1), my - F(1.4), F(0.9), 9);
+      ctx.fillStyle = "#c98b4b"; ctx.beginPath(); ctx.ellipse(cx, my, F(1.6), F(1.4), 0, 0, 2 * Math.PI); ctx.fill();
+      text(ctx, "🐶", cx, my + F(0.1), 2.0);
+      [[y0, "#1e8a4c"], [y0 - Acm * s, "#7f8c99"], [y0 + Acm * s, "#7f8c99"]].forEach(function (z) { strich(ctx, cx - F(3.2), z[0], cx + F(2.6), z[0], z[1], 2, [7, 5]); });
+      const ax = cx + F(3.6);
+      pfeil(ctx, ax, y0, ax, y0 - Acm * s + 3, FARBE.v, 3);
+      if (frageNr > 0) text(ctx, "Ruhelage", cx + F(2.8), y0 + F(0.75), 0.75, FARBE.gruen, "left");
+      if (frageNr > 1) text(ctx, "Umkehrpunkt", cx + F(2.8), y0 - Acm * s - F(0.75), 0.75, "#566573", "left");
+      if (frageNr > 2) text(ctx, "A", ax + F(0.7), y0 - Acm * s / 2, 1, FARBE.v, "left", "middle", true);
+      text(ctx, "Zeitlupe", cx, h - F(0.8), 0.75, FARBE.text2);
+      // Diagramm rechts
+      const bx = rahmen(w - links, h); bx.x += links;
+      const D = achsen(ctx, bx, { xmin: 0, xmax: 1.2, ymin: -3, ymax: 3, dx: 0.1, lx: 0.2, dy: 1, xlab: "t in s", ylab: "y in cm" });
+      const tt = t % 1.2;
+      kurve(ctx, D, function (x) { return Acm * Math.sin(2 * Math.PI / Tdauer * x); }, 0, tt, FARBE.y, 3.5);
+      punkt(ctx, D.X(tt), D.Y(Acm * Math.sin(2 * Math.PI / Tdauer * tt)), 6, FARBE.rot);
+    });
+    const anw = el("span", { class: "info" });
+    f.steuer.append(anw);
+    function zeigeFrage() {
+      anw.innerHTML = frageNr < FRAGEN.length ? "👆 Tippe auf: <b>" + FRAGEN[frageNr] + "</b>" : "✅ Alle Begriffe gefunden!";
+    }
+    zeigeFrage();
+    const tb = box(f.aufgaben, "fb_tap", "Ruhelage, Umkehrpunkt und Amplitude im Bild gefunden");
+    const tfb = el("div", { class: "rm" }); tb.append(tfb);
+    mc(f.aufgaben, "fb_A", "Lies im Diagramm ab: Amplitude <i>A</i> = …", ["4 cm", "2 cm", "0.4 cm"], 1, "Von der Nulllinie bis zum höchsten Punkt.");
+    mc(f.aufgaben, "fb_T", "Schwingungsdauer <i>T</i> = …", ["0.2 s", "0.4 s", "0.8 s"], 1, "Von einem Berg bis zum nächsten Berg.");
+    mc(f.aufgaben, "fb_f", "Frequenz <i>f</i> = 1 / <i>T</i> = …", ["2.5 Hz", "0.4 Hz", "4 Hz"], 0, "1 : 0.4 s = ?");
+    L.cv.addEventListener("pointerdown", function (e) {
+      const g = L.geo; if (!g || frageNr >= FRAGEN.length) return;
+      const p = L.pos(e);
+      if (p.x > g.links) return;
+      const ax = g.cx + F(3.6);
+      const aufPfeil = Math.abs(p.x - ax) < F(1.1) && p.y < g.y0 + F(0.4) && p.y > g.y0 - Acm * g.s - F(0.4);
+      const tol = F(0.9);
+      let treffer = false;
+      if (FRAGEN[frageNr] === "Ruhelage") treffer = !aufPfeil && Math.abs(p.y - g.y0) < tol;
+      if (FRAGEN[frageNr] === "Umkehrpunkt") treffer = !aufPfeil && (Math.abs(p.y - (g.y0 - Acm * g.s)) < tol || Math.abs(p.y - (g.y0 + Acm * g.s)) < tol);
+      if (FRAGEN[frageNr] === "Amplitude A") treffer = aufPfeil;
+      if (treffer) { tfb.className = "rm gut"; tfb.textContent = FRAGEN[frageNr] + " – richtig!"; frageNr++; if (frageNr === FRAGEN.length) geloest("fb_tap"); }
+      else { tfb.className = "rm schlecht"; tfb.textContent = "Das ist nicht " + FRAGEN[frageNr] + ". Schau auf die gestrichelten Linien und den Pfeil."; }
+      zeigeFrage();
+    });
+    return { tick: function (dt) { t += dt * 0.1; L.render(); } };
+  }
+});
+
+/* ---------- 3.2 Federpendel ---------- */
+folie({
+  kap: "k3", titel: "Das Federpendel", min: 3.5,
+  auftrag: "Verändere Masse <i>m</i>, Federkonstante <i>D</i> und Amplitude <i>A</i>. Wann schwingt der Dackel langsamer?",
+  bau: function (f) {
+    let m = 0.1, D = 24.7, Acm = 2, t = 0, zeitlupe = true;
+    const T0 = 2 * Math.PI * Math.sqrt(0.1 / 24.7);
+    const L = leinwand(f.zeichen, function (ctx, w, h) {
+      const s = Math.min(h * 0.075, F(2.2));
+      const y0 = h * 0.6;
+      [[w * 0.3, 0.1, 24.7, 2, true], [w * 0.68, m, D, Acm, false]].forEach(function (p) {
+        const cx = p[0], T = 2 * Math.PI * Math.sqrt(p[1] / p[2]);
+        const y = p[3] * Math.sin(2 * Math.PI / T * t);
+        const my = y0 - y * s;
+        ctx.fillStyle = "#7b8794"; ctx.fillRect(cx - F(3), F(0.6), F(6), F(0.5));
+        const gr = F(1.2) * Math.cbrt(p[1] / 0.1);
+        feder(ctx, cx, F(1.1), my - gr, F(0.8) * (0.7 + 0.3 * Math.sqrt(p[2] / 24.7)), 9);
+        ctx.globalAlpha = p[4] ? 0.45 : 1;
+        ctx.fillStyle = "#c98b4b"; ctx.beginPath(); ctx.ellipse(cx, my, gr * 1.15, gr, 0, 0, 2 * Math.PI); ctx.fill();
+        text(ctx, "🐶", cx, my + 1, 1.6 * Math.cbrt(p[1] / 0.1));
+        ctx.globalAlpha = 1;
+        strich(ctx, cx - F(3.5), y0, cx + F(3.5), y0, "#1e8a4c", 1.5, [6, 5]);
+        text(ctx, (p[4] ? "Original: " : "Deiner: ") + "T = " + fest(T, 2) + " s", cx, h - F(2.0), 0.95, p[4] ? FARBE.text2 : FARBE.y, "center", "middle", true);
+        text(ctx, "m = " + zahl(p[1] * 1000) + " g · D = " + zahl(p[2], 1) + " N/m · A = " + zahl(p[3]) + " cm", cx, h - F(0.8), 0.75, FARBE.text2);
+      });
+      if (zeitlupe) text(ctx, "Zeitlupe", F(0.6), F(1.6), 0.75, FARBE.text2, "left");
+    });
+    const rm = regler(f.steuer, "<i>m</i>", 50, 400, 50, 100, function (v) { return zahl(v) + " g"; }, function (v) { m = v / 1000; });
+    const rD = regler(f.steuer, "<i>D</i>", 6, 50, 0.1, 24.7, function (v) { return zahl(v, 1) + " N/m"; }, function (v) { D = v; });
+    const rA = regler(f.steuer, "<i>A</i>", 1, 3, 0.5, 2, function (v) { return zahl(v) + " cm"; }, function (v) { Acm = v; });
+    knopf(f.steuer, "m × 4", function () { rm.setze(400); }, "hell");
+    knopf(f.steuer, "A × 2", function () { rA.setze(Math.min(3, Acm * 2) === Acm ? 1.5 : Math.min(3, Acm * 2)); }, "hell");
+    knopf(f.steuer, "↺ Original", function () { rm.setze(100); rD.setze(24.7); rA.setze(2); t = 0; }, "hell");
+    const zl = knopf(f.steuer, "Zeitlupe an", function () { zeitlupe = !zeitlupe; zl.innerHTML = zeitlupe ? "Zeitlupe an" : "Zeitlupe aus"; }, "hell");
+    merke(f.aufgaben, "<b>T = 2π · √(m / D)</b> &nbsp; (m in kg, D in N/m)");
+    mc(f.aufgaben, "fp_1", "Die Masse wird 4-mal so groß. Die Schwingungsdauer <i>T</i> …", ["wird 4-mal so groß", "wird doppelt so groß", "bleibt gleich"], 1, "Drücke „m × 4“ und vergleiche die T-Werte. √4 = 2.");
+    mc(f.aufgaben, "fp_2", "Die Amplitude wird doppelt so groß. <i>T</i> …", ["bleibt gleich", "wird doppelt so groß", "wird halb so groß"], 0, "A kommt in der Formel gar nicht vor.");
+    num(f.aufgaben, "fp_3", "Rechne: <i>m</i> = 100 g = 0.1 kg, <i>D</i> = 24.7 N/m. <i>T</i> = …", Math.round(T0 * 100) / 100, 0.02, "s", "2 · π · √(0.1 : 24.7)");
+    return { tick: function (dt) { t += dt * (zeitlupe ? 0.25 : 1); L.render(); } };
+  }
+});
+
+/* ---------- 3.3 Schaukel = Fadenpendel ---------- */
+folie({
+  kap: "k3", titel: "Die Schaukel – ein Fadenpendel", min: 3.5,
+  auftrag: "Sergej schubst Liyana an. Miss mit der Stoppuhr 10 Schwingungen. Ändere dann Länge, Person oder Ort.",
+  bau: function (f) {
+    let l = 2.24, g = 9.81, wer = "Liyana", t = 0, uhr = 0, uhrLauf = false, schnell = 1;
+    const Am = 0.6;
+    const L = leinwand(f.zeichen, function (ctx, w, h) {
+      const T = 2 * Math.PI * Math.sqrt(l / g);
+      const ppm = (h - F(4.5)) / 4.6;
+      const px = w * 0.42, py = F(1.6);
+      gestell(ctx, px, py, 4.15 * ppm, F(4));
+      const phi = (Am / l) * Math.sin(2 * Math.PI / T * t);
+      schaukel(ctx, px, py, l * ppm, phi, wer === "Liyana" ? "#d6336c" : "#2471a3");
+      text(ctx, wer === "Liyana" ? "Liyana (22 kg)" : "Papa Sergej (85 kg)", px, h - F(0.6), 0.85, FARBE.text2);
+      text(ctx, g < 5 ? "🌙 Mond" : "🌍 Erde", F(0.8), F(1.4), 1, FARBE.achse, "left", "middle", true);
+      // Stoppuhr
+      const sx = w - F(8.5), sy = F(1.2);
+      ctx.fillStyle = "#1b2430"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(sx, sy, F(7.8), F(4.6), 10) : ctx.rect(sx, sy, F(7.8), F(4.6)); ctx.fill();
+      text(ctx, "⏱ " + fest(uhr, 1) + " s", sx + F(3.9), sy + F(1.4), 1.3, "#7dffb0", "center", "middle", true);
+      const n = Math.floor(uhr / T + 1e-9);
+      text(ctx, "Schwingungen: " + Math.min(n, 10), sx + F(3.9), sy + F(3.2), 0.85, "#fff");
+    });
+    const sb = knopf(f.steuer, "⏱ 10 Schwingungen messen", function () { t = 0; uhr = 0; uhrLauf = true; });
+    const sn = knopf(f.steuer, "Zeitraffer aus", function () { schnell = schnell === 1 ? 5 : 1; sn.innerHTML = schnell === 5 ? "Zeitraffer ×5" : "Zeitraffer aus"; }, "hell");
+    regler(f.steuer, "Länge <i>l</i>", 1, 4, 0.02, 2.24, function (v) { return fest(v, 2) + " m"; }, function (v) { l = v; uhrLauf = false; });
+    const bW = knopf(f.steuer, "Person: Liyana", function () { wer = wer === "Liyana" ? "Papa" : "Liyana"; bW.innerHTML = "Person: " + (wer === "Liyana" ? "Liyana" : "Papa"); uhrLauf = false; }, "hell");
+    const bO = knopf(f.steuer, "Ort: Erde", function () { g = g > 5 ? 1.62 : 9.81; bO.innerHTML = "Ort: " + (g > 5 ? "Erde" : "Mond"); uhrLauf = false; }, "hell");
+    merke(f.aufgaben, "<b>T = 2π · √(l / g)</b> &nbsp; (l = Länge, g = 9.81 m/s²)<br>Die Masse kommt nicht vor!");
+    num(f.aufgaben, "sk_1", "Sergej misst: 10 Schwingungen dauern 30 s. <i>T</i> = …", 3, 0.05, "s", "Eine Schwingung = Gesamtzeit : 10.");
+    mc(f.aufgaben, "sk_2", "Papa (85 kg) setzt sich statt Liyana (22 kg) auf die Schaukel. <i>T</i> …", ["wird größer", "bleibt gleich", "wird kleiner"], 1, "Probiere „Person“ aus und miss nochmal.");
+    mc(f.aufgaben, "sk_3", "Auf dem Mond schwingt die Schaukel …", ["langsamer (T größer)", "schneller (T kleiner)", "genauso"], 0, "g steht unter dem Bruchstrich: kleineres g → größeres T.");
+    return {
+      tick: function (dt) {
+        const T = 2 * Math.PI * Math.sqrt(l / g);
+        t += dt * schnell;
+        if (uhrLauf) { uhr += dt * schnell; if (uhr >= 10 * T) { uhr = 10 * T; uhrLauf = false; } }
+        L.render();
+      }
+    };
+  }
+});
+
+/* ---------- 3.4 Bewegungsgesetz ---------- */
+folie({
+  kap: "k3", titel: "Das Bewegungsgesetz y(t) = A · sin(ω · t)", min: 3.5,
+  auftrag: "Schiebe die Zeit <i>t</i>. Der Punkt zeigt, wo Liyana gerade ist (<i>A</i> = 0.6 m, <i>T</i> = 3.0 s).",
+  bau: function (f) {
+    let t = 0, laeuft = false;
+    const Am = 0.6, w0 = 2 * Math.PI / 3;
+    const L = leinwand(f.zeichen, function (ctx, w, h) {
+      const links = Math.min(w * 0.3, F(13));
+      const px = links / 2, py = F(1.4), Lp = h * 0.62;
+      const y = Am * Math.sin(w0 * t);
+      gestell(ctx, px, py, Lp * 1.05, F(2.5));
+      schaukel(ctx, px, py, Lp, 0, "#d6336c", true);
+      schaukel(ctx, px, py, Lp, y / 2.24, "#d6336c");
+      text(ctx, "y = 0", px, py + Lp + F(1.6), 0.75, FARBE.text2);
+      const bx = rahmen(w - links, h); bx.x += links;
+      const D = achsen(ctx, bx, { xmin: 0, xmax: 6, ymin: -0.8, ymax: 0.8, dx: 0.5, lx: 1, dy: 0.2, fx: 0.25, xlab: "t in s", ylab: "y in m" });
+      kurve(ctx, D, function (x) { return Am * Math.sin(w0 * x); }, 0, 6, "#c6d0dc", 2, [6, 5]);
+      kurve(ctx, D, function (x) { return Am * Math.sin(w0 * x); }, 0, t, FARBE.y, 3.5);
+      strich(ctx, D.X(t), D.Y(0), D.X(t), D.Y(y), FARBE.rot, 2, [5, 4]);
+      strich(ctx, D.X(t), D.Y(y), D.X(0), D.Y(y), FARBE.rot, 2, [5, 4]);
+      punkt(ctx, D.X(t), D.Y(y), 7, FARBE.rot);
+      text(ctx, "vorn", D.X(0) + F(0.4), D.Y(0.7), 0.75, FARBE.text2, "left");
+      text(ctx, "hinten", D.X(0) + F(0.4), D.Y(-0.7), 0.75, FARBE.text2, "left");
+    });
+    const rt = regler(f.steuer, "Zeit <i>t</i>", 0, 6, 0.25, 0, function (v) { return fest(v, 2) + " s"; }, function (v) { t = v; laeuft = false; pb.innerHTML = "▶ Abspielen"; });
+    const pb = knopf(f.steuer, "▶ Abspielen", function () { laeuft = !laeuft; if (laeuft && t >= 6) t = 0; pb.innerHTML = laeuft ? "⏸ Pause" : "▶ Abspielen"; });
+    merke(f.aufgaben, "<b>y(t) = A · sin(ω · t)</b> &nbsp; mit &nbsp; <b>ω = 2π / T</b>");
+    num(f.aufgaben, "bg_1", "<i>T</i> = 3.0 s. Berechne ω = 2π / <i>T</i> = …", 2.09, 0.011, "1/s", "2 · π : 3 (auf 2 Stellen runden)");
+    num(f.aufgaben, "bg_2", "Berechne <i>y</i>(0.5 s) = 0.6 m · sin(2.09 · 0.5) = …", 0.52, 0.011, "m", "Taschenrechner auf RAD! Prüfe dann mit dem Regler bei t = 0.5 s.");
+    mc(f.aufgaben, "bg_3", "Wo ist Liyana am schnellsten? Schau, wo die Kurve am steilsten ist.", ["am Umkehrpunkt", "in der Ruhelage (y = 0)", "überall gleich schnell"], 1, "Am Umkehrpunkt ist die Kurve flach – dort steht Liyana kurz still.");
+    return {
+      tick: function (dt) {
+        if (laeuft) { t += dt; if (t >= 6) { t = 6; laeuft = false; pb.innerHTML = "▶ Abspielen"; } rt.querySelector("input").value = String(Math.round(t * 4) / 4); rt.querySelector(".wert").textContent = fest(t, 2) + " s"; }
+        L.render();
+      }
+    };
+  }
+});
+
+/* ---------- 3.5 Dämpfung und Resonanz: Schubs-Spiel ---------- */
+folie({
+  kap: "k3", titel: "Spiel: Dämpfung und Resonanz – Schubs-Spiel", min: 4,
+  auftrag: "Papa steht <b>hinten</b>. Schubse Liyana mit <b>Schubs!</b> (oder Leertaste), wenn sie bei dir ist. Ziel: große Amplitude in 30 s.",
+  bau: function (f) {
+    const l = 2.24, w0 = Math.sqrt(9.81 / l), gam = Math.log(2) / 30;   // Amplitude halbiert sich in 30 s
+    const REICH = -0.12, DV = 0.65;
+    let y = 0, v = 0, hist = [], tt = 0, lauf = false, zeit = 30, maxA = 0, sperre = 0, meldung = "", mZeit = 0;
+    const L = leinwand(f.zeichen, function (ctx, w, h) {
+      const hs = h * 0.66;
+      const px = w * 0.55, py = F(1.3), Lp = (hs - py - F(1.4)) / 1.12;
+      gestell(ctx, px, py, Lp, F(3));
+      // Reichweite von Papa (Band um die Bahn des Sitzes)
+      ctx.save(); ctx.fillStyle = "rgba(30,138,76,.16)"; ctx.beginPath();
+      ctx.arc(px, py, Lp + F(1.6), Math.PI / 2 - REICH / l, Math.PI / 2 + 0.62, false);
+      ctx.arc(px, py, Lp - F(2.6), Math.PI / 2 + 0.62, Math.PI / 2 - REICH / l, true); ctx.closePath(); ctx.fill(); ctx.restore();
+      const s = schaukel(ctx, px, py, Lp, y / l, "#d6336c");
+      // Papa
+      const bx0 = px - Lp * 0.55, by0 = py + Lp * 1.12;
+      ctx.save(); ctx.strokeStyle = "#2471a3"; ctx.lineWidth = 5; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(bx0, by0 - F(4.2)); ctx.lineTo(bx0, by0 - F(1.8)); ctx.lineTo(bx0 - F(0.7), by0); ctx.moveTo(bx0, by0 - F(1.8)); ctx.lineTo(bx0 + F(0.7), by0);
+      const nah = y <= REICH;
+      const hx = nah ? Math.min(s.x - F(0.6), bx0 + F(3.2)) : bx0 + F(1.6), hy = nah ? Math.max(s.y - F(1.6), by0 - F(4.3)) : by0 - F(3.2);
+      ctx.moveTo(bx0, by0 - F(3.6)); ctx.lineTo(hx, hy); ctx.stroke();
+      ctx.fillStyle = "#f2c9a0"; ctx.beginPath(); ctx.arc(bx0, by0 - F(4.8), F(0.75), 0, 2 * Math.PI); ctx.fill(); ctx.restore();
+      text(ctx, "Papa", bx0, by0 + F(0.7), 0.8, "#2471a3", "center", "middle", true);
+      text(ctx, nah ? "✋ Jetzt erreichbar!" : "", bx0, py + F(1), 0.9, FARBE.gruen, "center", "middle", true);
+      text(ctx, "← hinten", F(0.6), hs - F(0.5), 0.8, FARBE.text2, "left");
+      text(ctx, "vorn →", w - F(0.6), hs - F(0.5), 0.8, FARBE.text2, "right");
+      if (mZeit > 0) text(ctx, meldung, w / 2, hs - F(0.9), 1.1, meldung.indexOf("Gut") >= 0 ? FARBE.gruen : FARBE.rot, "center", "middle", true);
+      const Aakt = Math.sqrt(y * y + (v / w0) * (v / w0));
+      text(ctx, "Amplitude: " + Math.round(Aakt * 100) + " cm", w - F(0.6), F(2.6), 1, FARBE.achse, "right", "middle", true);
+      if (lauf) text(ctx, "⏱ " + Math.ceil(zeit) + " s · Bestwert dieser Runde: " + Math.round(maxA * 100) + " cm", w - F(0.6), F(4.0), 0.85, FARBE.v, "right", "middle", true);
+      // Verlauf
+      const bx = { x: F(3.4), y: hs + F(1.3), w: w - F(6), h: Math.max(F(3), h - hs - F(2.6)) };
+      const D = achsen(ctx, bx, { xmin: -20, xmax: 0, ymin: -1.2, ymax: 1.2, dx: 5, dy: 0.6, xfmt: function (x) { return x === 0 ? "jetzt" : zahl(x); }, xlab: "t in s", ylab: "y in m" });
+      if (hist.length > 1) {
+        ctx.save(); ctx.strokeStyle = FARBE.y; ctx.lineWidth = 2.5; ctx.beginPath();
+        hist.forEach(function (p, i) { const x = D.X(p[0] - tt), yy = D.Y(p[1]); if (i === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy); });
+        ctx.stroke(); ctx.restore();
+      }
+    });
+    function schubs() {
+      if (sperre > 0) return;
+      sperre = 0.8; mZeit = 1.2;
+      if (y > REICH) { meldung = "Zu weit weg – Papa erreicht Liyana nicht!"; return; }
+      if (v < -0.15) { meldung = "Zu früh! Sie kommt dir noch entgegen – das bremst."; v += DV; return; }
+      meldung = v > 0.6 ? "Zu spät – sie schwingt schon weg." : "Gut geschubst! 👍";
+      v += DV * Math.max(0.15, 1 - v / 1.0);   // Hände schieben nur gut, solange Liyana langsam ist
+    }
+    const bS = knopf(f.steuer, "✋ Schubs!", schubs, "gross");
+    const bStart = knopf(f.steuer, "▶ Spiel starten (30 s)", function () { y = -0.2; v = 0; hist = []; lauf = true; zeit = 30; maxA = 0; bStart.style.display = "none"; });
+    knopf(f.steuer, "Loslassen ohne Schubsen", function () { if (lauf) return; y = -0.6; v = 0; hist = []; }, "hell");
+    L.cv.addEventListener("pointerdown", function () { schubs(); });
+    mc(f.aufgaben, "dr_1", "Wenn niemand schubst, wird die Amplitude …", ["größer", "kleiner, denn Reibung wandelt Energie in Wärme um", "gleich groß bleiben"], 1, "Drücke „Loslassen ohne Schubsen“ und schau auf den Verlauf.");
+    mc(f.aufgaben, "dr_2", "Am besten schubst Papa …", ["so oft wie möglich", "im Takt der Schaukel (alle 3 s) – das heißt Resonanz", "nur einmal ganz fest"], 1, "Schubse im Spiel immer, wenn Liyana hinten ankommt.");
+    const st = box(f.aufgaben, "dr_60", "Schaffe im Spiel mindestens 60 cm Amplitude");
+    st.append(el("div", { class: "klein", text: "Tipp: Schubse, wenn Liyana hinten umkehrt." }));
+    hsBox(f.aufgaben, "schubs", "Schubs-Spiel", "cm");
+    function ende(abbruch) {
+      lauf = false; bStart.style.display = ""; bStart.innerHTML = "↻ Nochmal (30 s)";
+      if (abbruch) return;
+      const p = Math.round(maxA * 100);
+      const pl = hsEintragen("schubs", p);
+      toast("Zeit um! Größte Amplitude: " + p + " cm" + (pl === 0 ? " – Rekord! 🏆" : ""), 2500);
+      if (p >= 60) geloest("dr_60");
+    }
+    return {
+      tick: function (dt) {
+        const n = 8, h = dt / n;
+        for (let i = 0; i < n; i++) { const a = -w0 * w0 * y - 2 * gam * v; v += a * h; y += v * h; }
+        let A = Math.sqrt(y * y + (v / w0) * (v / w0));
+        if (A > 1.2) { y *= 1.2 / A; v *= 1.2 / A; A = 1.2; }
+        tt += dt; hist.push([tt, y]); while (hist.length && hist[0][0] < tt - 20) hist.shift();
+        if (sperre > 0) sperre -= dt;
+        if (mZeit > 0) mZeit -= dt;
+        if (lauf) { maxA = Math.max(maxA, A); zeit -= dt; if (zeit <= 0) ende(false); }
+        bS.disabled = false;
+        L.render();
+      },
+      taste: function (e) { if (e.key === " " || e.code === "Space") { e.preventDefault(); schubs(); return true; } return false; },
+      hide: function () { if (lauf) ende(true); },
+      test: {
+        zustand: function () { return { y: y, v: v, lauf: lauf, maxA: maxA, zeit: zeit }; },
+        starten: function () { bStart.click(); }, schubs: schubs
+      }
+    };
+  }
+});
+
+/* =====================================================================
+   FOLIEN – Kapitel 4 (Wellen), 5 (Wellenformel), Abschluss
+   ===================================================================== */
+
+/* ---------- 4.1 Was ist eine Welle? ---------- */
+folie({
+  kap: "k4", titel: "Was ist eine Welle?", min: 3,
+  auftrag: "Beobachte das <b style='color:#c0392b'>rote</b> Teilchen. Schalte zwischen Querwelle und Längswelle um.",
+  bau: function (f) {
+    let t = 0, laeuft = true, quer = true;
+    const N = 25, lam = 2, fr = 0.5, ROT = 8;
+    const L = leinwand(f.zeichen, function (ctx, w, h) {
+      const x0 = F(2), x1 = w - F(2), cy = h * 0.5;
+      const ppm = (x1 - x0) / 6, amp = Math.min(h * 0.25, ppm * 0.45);
+      const P = [];
+      for (let i = 0; i < N; i++) {
+        const xr = i * 6 / (N - 1);
+        const ph = 2 * Math.PI * (fr * t - xr / lam);
+        const front = t * fr * lam;   // Wellenfront (c = λ·f)
+        const an = xr <= front ? 1 : 0;
+        if (quer) P.push([x0 + xr * ppm, cy - an * amp * Math.sin(ph)]);
+        else P.push([x0 + xr * ppm + an * ppm * 0.09 * Math.sin(ph) * 1.0, cy]);
+      }
+      ctx.save(); ctx.strokeStyle = "#9aa5b1"; ctx.lineWidth = 2;
+      for (let i = 1; i < N; i++) {
+        const a = P[i - 1], b = P[i];
+        ctx.beginPath(); const n = 8;
+        for (let k = 0; k <= n; k++) {
+          const xx = a[0] + (b[0] - a[0]) * k / n, yy = a[1] + (b[1] - a[1]) * k / n;
+          const off = (k === 0 || k === n) ? 0 : (k % 2 ? 1 : -1) * F(0.35);
+          const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+          const nx = -(b[1] - a[1]) / len, ny = (b[0] - a[0]) / len;
+          if (k === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx + nx * off, yy + ny * off);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+      P.forEach(function (p, i) { punkt(ctx, p[0], p[1], F(0.55), i === ROT ? FARBE.rot : "#2c3e50"); });
+      const rx = x0 + ROT * 6 / (N - 1) * ppm;
+      strich(ctx, rx, cy - amp - F(1), rx, cy + amp + F(1), "rgba(192,57,43,.35)", 1.5, [4, 4]);
+      pfeil(ctx, w * 0.35, h - F(1.4), w * 0.65, h - F(1.4), FARBE.gruen, 3);
+      text(ctx, "Ausbreitungsrichtung", w * 0.5, h - F(2.4), 0.85, FARBE.gruen, "center", "middle", true);
+      text(ctx, quer ? "Querwelle (Transversalwelle)" : "Längswelle (Longitudinalwelle)", F(0.8), F(1.3), 1.05, FARBE.akzent || "#1f5c99", "left", "middle", true);
+      if (quer) pfeil(ctx, rx + F(1.4), cy + F(1.6), rx + F(1.4), cy - F(1.6), FARBE.rot, 2.5, true);
+      else pfeil(ctx, rx - F(1.6), cy - F(1.6), rx + F(1.6), cy - F(1.6), FARBE.rot, 2.5, true);
+    });
+    const bq = knopf(f.steuer, "Querwelle", function () { quer = true; t = 0; bq.classList.add("an"); bl.classList.remove("an"); }, "an");
+    const bl = knopf(f.steuer, "Längswelle", function () { quer = false; t = 0; bl.classList.add("an"); bq.classList.remove("an"); });
+    const bp = knopf(f.steuer, "⏸ Pause", function () { laeuft = !laeuft; bp.innerHTML = laeuft ? "⏸ Pause" : "▶ Weiter"; }, "hell");
+    knopf(f.steuer, "↺ Neu", function () { t = 0; }, "hell");
+    mc(f.aufgaben, "we_1", "Wandert das rote Teilchen mit der Welle nach rechts?", ["Ja, es wandert mit.", "Nein, es schwingt nur um seine Ruhelage."], 1, "Schau, ob es die gestrichelte Linie verlässt.");
+    mc(f.aufgaben, "we_2", "Bei der Längswelle schwingen die Teilchen … zur Ausbreitungsrichtung.", ["senkrecht", "parallel"], 1, "Schalte auf Längswelle: hin und her in Laufrichtung.");
+    luecken(f.aufgaben, "we_3", "Merksatz", ["Eine Welle transportiert ", { g: "Energie" }, ", aber keine ", { g: "Materie" }, "."], ["Wasser", "Zeit"]);
+    return { tick: function (dt) { if (laeuft) t += dt; L.render(); } };
+  }
+});
+
+/* Battle Rope (Klausur 2): A = 20 cm, λ = 1.5 m, f = 2 Hz, c = 3 m/s */
+const BR = { A: 20, lam: 1.5, f: 2, c: 3 };
+
+/* ---------- 4.2 Momentaufnahme ---------- */
+folie({
+  kap: "k4", titel: "Wellendiagramme: die Momentaufnahme", min: 3,
+  auftrag: "Aylin schwingt das Battle Rope. Mache ein <b>📷 Foto</b>. Tippe dann auf <b>zwei benachbarte Wellenberge</b>.",
+  bau: function (f) {
+    let t = 0.3, foto = false, marken = [], blitz = 0;
+    const L = leinwand(f.zeichen, function (ctx, w, h) {
+      const bx = rahmen(w, h);
+      const D = achsen(ctx, bx, { xmin: 0, xmax: 6, ymin: -30, ymax: 30, dx: 0.5, lx: 1, dy: 10, fx: 0.25, fy: 5, xlab: "x in m", ylab: "y in cm" });
+      L.D = D;
+      const fn = function (x) { return BR.A * Math.sin(2 * Math.PI * (BR.f * t - x / BR.lam)); };
+      kurve(ctx, D, fn, 0, 6, foto ? FARBE.y : "#4b2e83", foto ? 3.5 : 7);
+      if (!foto) text(ctx, "Zeitlupe – Welle läuft", bx.x + bx.w, bx.y + F(0.3), 0.8, FARBE.text2, "right", "top");
+      else text(ctx, "📷 Momentaufnahme bei t = " + fest(t, 2) + " s", bx.x + bx.w, bx.y + F(0.3), 0.85, FARBE.achse, "right", "top", true);
+      marken.forEach(function (xc) { text(ctx, "▼", D.X(xc), D.Y(BR.A) - F(0.8), 1.2, FARBE.rot); });
+      if (marken.length >= 1) {
+        const xa = marken[0];
+        pfeil(ctx, D.X(xa), D.Y(0), D.X(xa), D.Y(BR.A) + 3, FARBE.v, 3);
+        text(ctx, "A", D.X(xa) + F(0.7), D.Y(BR.A / 2), 1.1, FARBE.v, "left", "middle", true);
+      }
+      if (marken.length === 2) {
+        const yy = D.Y(BR.A) - F(2.2);
+        strich(ctx, D.X(marken[0]), D.Y(BR.A), D.X(marken[0]), yy - F(0.3), FARBE.rot, 1.5, [4, 4]);
+        strich(ctx, D.X(marken[1]), D.Y(BR.A), D.X(marken[1]), yy - F(0.3), FARBE.rot, 1.5, [4, 4]);
+        pfeil(ctx, D.X(marken[0]), yy, D.X(marken[1]), yy, FARBE.rot, 3, true);
+        text(ctx, "λ", (D.X(marken[0]) + D.X(marken[1])) / 2, yy - F(0.8), 1.2, FARBE.rot, "center", "middle", true);
+      }
+      if (blitz > 0) { ctx.fillStyle = "rgba(255,255,255," + blitz + ")"; ctx.fillRect(0, 0, w, h); }
+    });
+    const hinweis = el("span", { class: "info", text: "" });
+    const bf = knopf(f.steuer, "📷 Foto machen", function () {
+      foto = !foto; marken = [];
+      if (foto) blitz = 0.9;
+      bf.innerHTML = foto ? "▶ Welle weiterlaufen lassen" : "📷 Foto machen";
+    });
+    f.steuer.append(hinweis);
+    L.cv.addEventListener("pointerdown", function (e) {
+      if (!foto) { hinweis.textContent = "Erst das Foto machen!"; return; }
+      const p = L.pos(e), x = L.D.iX(p.x);
+      const k = Math.round(BR.f * t - 0.25 - x / BR.lam);
+      let xc = BR.lam * (BR.f * t - 0.25 - k);
+      if (xc < -0.01 || xc > 6.01) { hinweis.textContent = "Tippe näher an einen Wellenberg."; return; }
+      xc = Math.round(xc * 1000) / 1000;
+      if (marken.length >= 2) marken = [];
+      if (marken.length === 1) {
+        if (Math.abs(marken[0] - xc) < 0.01) return;
+        if (Math.abs(Math.abs(marken[0] - xc) - BR.lam) > 0.01) { hinweis.textContent = "Nimm zwei Berge direkt nebeneinander."; return; }
+        marken.push(xc); marken.sort(function (a, b) { return a - b; });
+        hinweis.innerHTML = "Lies am Gitter ab: Wie weit liegen die Berge auseinander?";
+      } else { marken = [xc]; hinweis.textContent = "Jetzt den Nachbarberg antippen."; }
+    });
+    num(f.aufgaben, "mo_1", "Wellenlänge λ = … (Abstand zweier Wellenberge)", 1.5, 0.05, "m", "Zähle die Kästchen zwischen den roten Pfeilspitzen: ein Kästchen = 0.25 m.");
+    num(f.aufgaben, "mo_2", "Amplitude <i>A</i> = …", 20, 1, "cm", "Von der Nulllinie bis zum Berg (orangener Pfeil).");
+    mc(f.aufgaben, "mo_3", "Eine Momentaufnahme zeigt die Welle …", ["zu einem Zeitpunkt an allen Orten", "an einem Ort zu allen Zeiten"], 0, "Ein Foto: alle Orte (x-Achse), ein Moment.");
+    return { tick: function (dt) { if (!foto) t += dt * 0.25; if (blitz > 0) blitz -= dt * 2; L.render(); } };
+  }
+});
+
+/* ---------- 4.3 Zeitverlauf ---------- */
+folie({
+  kap: "k4", titel: "Wellendiagramme: der Zeitverlauf", min: 2.5,
+  auftrag: "Das Klebeband M sitzt bei <b>x = 3.0 m</b>. Unten entsteht sein Zeitverlauf. Lies <i>T</i> ab.",
+  bau: function (f) {
+    let t = 0, laeuft = true;
+    const xM = 3;
+    const yv = function (x, tt) { return tt < x / BR.c ? 0 : BR.A * Math.sin(2 * Math.PI * BR.f * (tt - x / BR.c)); };
+    const L = leinwand(f.zeichen, function (ctx, w, h) {
+      const oben = h * 0.32;
+      const x0 = F(3.4), x1 = w - F(2.6), cy = oben * 0.55, ppm = (x1 - x0) / 6, s = oben * 0.3 / 20;
+      ctx.save(); ctx.strokeStyle = "#4b2e83"; ctx.lineWidth = 6; ctx.lineCap = "round"; ctx.beginPath();
+      for (let i = 0; i <= 240; i++) { const x = 6 * i / 240; const px = x0 + x * ppm, py = cy - yv(x, t) * s; if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); }
+      ctx.stroke(); ctx.restore();
+      const mx = x0 + xM * ppm, my = cy - yv(xM, t) * s;
+      ctx.fillStyle = FARBE.rot; ctx.fillRect(mx - F(0.4), my - F(0.6), F(0.8), F(1.2));
+      text(ctx, "M", mx, my - F(1.4), 1, FARBE.rot, "center", "middle", true);
+      text(ctx, "x = 0", x0, oben - F(0.4), 0.75, FARBE.text2); text(ctx, "x = 3.0 m", mx, oben - F(0.4), 0.75, FARBE.rot);
+      text(ctx, "t = " + fest(t, 2) + " s (Zeitlupe)", w - F(0.6), F(1.0), 0.85, FARBE.achse, "right", "middle", true);
+      const bx = rahmen(w, h - oben); bx.y += oben;
+      const D = achsen(ctx, bx, { xmin: 0, xmax: 3, ymin: -30, ymax: 30, dx: 0.25, lx: 0.5, dy: 10, fx: 0.125, fy: 5, xlab: "t in s", ylab: "y in cm" });
+      kurve(ctx, D, function (tt) { return yv(xM, tt); }, 0, t, FARBE.rot, 3.5);
+      punkt(ctx, D.X(t), D.Y(yv(xM, t)), 6, FARBE.rot);
+    });
+    const bp = knopf(f.steuer, "⏸ Pause", function () { laeuft = !laeuft; bp.innerHTML = laeuft ? "⏸ Pause" : "▶ Weiter"; }, "hell");
+    knopf(f.steuer, "↺ Neu starten", function () { t = 0; laeuft = true; bp.innerHTML = "⏸ Pause"; }, "hell");
+    mc(f.aufgaben, "zv_3", "Wann kommt die Welle bei M an?", ["nach 0.5 s", "nach 1.0 s", "nach 3.0 s"], 1, "Wo beginnt die rote Kurve?");
+    num(f.aufgaben, "zv_1", "Schwingungsdauer <i>T</i> = … (von Berg zu Berg)", 0.5, 0.02, "s", "Ein Kästchen = 0.125 s. Zähle von einem Berg zum nächsten.");
+    num(f.aufgaben, "zv_2", "Frequenz <i>f</i> = 1 / <i>T</i> = …", 2, 0.02, "Hz", "1 : 0.5 s");
+    return { tick: function (dt) { if (laeuft) { t += dt * 0.3; if (t >= 3) { t = 3; laeuft = false; bp.innerHTML = "▶ Weiter"; } } L.render(); } };
+  }
+});
+
+/* ---------- 4.4 Diagramm-Detektiv (Spiel) ---------- */
+folie({
+  kap: "k4", titel: "Spiel: Diagramm-Detektiv", min: 3,
+  auftrag: "Momentaufnahme oder Zeitverlauf? Wie groß ist λ, <i>T</i> oder <i>A</i>? <b>60 Sekunden</b> – ab 6 Punkten ein Stern.",
+  bau: function (f) {
+    let lauf = false, zeit = 60, punkte = 0, auf = null, sperre = 0;
+    const L = leinwand(f.zeichen, function (ctx, w, h) {
+      if (!auf) { text(ctx, lauf ? "" : "Drücke „Spiel starten“", w / 2, h / 2, 1.3, FARBE.text2); return; }
+      const bx = rahmen(w, h);
+      const D = achsen(ctx, bx, { xmin: 0, xmax: auf.xmax, ymin: -40, ymax: 40, dx: auf.dx, lx: auf.lx, dy: 10, ly: 10, xlab: auf.moment ? "x in m" : "t in s", ylab: "y in cm" });
+      kurve(ctx, D, function (x) { return auf.A * Math.sin(2 * Math.PI * x / auf.P); }, 0, auf.xmax, auf.moment ? FARBE.y : FARBE.rot, 3.5);
+    });
+    const kopf = el("div", { class: "spielkopf", style: "width:100%" });
+    const pAnz = el("span", { text: "Punkte: 0" }), tAnz = el("span", { text: "60 s" });
+    const balken = el("div", { class: "zeitbalken" }, el("div"));
+    kopf.append(pAnz, balken, tAnz);
+    const frage = el("div", { class: "gfrage", style: "width:100%;font-size:1.25rem", text: "" });
+    const opts = el("div", { class: "goptionen", style: "width:100%" });
+    const startBt = el("button", { class: "btn gross", type: "button", text: "▶ Spiel starten" });
+    f.steuer.append(kopf, frage, opts, startBt);
+    merke(f.aufgaben, "<b>x-Achse in m</b> → Momentaufnahme → λ ablesen<br><b>t-Achse in s</b> → Zeitverlauf → <i>T</i> ablesen<br><i>A</i>: von der Nulllinie bis zum Berg");
+    const st = box(f.aufgaben, "dd_6", "Erreiche mindestens 6 Punkte");
+    st.append(el("div", { class: "klein", text: "Schau zuerst auf die Achsenbeschriftung!" }));
+    hsBox(f.aufgaben, "detektiv", "Diagramm-Detektiv", "Punkte");
+    function neueAufgabe() {
+      const moment = Math.random() < 0.5;
+      const P = moment ? zufall([1, 1.5, 2, 3, 4]) : zufall([0.5, 1, 2, 4]);
+      const A = zufall([10, 15, 20, 25, 30]);
+      const xmax = moment ? (P <= 1.5 ? 6 : P <= 3 ? 9 : 12) : (P <= 0.5 ? 2 : P <= 1 ? 4 : P <= 2 ? 6 : 12);
+      const dx = moment ? (xmax <= 6 ? 0.5 : 1) : (xmax <= 2 ? 0.25 : xmax <= 6 ? 0.5 : 1);
+      const lx = moment ? (xmax <= 6 ? 1 : 2) : (xmax <= 2 ? 0.5 : xmax <= 6 ? 1 : 2);
+      const typ = zufall(moment ? ["art", "lam", "A"] : ["art", "T", "f", "A"]);
+      let q, ok, falsch;
+      if (typ === "art") { q = "Was zeigt das Diagramm?"; ok = moment ? "Momentaufnahme" : "Zeitverlauf"; falsch = [moment ? "Zeitverlauf" : "Momentaufnahme"]; }
+      else if (typ === "lam") { q = "Wie groß ist die Wellenlänge λ?"; ok = zahl(P) + " m"; falsch = [zahl(P / 2) + " m", zahl(P * 2) + " m"]; }
+      else if (typ === "T") { q = "Wie groß ist die Schwingungsdauer T?"; ok = zahl(P) + " s"; falsch = [zahl(P / 2) + " s", zahl(P * 2) + " s"]; }
+      else if (typ === "f") { q = "Wie groß ist die Frequenz f?"; ok = zahl(1 / P) + " Hz"; falsch = [zahl(P) + " Hz", zahl(2 / P) + " Hz"]; if (P === 1) falsch = ["2 Hz", "0.5 Hz"]; }
+      else { q = "Wie groß ist die Amplitude A?"; ok = A + " cm"; falsch = [(2 * A) + " cm", (A / 2) + " cm"]; }
+      auf = { moment: moment, P: P, A: A, xmax: xmax, dx: dx, lx: lx, ok: ok };
+      frage.textContent = q;
+      opts.innerHTML = "";
+      mischen([ok].concat(falsch)).forEach(function (o) {
+        const b = el("button", { class: "opt", type: "button", text: o });
+        b.addEventListener("click", function () {
+          if (!lauf || sperre > 0) return;
+          if (o === ok) { punkte++; pAnz.textContent = "Punkte: " + punkte; b.classList.add("richtig"); sperre = 0.4; }
+          else { b.classList.add("falsch"); opts.querySelectorAll(".opt").forEach(function (x) { if (x.textContent === ok) x.classList.add("richtig"); }); sperre = 1.4; }
+        });
+        opts.append(b);
+      });
+    }
+    function starten() { lauf = true; zeit = 60; punkte = 0; sperre = 0; pAnz.textContent = "Punkte: 0"; startBt.style.display = "none"; neueAufgabe(); }
+    function ende(abbruch) {
+      lauf = false; auf = null; opts.innerHTML = ""; startBt.style.display = ""; startBt.textContent = "↻ Nochmal spielen";
+      if (abbruch) { frage.textContent = ""; return; }
+      const pl = hsEintragen("detektiv", punkte);
+      frage.textContent = "Zeit um! " + punkte + " Punkte" + (pl === 0 ? " – Rekord! 🏆" : "");
+      if (punkte >= 6) geloest("dd_6");
+    }
+    startBt.addEventListener("click", starten);
+    return {
+      tick: function (dt) {
+        if (lauf) {
+          zeit -= dt; balken.firstChild.style.width = Math.max(0, zeit / 60 * 100) + "%"; tAnz.textContent = Math.max(0, Math.ceil(zeit)) + " s";
+          if (sperre > 0) { sperre -= dt; if (sperre <= 0) neueAufgabe(); }
+          if (zeit <= 0) ende(false);
+        }
+        L.render();
+      },
+      hide: function () { if (lauf) ende(true); },
+      test: { starten: starten, auf: function () { return auf; }, punkte: function () { return punkte; }, setzeZeit: function (t) { zeit = t; } }
+    };
+  }
+});
+
+/* ---------- 5.1 Die Wellenformel ---------- */
+folie({
+  kap: "k5", titel: "Die Wellenformel c = λ · f", min: 3,
+  auftrag: "Verändere die Frequenz <i>f</i>. Was passiert mit der Wellenlänge λ? Die Geschwindigkeit <i>c</i> hängt vom Seil ab.",
+  bau: function (f) {
+    let fr = 2, c = 3, t = 0;
+    const L = leinwand(f.zeichen, function (ctx, w, h) {
+      const bx = rahmen(w, h);
+      const D = achsen(ctx, bx, { xmin: 0, xmax: 6, ymin: -30, ymax: 30, dx: 0.5, lx: 1, dy: 10, fx: 0.25, xlab: "x in m", ylab: "y in cm" });
+      const lam = c / fr;
+      const fn = function (x) { return 20 * Math.sin(2 * Math.PI * (fr * t - x / lam)); };
+      kurve(ctx, D, fn, 0, 6, FARBE.y, 3.5);
+      // erster Berg ab x = 0.3
+      let k = Math.floor(fr * t - 0.25 - 0.3 / lam);
+      let xc = lam * (fr * t - 0.25 - k);
+      while (xc > 0.3 + lam) xc -= lam;
+      if (xc + lam <= 6) {
+        const yy = D.Y(20) - F(1.6);
+        pfeil(ctx, D.X(xc), yy, D.X(xc + lam), yy, FARBE.rot, 3, true);
+        text(ctx, "λ = " + zahl(lam, 2) + " m", D.X(xc + lam / 2), yy - F(0.8), 1, FARBE.rot, "center", "middle", true);
+      }
+      text(ctx, "Zeitlupe", bx.x + bx.w, bx.y + bx.h + F(0.2) - F(1.2), 0.75, FARBE.text2, "right", "bottom");
+    });
+    const rf = regler(f.steuer, "Frequenz <i>f</i>", 0.5, 4, 0.5, 2, function (v) { return zahl(v) + " Hz"; }, function (v) { fr = v; });
+    const bs = knopf(f.steuer, "Seil: c = 3 m/s", function () { c = c === 3 ? 1.5 : 3; bs.innerHTML = c === 3 ? "Seil: c = 3 m/s" : "Wellenmaschine: c = 1.5 m/s"; }, "hell");
+    const info = el("div", { class: "info", style: "width:100%" });
+    f.steuer.append(info);
+    luecken(f.aufgaben, "cf_1", "Das halte ich fest", ["Höhere Frequenz → ", { g: "kleinere" }, " Wellenlänge. In einer Schwingungsdauer T läuft die Welle genau eine ", { g: "Wellenlänge" }, " weiter. Also gilt: c = λ · ", { g: "f" }, "."], ["größere", "Amplitude", "T"]);
+    mc(f.aufgaben, "cf_2", "Battle Rope: <i>c</i> = 3 m/s. Aylin schwingt jetzt mit <i>f</i> = 3 Hz. λ = …", ["9 m", "1 m", "0.5 m"], 1, "λ = c : f – probiere es mit dem Regler (f = 3 Hz).");
+    return {
+      tick: function (dt) {
+        t += dt * 0.25;
+        info.innerHTML = "c = λ · f = <b>" + zahl(c / fr, 2) + " m</b> · <b>" + zahl(fr) + " Hz</b> = <b>" + zahl(c) + " m/s</b>";
+        L.render();
+      },
+      test: { setzeF: function (v) { rf.setze(v); } }
+    };
+  }
+});
+
+/* ---------- 5.2 Formel umstellen ---------- */
+folie({
+  kap: "k5", titel: "Die Wellenformel umstellen", min: 3.5,
+  auftrag: "Tippe im Dreieck auf die Größe, die du suchst – sie wird abgedeckt. Rechne dann die 3 Beispiele.",
+  bau: function (f) {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 400 300"); svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+    svg.innerHTML = '<polygon points="200,20 380,270 20,270" fill="#eef6ff" stroke="#1f5c99" stroke-width="5"/>' +
+      '<line x1="83" y1="160" x2="317" y2="160" stroke="#1f5c99" stroke-width="4"/><line x1="200" y1="160" x2="200" y2="270" stroke="#1f5c99" stroke-width="4"/>' +
+      '<g class="ding" data-g="c"><rect x="150" y="70" width="100" height="80" fill="transparent"/><text x="200" y="128" font-size="64" text-anchor="middle" font-style="italic" font-family="Georgia,serif">c</text></g>' +
+      '<g class="ding" data-g="l"><rect x="100" y="170" width="95" height="90" fill="transparent"/><text x="148" y="238" font-size="64" text-anchor="middle" font-family="Georgia,serif">λ</text></g>' +
+      '<g class="ding" data-g="f"><rect x="205" y="170" width="95" height="90" fill="transparent"/><text x="252" y="238" font-size="64" text-anchor="middle" font-style="italic" font-family="Georgia,serif">f</text></g>' +
+      '<rect id="deckel" x="0" y="0" width="0" height="0" rx="10" fill="#f5b301" opacity=".92"/>';
+    f.zeichen.append(svg);
+    const anz = el("span", { class: "info", html: "Gesucht? Tippe auf c, λ oder f." });
+    f.steuer.append(anz);
+    const FORM = { c: ["c = λ · f", [150, 70, 100, 80]], l: ["λ = c : f", [100, 170, 95, 90]], f: ["f = c : λ", [205, 170, 95, 90]] };
+    svg.addEventListener("click", function (e) {
+      const g = e.target.closest ? e.target.closest(".ding") : null; if (!g) return;
+      const k = g.getAttribute("data-g"), d = svg.querySelector("#deckel"), r = FORM[k][1];
+      d.setAttribute("x", r[0]); d.setAttribute("y", r[1]); d.setAttribute("width", r[2]); d.setAttribute("height", r[3]);
+      anz.innerHTML = "Formel: <b style='font-size:1.3rem'>" + FORM[k][0] + "</b>";
+    });
+    num(f.aufgaben, "um_1", "<span class='klein'>Stufe 1 – nur einsetzen</span><br>Seil: <i>c</i> = 4 m/s, <i>f</i> = 4 Hz.<br>λ = <i>c</i> : <i>f</i> = 4 m/s : 4 Hz = …", 1, 0.01, "m", "4 : 4");
+    luecken(f.aufgaben, "um_2", "<span class='klein'>Stufe 2 – Lücken füllen</span><br>Hafen: λ = 3 m, <i>f</i> = 0.5 Hz. Wie schnell ist die Welle?",
+      ["c = ", { g: "λ" }, " · ", { g: "f" }, " = 3 m · 0.5 Hz = ", { g: "1.5" }, " m/s"], ["6", "c"]);
+    num(f.aufgaben, "um_3", "<span class='klein'>Stufe 3 – allein</span><br>Wellenmaschine: <i>c</i> = 1.5 m/s, λ = 0.5 m. <i>f</i> = …", 3, 0.01, "Hz", "f = c : λ");
+    return {};
+  }
+});
+
+/* ---------- 5.3 Wellenformel-Rennen (Spiel) ---------- */
+folie({
+  kap: "k5", titel: "Spiel: Wellenformel-Rennen", min: 3,
+  auftrag: "Rechne mit <b>c = λ · f</b>, so schnell du kannst. <b>60 Sekunden</b> – ab 6 Punkten ein Stern.",
+  bau: function (f) {
+    let lauf = false, zeit = 60, punkte = 0, sperre = 0, okW = null;
+    const feld = el("div", { class: "mitte" });
+    f.zeichen.append(feld); f.zeichen.style.overflow = "auto";
+    const kopf = el("div", { class: "spielkopf", style: "width:100%;max-width:36rem" });
+    const pAnz = el("span", { text: "Punkte: 0" }), tAnz = el("span", { text: "60 s" });
+    const balken = el("div", { class: "zeitbalken" }, el("div"));
+    kopf.append(pAnz, balken, tAnz);
+    const auto = el("div", { style: "font-size:2.6rem;width:100%;max-width:36rem;text-align:left;transition:padding .3s", html: "<span style='display:inline-block;transform:scaleX(-1)'>🏎️</span>" });
+    const frage = el("div", { class: "gfrage", text: "Bereit?" });
+    const opts = el("div", { class: "goptionen" });
+    const startBt = el("button", { class: "btn gross", type: "button", text: "▶ Spiel starten" });
+    feld.append(kopf, auto, frage, opts, startBt);
+    merke(f.aufgaben, "<b>c = λ · f</b> &nbsp; <b>λ = c : f</b> &nbsp; <b>f = c : λ</b>");
+    const st = box(f.aufgaben, "wr_6", "Erreiche mindestens 6 Punkte");
+    st.append(el("div", { class: "klein", text: "Jede richtige Antwort bringt dein Auto voran." }));
+    hsBox(f.aufgaben, "rennen", "Wellenformel-Rennen", "Punkte");
+    function neueFrage() {
+      const lam = zufall([0.5, 1, 1.5, 2, 3, 4, 5]), fr = zufall([0.5, 1, 2, 3, 4, 5]), c = lam * fr;
+      const typ = zufall(["c", "l", "f"]);
+      let q, ok, kand;
+      if (typ === "c") { q = "λ = " + zahl(lam) + " m, f = " + zahl(fr) + " Hz → c = ?"; ok = zahl(c) + " m/s"; kand = [lam / fr, lam + fr, fr / lam, c * 2].map(function (v) { return zahl(v, 2) + " m/s"; }); }
+      else if (typ === "l") { q = "c = " + zahl(c) + " m/s, f = " + zahl(fr) + " Hz → λ = ?"; ok = zahl(lam) + " m"; kand = [c * fr, fr / c, lam * 2, c].map(function (v) { return zahl(v, 2) + " m"; }); }
+      else { q = "c = " + zahl(c) + " m/s, λ = " + zahl(lam) + " m → f = ?"; ok = zahl(fr) + " Hz"; kand = [c * lam, lam / c, fr * 2, c].map(function (v) { return zahl(v, 2) + " Hz"; }); }
+      const set = [ok];
+      const okZ = parseFloat(ok), einh = ok.replace(/^[\d.]+ /, "");
+      kand.concat([okZ * 3, okZ / 2, okZ + 1, okZ * 10].map(function (v) { return zahl(v, 2) + " " + einh; }))
+        .forEach(function (k) { if (set.length < 3 && set.indexOf(k) < 0) set.push(k); });
+      okW = ok; frage.textContent = q; opts.innerHTML = "";
+      mischen(set).forEach(function (o) {
+        const b = el("button", { class: "opt", type: "button", text: o });
+        b.addEventListener("click", function () {
+          if (!lauf || sperre > 0) return;
+          if (o === ok) { punkte++; pAnz.textContent = "Punkte: " + punkte; b.classList.add("richtig"); sperre = 0.4; auto.style.paddingLeft = Math.min(85, punkte * 7) + "%"; }
+          else { b.classList.add("falsch"); opts.querySelectorAll(".opt").forEach(function (x) { if (x.textContent === ok) x.classList.add("richtig"); }); sperre = 1.4; }
+        });
+        opts.append(b);
+      });
+    }
+    function starten() { lauf = true; zeit = 60; punkte = 0; sperre = 0; pAnz.textContent = "Punkte: 0"; auto.style.paddingLeft = "0"; startBt.style.display = "none"; neueFrage(); }
+    function ende(abbruch) {
+      lauf = false; opts.innerHTML = ""; startBt.style.display = ""; startBt.textContent = "↻ Nochmal spielen";
+      if (abbruch) { frage.textContent = "Bereit?"; return; }
+      const pl = hsEintragen("rennen", punkte);
+      frage.textContent = "🏁 Ziel! " + punkte + " Punkte" + (pl === 0 ? " – Rekord! 🏆" : "");
+      if (punkte >= 6) geloest("wr_6");
+    }
+    startBt.addEventListener("click", starten);
+    return {
+      tick: function (dt) {
+        if (!lauf) return;
+        zeit -= dt; balken.firstChild.style.width = Math.max(0, zeit / 60 * 100) + "%"; tAnz.textContent = Math.max(0, Math.ceil(zeit)) + " s";
+        if (sperre > 0) { sperre -= dt; if (sperre <= 0) neueFrage(); }
+        if (zeit <= 0) ende(false);
+      },
+      hide: function () { if (lauf) ende(true); },
+      test: { starten: starten, ok: function () { return okW; }, punkte: function () { return punkte; }, setzeZeit: function (t) { zeit = t; } }
+    };
+  }
+});
+
+/* ---------- Abschlussquiz ---------- */
+const QUIZ = [
+  ["Ein Netzgerät riecht verschmort. Was tust du zuerst?", ["Netzgerät ausschalten und Lehrkraft holen", "Mit Wasser löschen", "Weiter messen"]],
+  ["500 g = …", ["0.5 kg", "50 kg", "5 kg"]],
+  ["In y(t) = A · sin(ω · t) heißt A …", ["Amplitude", "Frequenz", "Schwingungsdauer"]],
+  ["T = 0.4 s. Die Frequenz f = 1 / T ist …", ["2.5 Hz", "0.4 Hz", "4 Hz"]],
+  ["Federpendel: Die Masse wird 4-mal so groß. T wird …", ["doppelt so groß", "4-mal so groß", "nicht verändert"]],
+  ["Auf dem Mond schwingt eine Schaukel …", ["langsamer (T größer)", "schneller (T kleiner)", "genauso schnell"]],
+  ["Ohne Anschubsen wird die Amplitude kleiner, weil …", ["Reibung Energie in Wärme umwandelt", "die Masse kleiner wird", "T immer größer wird"]],
+  ["Bei einer Querwelle schwingen die Teilchen …", ["senkrecht zur Ausbreitungsrichtung", "parallel zur Ausbreitungsrichtung", "gar nicht"]],
+  ["In einer Momentaufnahme ist der Abstand zweier Wellenberge …", ["die Wellenlänge λ", "die Amplitude A", "die Schwingungsdauer T"]],
+  ["λ = 1.5 m und f = 2 Hz. Dann ist c = …", ["3 m/s", "0.75 m/s", "3.5 m/s"]]
+];
+folie({
+  kap: "ende", titel: "Abschlussquiz", min: 4, layout: "eins",
+  auftrag: "10 Fragen zu allem. Richtig beim <b>ersten Versuch</b> = ein Stern.",
+  bau: function (f) {
+    QUIZ.forEach(function (q, i) { regStern("quiz_" + i); });
+    SPIELE.quiz = { titel: "Abschlussquiz", einheit: "von 10" };
+    const karte = el("div", { class: "quizkarte" });
+    f.inhalt.append(karte);
+    const hsWrap = el("div", { style: "max-width:44rem;width:100%;margin:0 auto" });
+    f.inhalt.append(hsWrap);
+    hsBox(hsWrap, "quiz", "Abschlussquiz", "von 10");
+    let nr = 0, richtig = 0;
+    function zeige() {
+      karte.innerHTML = "";
+      if (nr >= QUIZ.length) {
+        karte.append(el("div", { class: "gfrage", text: "Fertig! " + richtig + " von " + QUIZ.length + " richtig " + (richtig >= 8 ? "🎉" : richtig >= 5 ? "👍" : "💪") }));
+        const pl = hsEintragen("quiz", richtig);
+        if (pl === 0) karte.append(el("p", { text: "🏆 Bestes Ergebnis auf diesem Gerät!" }));
+        const r = el("div", { class: "optionen" });
+        knopf(r, "↻ Quiz nochmal", function () { nr = 0; richtig = 0; zeige(); }, "hell");
+        knopf(r, "Zur Übersicht ▶", function () { gehe(FOLIEN.length - 1); });
+        karte.append(r);
+        return;
+      }
+      const q = QUIZ[nr];
+      karte.append(el("div", { class: "klein", text: "Frage " + (nr + 1) + " von " + QUIZ.length }));
+      karte.append(el("div", { class: "gfrage", text: q[0] }));
+      const opts = el("div", { class: "goptionen" });
+      const fb = el("div", { class: "rm" });
+      let erster = true, fertig = false;
+      const weiterB = el("button", { class: "btn", type: "button", text: "Nächste Frage ▶", style: "margin-top:.5rem;display:none" });
+      weiterB.addEventListener("click", function () { nr++; zeige(); });
+      mischen(q[1].map(function (t, i) { return [t, i === 0]; })).forEach(function (o) {
+        const b = el("button", { class: "opt", type: "button", text: o[0] });
+        b.addEventListener("click", function () {
+          if (fertig) return;
+          if (o[1]) {
+            b.classList.add("richtig"); fertig = true; fb.className = "rm gut";
+            fb.textContent = erster ? "Richtig – beim ersten Versuch! ⭐" : "Richtig!";
+            if (erster) { richtig++; geloest("quiz_" + nr); }
+            weiterB.style.display = "";
+          } else { b.classList.add("falsch"); erster = false; fb.className = "rm schlecht"; fb.textContent = "Leider falsch – versuch es nochmal."; }
+        });
+        opts.append(b);
+      });
+      karte.append(opts, fb, weiterB);
+    }
+    zeige();
+    return { test: { nr: function () { return nr; } } };
+  }
+});
+
+/* ---------- Übersicht ---------- */
+folie({
+  kap: "ende", titel: "Deine Übersicht", min: 0.5, layout: "eins",
+  auftrag: "",
+  bau: function (f) {
+    const d = el("div", { style: "max-width:52rem;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:.7rem" });
+    f.inhalt.append(d);
+    let loeschStufe = 0;
+    function render() {
+      d.innerHTML = "";
+      let ges = 0, max = 0;
+      const proKap = {};
+      for (const id in sternKapitel) {
+        const k = sternKapitel[id]; proKap[k] = proKap[k] || [0, 0];
+        proKap[k][1]++; max++;
+        if (state.sterne[id]) { proKap[k][0]++; ges++; }
+      }
+      d.append(el("div", { class: "gfrage", style: "text-align:left", html: (state.name ? esc(state.name) + ", du" : "Du") + " hast <span style='color:#e67e22'>⭐ " + ges + " von " + max + "</span> Sternen gesammelt!" }));
+      const t1 = el("table", { class: "ueb" });
+      let h = "<tr><th>Kapitel</th><th>Sterne</th><th style='width:40%'></th></tr>";
+      KAPITEL.forEach(function (k) {
+        const p = proKap[k.k]; if (!p) return;
+        h += "<tr><td>" + k.n + "</td><td>⭐ " + p[0] + " / " + p[1] + "</td><td><div class='balken'><div style='width:" + (p[0] / p[1] * 100) + "%'></div></div></td></tr>";
+      });
+      t1.innerHTML = h; d.append(t1);
+      const t2 = el("table", { class: "ueb" });
+      h = "<tr><th>Spiel</th><th>Dein Bestwert</th><th>Rekord auf diesem Gerät</th></tr>";
+      ["einheiten", "kurven", "schubs", "detektiv", "rennen", "quiz"].forEach(function (k) {
+        const s = SPIELE[k]; if (!s) return;
+        const l = hsListe(k);
+        const meins = l.filter(function (x) { return x.n === (state.name || "Ohne Namen"); })[0];
+        h += "<tr><td>" + s.titel + "</td><td>" + (meins ? "<b>" + zahl(meins.s) + "</b> " + s.einheit : "–") + "</td><td>" +
+          (l.length ? zahl(l[0].s) + " " + s.einheit + " (" + esc(l[0].n) + ")" : "–") + "</td></tr>";
+      });
+      t2.innerHTML = h; d.append(t2);
+      const r = el("div", { class: "optionen" });
+      knopf(r, "◀ Zum Anfang", function () { gehe(0); }, "hell");
+      const lb = knopf(r, loeschStufe ? "Wirklich alles löschen? Nochmal tippen" : "Sterne und Bestenlisten löschen", function () {
+        if (!loeschStufe) { loeschStufe = 1; render(); setTimeout(function () { loeschStufe = 0; if (FOLIEN[aktuell].el.contains(d)) render(); }, 4000); return; }
+        loeschStufe = 0;
+        state.sterne = {}; Store.set("sterne", {});
+        Object.keys(SPIELE).forEach(function (k) { Store.del("hs_" + k); if (hsRender[k]) hsRender[k](); });
+        document.querySelectorAll(".aufgabe.geloest").forEach(function (b) { b.classList.remove("geloest"); const s = b.querySelector(".stern"); if (s) s.textContent = "☆"; });
+        zeigeSterne(); toast("Gelöscht."); render();
+      }, "hell");
+      if (loeschStufe) lb.style.background = "#fbe9e7";
+      d.append(r);
+      d.append(el("p", { class: "klein", text: "Sterne und Bestenlisten werden nur auf diesem Gerät gespeichert." }));
+    }
+    return { show: render };
+  }
+});
+
+/* =====================================================================
+   NAVIGATION, TASTEN, VOLLBILD, SCHLEIFE
+   ===================================================================== */
+let aktuell = 0;
+const main = document.getElementById("folien");
+messeFs();
+(function bauen() {
+  let summe = 0;
+  FOLIEN.forEach(function (d, i) {
+    bauKapitel = d.kap;
+    const von = summe; summe += d.min;
+    const sec = el("section", { class: "folie", "aria-label": d.titel });
+    const kopf = el("div", { class: "fkopf" }, el("h2", { html: d.titel }),
+      el("span", { class: "zeit", text: "⏱ " + zahl(d.min) + " min · Minute " + zahl(von) + "–" + zahl(summe) + " von 67.5" }));
+    sec.append(kopf);
+    if (d.auftrag) sec.append(el("p", { class: "auftrag", html: d.auftrag }));
+    const f = { sec: sec };
+    if (d.layout === "eins") {
+      f.inhalt = el("div", { class: "finhalt eins", style: "align-content:start" });
+      sec.append(f.inhalt);
+    } else {
+      const fi = el("div", { class: "finhalt" });
+      f.buehne = el("div", { class: "buehne" });
+      f.zeichen = el("div", { class: "zeichen" });
+      f.steuer = el("div", { class: "steuer" });
+      f.aufgaben = el("div", { class: "aufgaben" });
+      f.buehne.append(f.zeichen, f.steuer);
+      fi.append(f.buehne, f.aufgaben);
+      sec.append(fi);
+    }
+    main.append(sec);
+    d.el = sec;
+    try { d.obj = d.bau(f) || {}; } catch (e) { console.error("Folie " + (i + 1) + ":", e); d.obj = {}; }
+  });
+  if (Math.abs(summe - 67.5) > 1e-9) console.warn("Zeitsumme passt nicht: " + summe);
+  window.ZEITSUMME = summe;
+})();
+
+const nav = document.getElementById("kapitel");
+KAPITEL.forEach(function (k) {
+  const b = el("button", { type: "button", text: k.n, "data-k": k.k });
+  b.addEventListener("click", function () { gehe(FOLIEN.findIndex(function (d) { return d.kap === k.k; })); });
+  nav.append(b);
+});
+
+function gehe(i) {
+  i = Math.max(0, Math.min(FOLIEN.length - 1, i));
+  const alt = FOLIEN[aktuell];
+  if (alt.obj.hide) { try { alt.obj.hide(); } catch (e) { console.error(e); } }
+  alt.el.classList.remove("aktiv");
+  aktuell = i;
+  const d = FOLIEN[i];
+  d.el.classList.add("aktiv"); d.el.scrollTop = 0;
+  if (d.obj.show) { try { d.obj.show(); } catch (e) { console.error(e); } }
+  nav.querySelectorAll("button").forEach(function (b) {
+    const akt = b.getAttribute("data-k") === d.kap; b.classList.toggle("akt", akt);
+    if (akt && b.scrollIntoView) { try { b.scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (e) { /* egal */ } }
+  });
+  document.getElementById("nr").textContent = "Folie " + (i + 1) + " / " + FOLIEN.length;
+  document.getElementById("fortbalken").style.width = (i / (FOLIEN.length - 1) * 100) + "%";
+  document.getElementById("zurueck").disabled = i === 0;
+  document.getElementById("weiter").disabled = i === FOLIEN.length - 1;
+  Store.set("folie", i);
+}
+document.getElementById("zurueck").addEventListener("click", function () { gehe(aktuell - 1); });
+document.getElementById("weiter").addEventListener("click", function () { gehe(aktuell + 1); });
+
+function vollbild() {
+  try {
+    const d = document;
+    if (d.fullscreenElement || d.webkitFullscreenElement) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); return; }
+    const e = d.documentElement, fn = e.requestFullscreen || e.webkitRequestFullscreen;
+    const erlaubt = d.fullscreenEnabled !== undefined ? d.fullscreenEnabled : d.webkitFullscreenEnabled;
+    if (!fn || erlaubt === false) { toast("Vollbild ist hier nicht möglich."); return; }
+    const p = fn.call(e);
+    if (p && p.catch) p.catch(function () { toast("Vollbild ist hier nicht möglich."); });
+  } catch (e) { toast("Vollbild ist hier nicht möglich."); }
+}
+function grossSchrift() {
+  document.documentElement.classList.toggle("gross");
+  messeFs();
+  toast(document.documentElement.classList.contains("gross") ? "Große Schrift an" : "Große Schrift aus");
+}
+document.getElementById("tasteF").addEventListener("click", vollbild);
+document.getElementById("tasteG").addEventListener("click", grossSchrift);
+
+document.addEventListener("keydown", function (e) {
+  const t = e.target;
+  if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const o = FOLIEN[aktuell].obj;
+  if (o.taste && o.taste(e)) return;
+  if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); gehe(aktuell + 1); }
+  else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); gehe(aktuell - 1); }
+  else if (e.key === "f" || e.key === "F") vollbild();
+  else if (e.key === "g" || e.key === "G") grossSchrift();
+});
+
+/* Wischen (nur außerhalb von Zeichenflächen und Bedienelementen) */
+(function () {
+  let sx = 0, sy = 0, st = 0, aktiv = false;
+  main.addEventListener("touchstart", function (e) {
+    const z = e.target.closest ? e.target.closest("canvas,svg,input,button,.chip,.zeichen") : null;
+    if (z || e.touches.length !== 1) { aktiv = false; return; }
+    aktiv = true; sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now();
+  }, { passive: true });
+  main.addEventListener("touchend", function (e) {
+    if (!aktiv) return; aktiv = false;
+    const p = e.changedTouches[0], dx = p.clientX - sx, dy = p.clientY - sy;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy) && Date.now() - st < 800) gehe(aktuell + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+})();
+
+window.addEventListener("resize", messeFs);
+document.getElementById("nameAnz").textContent = state.name;
+zeigeSterne();
+gehe(0);
+
+let letzt = performance.now();
+function schleife(t) {
+  const dt = Math.min(0.05, Math.max(0, (t - letzt) / 1000)); letzt = t;
+  const o = FOLIEN[aktuell].obj;
+  if (o.tick) { try { o.tick(dt); } catch (e) { console.error(e); } }
+  requestAnimationFrame(schleife);
+}
+requestAnimationFrame(schleife);
+/* Für automatische Tests */
+window.RUNDFAHRT = { FOLIEN: FOLIEN, gehe: gehe, state: state, Store: Store, sternKapitel: sternKapitel };
+</script>
+</body>
+</html>
